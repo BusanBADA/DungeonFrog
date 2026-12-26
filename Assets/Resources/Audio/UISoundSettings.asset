@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e1bb102f70bf62c47b7faf021d940a26, type: 3}
+  m_Name: UISoundSettings
+  m_EditorClassIdentifier: Assembly-CSharp::UISoundSettings
+  click: {fileID: 8300000, guid: 01d1e5592da8ea54eb54dc00ab9900b7, type: 3}
+  saveSelect: {fileID: 8300000, guid: c8b32242405f1e1d5bf75a928b83fd1c, type: 3}
+  output: {fileID: 7911381822465820980, guid: 602ffcfbb930b5e4999dec9860f6c0ee, type: 2}
