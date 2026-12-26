@@ -1,0 +1,244 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3477bfe1502063f4ca1864e9658c04bc, type: 3}
+  m_Name: AudioVolumeSettings
+  m_EditorClassIdentifier: Assembly-CSharp::AudioVolumeSettings
+  mixer: {fileID: 24100000, guid: 602ffcfbb930b5e4999dec9860f6c0ee, type: 2}
+  master:
+    volume: 100
+    mute: 0
+  bgm:
+    volume: 100
+    mute: 0
+  sfx:
+    volume: 100
+    mute: 0
+  sfxUI:
+    volume: 100
+    mute: 0
+  sfxObjects:
+    volume: 100
+    mute: 0
+  voice:
+    volume: 100
+    mute: 0
+  amb:
+    volume: 100
+    mute: 0
+  clips:
+  - name: BGM_DUNGEON
+    guid: 2ad7dd4fdf1188d4d9aa8418e00ecde4
+    volume: 100
+  - name: BGM_HUB
+    guid: 587b56035b48974448f682fe2f325743
+    volume: 100
+  - name: BGM_JUDGE
+    guid: 403c6535ff2cabb4e86b4a31960fdae0
+    volume: 100
+  - name: BGM_TITLE
+    guid: d4b68e6f255030d42b122d4b6618a85d
+    volume: 100
+  - name: JGL_CLEAR
+    guid: a19703f2771f7c94eb525d1c3dce6900
+    volume: 100
+  - name: JGL_FAIL
+    guid: 3bccbcb56cd1b994aabc3b20b1dc3c80
+    volume: 100
+  - name: JGL_FAIL_MIXED
+    guid: 4203f9dae838abc4ba462ea530433e0d
+    volume: 100
+  - name: JGL_SECRET
+    guid: de3a2322030004f4aa25385ef1a1d205
+    volume: 100
+  - name: JGL_STAGE_CLEAR
+    guid: d6e772c7508afe44fa4a2a8cf85af2ca
+    volume: 100
+  - name: SFX_ATTACK
+    guid: b00eb94392e0f68459252370fd3c771c
+    volume: 100
+  - name: SFX_CHEST_OPEN
+    guid: 728bc1ae530464b46b29aef9c5eb119e
+    volume: 100
+  - name: SFX_COOK
+    guid: 02a074c26f3068142b9f63ebd97a9e8a
+    volume: 100
+  - name: SFX_COOK_ADD
+    guid: b515d6f00f7222e46b5ee4f427204d04
+    volume: 100
+  - name: SFX_COOK_BOIL
+    guid: 077bc9c9269ae9745bc4cf66927c7e33
+    volume: 100
+  - name: SFX_COOK_DONE
+    guid: 711e3c0a349d3784e9b2fc259b832fb5
+    volume: 100
+  - name: SFX_EAT
+    guid: a160abf0eaed47a4fbae5669d4d1256f
+    volume: 100
+  - name: SFX_FOOTSTEP
+    guid: 930dffc7d2e14a34cad225559f7ee939
+    volume: 100
+  - name: SFX_FROG_APPEAR
+    guid: a643dff3d27b4b04a844d19e7018d8de
+    volume: 100
+  - name: SFX_GATE
+    guid: cdf614c21dc43f54c8b5c0a3b06d283c
+    volume: 100
+  - name: SFX_GATHER_LOOP
+    guid: 528cfa7ff9d49e84c8a44b907b54a66d
+    volume: 100
+  - name: SFX_HIT
+    guid: e0de0c16ad6a07443820719deb35d652
+    volume: 100
+  - name: SFX_ITEM_DROP
+    guid: 71e991457a8d915478bd864dd8df21ee
+    volume: 100
+  - name: SFX_JUMP
+    guid: ab6be17a5bbf0e64b8cdb59a06cfe792
+    volume: 100
+  - name: SFX_LAND
+    guid: 22bccd948c912504b8cc42a7cbc546f2
+    volume: 100
+  - name: SFX_MEMO_PAPER
+    guid: 4a2a7ad42101bc74fa047f8c932f3163
+    volume: 100
+  - name: SFX_MIXED_BURST
+    guid: 243902d0ce6916e4592d8e42e65f82ce
+    volume: 100
+  - name: SFX_MIXED_DISH_THROW
+    guid: 39e9c918fd488a540b214b59d5b35e35
+    volume: 100
+  - name: SFX_MIXED_RUMBLE
+    guid: 35472a1d0c8b02b46a2eff583aefa9a3
+    volume: 100
+  - name: SFX_MON_DEATH_FISHMAN
+    guid: 42a5e8551bade50429f5d74e43ad5c79
+    volume: 100
+  - name: SFX_MON_DEATH_TREANT
+    guid: 4afb11e2277bfa04e95a699a2f84cf71
+    volume: 100
+  - name: SFX_MON_DEATH_WOLF
+    guid: 8f1b35b50fdd2904fa0f72f8c10b7d0f
+    volume: 100
+  - name: SFX_MON_TELEGRAPH_FISHMAN
+    guid: 20b25400da5ec074ab80f4b37e02a007
+    volume: 100
+  - name: SFX_MON_TELEGRAPH_TREANT
+    guid: 78c286b30061bc74684d0d041df5dcc9
+    volume: 100
+  - name: SFX_MON_TELEGRAPH_WOLF
+    guid: 3e41ff66ef817da43a69ea51eadaee75
+    volume: 100
+  - name: SFX_PICKUP
+    guid: 4da8321fac65d8d489da5792a1890ddc
+    volume: 100
+  - name: SFX_PLAYER_HURT_FIST
+    guid: 75d721d2dc734bb4fa5fe6d6d6b6611c
+    volume: 100
+  - name: SFX_PLAYER_HURT_HARPOON
+    guid: 3832801a21ff0b74490317c344df9fb0
+    volume: 100
+  - name: SFX_PLAYER_HURT_SCRATCH
+    guid: 233aa9e9a48c65d45b88a8d7dd00d8d7
+    volume: 100
+  - name: SFX_RELIC_METAL
+    guid: ff0c8d7f043afd14caa4d5075c0dde7c
+    volume: 100
+  - name: SFX_REWARD_APPEAR
+    guid: ee567741496aa4647a5320784b7964f5
+    volume: 100
+  - name: SFX_REWARD_PICK
+    guid: 81cd31f9ffa04ef44ad6d067474c5c82
+    volume: 100
+  - name: SFX_SAGE_EAT
+    guid: 77c09fb0361d85e468f5002d68863553
+    volume: 100
+  - name: SFX_SAGE_TASTE
+    guid: 4f0a69f9740e12c4b992805e2b828fb1
+    volume: 100
+  - name: SFX_SERVE
+    guid: ae1e7fd0107530d47a272cf2ce4eeff4
+    volume: 100
+  - name: SFX_STAGE_DOOR_OPEN
+    guid: edac300d37c4d2046982905561b98200
+    volume: 100
+  - name: SFX_STORAGE_PUT
+    guid: 9f5b49a8ef0a41e469b70bed89f19a86
+    volume: 100
+  - name: SFX_STORAGE_TAKE
+    guid: 495633bcbc69b9141934537f8053172b
+    volume: 100
+  - name: SFX_ALBUM_OPEN
+    guid: ccd4260aec18c6840a51deaf41e8a33c
+    volume: 100
+  - name: SFX_CHECKLIST_TICK
+    guid: 39942aff376607b49afc47b84876a830
+    volume: 100
+  - name: SFX_TIMER_WARN
+    guid: f173939273304ed49a6b2dcc2211f8d8
+    volume: 100
+  - name: SFX_UI_CONFIRM
+    guid: 01d1e5592da8ea54eb54dc00ab9900b7
+    volume: 100
+  - name: SFX_UI_DENY
+    guid: 4332d75585fa6fe41b7d2f1fb26d984a
+    volume: 100
+  - name: SFX_UI_FOCUS
+    guid: 9c0cf91467162c244ae71d5deb109f90
+    volume: 100
+  - name: SFX_FROG_ANGRY
+    guid: 4c01d75cbdbc81f428c8ed12ccb638b3
+    volume: 100
+  - name: SFX_FROG_DELIGHT
+    guid: a074022837ce3804a9f4ad099aa84046
+    volume: 100
+  - name: SFX_FROG_MIXED
+    guid: b979377091862024d9afe4758e3e181f
+    volume: 100
+  - name: SFX_FROG_SPEAK
+    guid: 17a00e41007de774c93ca2aac0e505b6
+    volume: 100
+  - name: SFX_PLAYER_GROAN_A
+    guid: 67295f533c83c384482f9e83f54b1d51
+    volume: 100
+  - name: SFX_PLAYER_GROAN_B
+    guid: f725c88b25238dc4eb23736005e8b96b
+    volume: 100
+  - name: SFX_PLAYER_GROAN_C
+    guid: 7db81187d852763439e957478e08fb32
+    volume: 100
+  - name: SFX_PLAYER_GROAN_D
+    guid: 8a9db6a38fd718b45af14f9348bbf7de
+    volume: 100
+  - name: SFX_SAGE_ANGRY
+    guid: 5a261958842122b47aac8e01de94819a
+    volume: 100
+  - name: SFX_SAGE_APPROVE
+    guid: 56c1851c2c416e04e9eae7ce3e4d63e8
+    volume: 100
+  - name: SFX_SAGE_DELIGHT
+    guid: 09be1359f6248924191305ea2dc57eb4
+    volume: 100
+  - name: SFX_SAGE_DISGUST
+    guid: 30029c8307066f943bf4938013075dd5
+    volume: 100
+  - name: SFX_SAGE_HINT
+    guid: c4bbab448d994694d9bf7511629c97a9
+    volume: 100
+  - name: SFX_SAGE_MIXED
+    guid: 0c327b2cbe6710841aac8c839382f81b
+    volume: 100
+  - name: SFX_SAGE_NEUTRAL
+    guid: 54cf9b69375e50e4d9fbc2c02e590e3c
+    volume: 100
+  - name: SFX_SAGE_SPEAK
+    guid: 05dfcb72c8de0ee4a979daa4ed956724
+    volume: 100
