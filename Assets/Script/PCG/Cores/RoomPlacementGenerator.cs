@@ -1,0 +1,598 @@
+
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+public class RoomPlacementGenerator : MonoBehaviour
+{
+    [Header("Start Room")]
+    [SerializeField] private Room startRoomPrefab;
+
+    [Header("Normal Room Prefabs")]
+    [SerializeField] private Room[] roomPrefabs;
+
+    [Header("Generation Settings")]
+    [SerializeField, Min(1)] private int targetRoomCount = 10;
+    [SerializeField, Min(1)] private int maxAttemptsPerSocket = 20;
+
+    [Tooltip("게임 시작 시 자동으로 새로운 Seed를 생성할지 여부")]
+    [SerializeField] private bool randomizeSeedOnPlay = true;
+
+    [SerializeField] private int seed = 12345;
+
+    [Header("Start Room Settings")]
+    [Tooltip("StartRoom은 기본 방향으로 생성합니다.")]
+    [SerializeField] private Vector3 startRoomEulerAngles = Vector3.zero;
+
+    [Header("Debug")]
+    [SerializeField] private bool showSocketDebug = true;
+
+    [Header("Player Spawn")]
+    [SerializeField] private GameObject playerPrefab;
+
+    private readonly List<Room> spawnedRooms = new List<Room>();
+
+    private System.Random random;
+    private Transform generatedRoot;
+
+    private void Start()
+    {
+        if (randomizeSeedOnPlay)
+        {
+            seed = unchecked((int)DateTime.UtcNow.Ticks);
+        }
+
+        Debug.Log($"[PCG] 이번 던전 Seed: {seed}");
+
+        Generate();
+    }
+
+    // =========================================================
+    // Generate
+    // =========================================================
+
+    [ContextMenu("Generate Dungeon")]
+    public void Generate()
+    {
+        Debug.Log("[PCG] 던전 생성 시작");
+
+        Clear();
+        CreateGeneratedRoot();
+
+        if (startRoomPrefab == null)
+        {
+            Debug.LogError("[PCG] StartRoom Prefab이 없습니다.");
+            return;
+        }
+
+        if (roomPrefabs == null || roomPrefabs.Length == 0)
+        {
+            Debug.LogError("[PCG] 일반 방 Prefab이 없습니다.");
+            return;
+        }
+
+        if (transform.lossyScale != Vector3.one)
+        {
+            Debug.LogWarning(
+                "[PCG] RoomPlacementGenerator의 Scale은 (1,1,1)을 권장합니다."
+            );
+        }
+
+        random = new System.Random(seed);
+
+        // 1. StartRoom 생성
+        Room startRoom = Instantiate(
+            startRoomPrefab,
+            Vector3.zero,
+            Quaternion.Euler(startRoomEulerAngles),
+            generatedRoot
+        );
+
+        startRoom.name = "StartRoom";
+
+        if (startRoom.Sockets == null ||
+            startRoom.Sockets.Length == 0)
+        {
+            Debug.LogError("[PCG] StartRoom에 등록된 소켓이 없습니다.");
+            DestroyRoom(startRoom.gameObject);
+            return;
+        }
+
+        if (startRoom.GetComponent<RoomBounds>() == null)
+        {
+            Debug.LogError("[PCG] StartRoom에 RoomBounds가 없습니다.");
+            DestroyRoom(startRoom.gameObject);
+            return;
+        }
+
+        // StartRoom은 안전 구역으로 설정
+        startRoom.SetSafeRoom();
+
+        spawnedRooms.Add(startRoom);
+
+        Debug.Log(
+            $"[PCG] StartRoom 생성 완료. " +
+            $"소켓 수: {startRoom.Sockets.Length}"
+        );
+
+        // 2. 일반 방 생성
+        int failedAttempts = 0;
+        int maxFailedAttempts =
+            targetRoomCount * maxAttemptsPerSocket;
+
+        while (spawnedRooms.Count < targetRoomCount &&
+               failedAttempts < maxFailedAttempts)
+        {
+            List<RoomSocket> availableSockets =
+                GetAvailableSockets();
+
+            if (availableSockets.Count == 0)
+            {
+                Debug.LogWarning(
+                    "[PCG] 연결 가능한 소켓이 없습니다."
+                );
+                break;
+            }
+
+            RoomSocket targetSocket =
+                availableSockets[random.Next(availableSockets.Count)];
+
+            if (!TryPlaceRoom(targetSocket))
+            {
+                failedAttempts++;
+            }
+        }
+
+        Debug.Log(
+            $"[PCG] 생성 완료: {spawnedRooms.Count}/{targetRoomCount}\n" +
+            $"Seed: {seed}\n" +
+            $"실패 횟수: {failedAttempts}"
+        );
+        // 모든 방의 소켓 소유자 등록이 끝난 후 문 상태 갱신
+        foreach (Room room in spawnedRooms)
+        {
+            if (room != null)
+                room.RefreshAllDoors();
+        }
+
+        SpawnPlayer();
+    }
+
+    // =========================================================
+    // Generated Root
+    // =========================================================
+
+    private void CreateGeneratedRoot()
+    {
+        if (generatedRoot != null)
+            return;
+
+        Transform existingRoot =
+            transform.Find("GeneratedDungeon");
+
+        if (existingRoot != null)
+        {
+            generatedRoot = existingRoot;
+            return;
+        }
+
+        GameObject root =
+            new GameObject("GeneratedDungeon");
+
+        generatedRoot = root.transform;
+
+        generatedRoot.SetParent(transform, false);
+        generatedRoot.localPosition = Vector3.zero;
+        generatedRoot.localRotation = Quaternion.identity;
+        generatedRoot.localScale = Vector3.one;
+    }
+
+    // =========================================================
+    // Try Place Room
+    // =========================================================
+
+    private bool TryPlaceRoom(RoomSocket targetSocket)
+    {
+        if (targetSocket == null || targetSocket.IsConnected)
+            return false;
+
+        for (int attempt = 0;
+             attempt < maxAttemptsPerSocket;
+             attempt++)
+        {
+            Room prefab = GetRandomNormalRoomPrefab();
+
+            if (prefab == null)
+                return false;
+
+            Room candidate = Instantiate(
+                prefab,
+                Vector3.zero,
+                Quaternion.identity,
+                generatedRoot
+            );
+
+            candidate.name = prefab.name;
+
+            // 배치 검증 중에는 비활성화
+            candidate.gameObject.SetActive(false);
+
+            RoomSocket[] candidateSockets =
+                candidate.Sockets;
+
+            if (candidateSockets == null ||
+                candidateSockets.Length == 0)
+            {
+                Debug.LogWarning(
+                    $"[PCG] {prefab.name}: 소켓이 없습니다."
+                );
+
+                DestroyRoom(candidate.gameObject);
+                continue;
+            }
+
+            if (candidate.GetComponent<RoomBounds>() == null)
+            {
+                Debug.LogError(
+                    $"[PCG] {prefab.name}: RoomBounds가 없습니다."
+                );
+
+                DestroyRoom(candidate.gameObject);
+                continue;
+            }
+
+            List<RoomSocket> shuffledSockets =
+                new List<RoomSocket>(candidateSockets);
+
+            Shuffle(shuffledSockets);
+
+            bool placed = false;
+
+            foreach (RoomSocket candidateSocket in shuffledSockets)
+            {
+                if (candidateSocket == null ||
+                    candidateSocket.IsConnected)
+                {
+                    continue;
+                }
+
+                // 소켓 위치와 방향 정렬
+                AlignSockets(
+                    candidate.transform,
+                    candidateSocket,
+                    targetSocket
+                );
+
+                if (showSocketDebug)
+                {
+                    DebugSocketAlignment(
+                        candidateSocket,
+                        targetSocket
+                    );
+                }
+
+                // 기존 방과 충돌하는지 검사
+                if (!CanPlace(candidate))
+                    continue;
+
+                // 소켓 연결
+                if (!targetSocket.ConnectTo(candidateSocket))
+                {
+                    Debug.LogWarning(
+                        "[PCG] 소켓 연결에 실패했습니다."
+                    );
+
+                    DestroyRoom(candidate.gameObject);
+                    return false;
+                }
+
+                // 배치 성공
+                candidate.gameObject.SetActive(true);
+
+                spawnedRooms.Add(candidate);
+
+                Debug.Log(
+                    $"[PCG] 방 배치 성공: {candidate.name}\n" +
+                    $"연결 소켓: {targetSocket.name} <-> " +
+                    $"{candidateSocket.name}"
+                );
+
+                placed = true;
+                break;
+            }
+
+            if (placed)
+                return true;
+
+            DestroyRoom(candidate.gameObject);
+        }
+
+        Debug.LogWarning(
+            $"[PCG] {targetSocket.name} 연결 실패"
+        );
+
+        return false;
+    }
+
+    // =========================================================
+    // Select Normal Room
+    // =========================================================
+
+    private Room GetRandomNormalRoomPrefab()
+    {
+        List<Room> validPrefabs = new List<Room>();
+
+        foreach (Room prefab in roomPrefabs)
+        {
+            if (prefab == null)
+                continue;
+
+            // StartRoom은 일반 방으로 사용하지 않음
+            if (prefab == startRoomPrefab)
+                continue;
+
+            validPrefabs.Add(prefab);
+        }
+
+        if (validPrefabs.Count == 0)
+        {
+            Debug.LogError(
+                "[PCG] 사용할 수 있는 일반 방 Prefab이 없습니다."
+            );
+
+            return null;
+        }
+
+        return validPrefabs[random.Next(validPrefabs.Count)];
+    }
+
+    // =========================================================
+    // Socket Alignment
+    // =========================================================
+
+    private void AlignSockets(
+        Transform roomRoot,
+        RoomSocket candidateSocket,
+        RoomSocket targetSocket)
+    {
+        // 새 방 소켓의 로컬 회전 저장
+        Quaternion localSocketRotation =
+            Quaternion.Inverse(roomRoot.rotation) *
+            candidateSocket.Rotation;
+
+        // 기존 소켓의 반대 방향을 바라보도록 설정
+        Quaternion desiredSocketRotation =
+            Quaternion.LookRotation(
+                -targetSocket.Forward,
+                targetSocket.Up
+            );
+
+        // 새 방의 최종 회전
+        roomRoot.rotation =
+            desiredSocketRotation *
+            Quaternion.Inverse(localSocketRotation);
+
+        // 회전 이후 소켓과 Root 사이의 월드 위치 차이
+        Vector3 socketOffset =
+            candidateSocket.Position - roomRoot.position;
+
+        // 두 소켓 위치 일치
+        roomRoot.position =
+            targetSocket.Position - socketOffset;
+    }
+
+    // =========================================================
+    // Socket Debug
+    // =========================================================
+
+    private void DebugSocketAlignment(
+        RoomSocket candidateSocket,
+        RoomSocket targetSocket)
+    {
+        float positionError =
+            Vector3.Distance(
+                candidateSocket.Position,
+                targetSocket.Position
+            );
+
+        float directionDot =
+            Vector3.Dot(
+                candidateSocket.Forward.normalized,
+                targetSocket.Forward.normalized
+            );
+
+        Debug.Log(
+            $"[PCG] 소켓 정렬 검사\n" +
+            $"위치 오차: {positionError:F4}m\n" +
+            $"방향 Dot: {directionDot:F4}\n" +
+            $"기존 Forward: {targetSocket.Forward}\n" +
+            $"새 Forward: {candidateSocket.Forward}"
+        );
+    }
+
+    // =========================================================
+    // Collision
+    // =========================================================
+
+    private bool CanPlace(Room candidate)
+    {
+        RoomBounds candidateBounds =
+            candidate.GetComponent<RoomBounds>();
+
+        if (candidateBounds == null)
+        {
+            Debug.LogError(
+                $"[PCG] {candidate.name}에 RoomBounds가 없습니다."
+            );
+
+            return false;
+        }
+
+        Bounds newBounds =
+            candidateBounds.GetWorldBounds();
+
+        foreach (Room existingRoom in spawnedRooms)
+        {
+            if (existingRoom == null)
+                continue;
+
+            RoomBounds existingBounds =
+                existingRoom.GetComponent<RoomBounds>();
+
+            if (existingBounds == null)
+                continue;
+
+            Bounds existing =
+                existingBounds.GetWorldBounds();
+
+            Vector3 delta =
+                newBounds.center - existing.center;
+
+            Vector3 combined =
+                newBounds.extents + existing.extents;
+
+            const float tolerance = 0.02f;
+
+            bool overlaps =
+                Mathf.Abs(delta.x) < combined.x - tolerance &&
+                Mathf.Abs(delta.y) < combined.y - tolerance &&
+                Mathf.Abs(delta.z) < combined.z - tolerance;
+
+            if (overlaps)
+            {
+                Debug.Log(
+                    $"[PCG] Bounds 충돌: {candidate.name} / " +
+                    $"{existingRoom.name}\n" +
+                    $"새 방: {newBounds}\n" +
+                    $"기존 방: {existing}"
+                );
+
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    // =========================================================
+    // Available Sockets
+    // =========================================================
+
+    private List<RoomSocket> GetAvailableSockets()
+    {
+        List<RoomSocket> result =
+            new List<RoomSocket>();
+
+        foreach (Room room in spawnedRooms)
+        {
+            if (room == null || room.Sockets == null)
+                continue;
+
+            foreach (RoomSocket socket in room.Sockets)
+            {
+                if (socket != null && !socket.IsConnected)
+                    result.Add(socket);
+            }
+        }
+
+        return result;
+    }
+
+    // =========================================================
+    // Shuffle
+    // =========================================================
+
+    private void Shuffle<T>(List<T> list)
+    {
+        for (int i = list.Count - 1; i > 0; i--)
+        {
+            int j = random.Next(i + 1);
+
+            T temp = list[i];
+            list[i] = list[j];
+            list[j] = temp;
+        }
+    }
+
+    // =========================================================
+    // Destroy
+    // =========================================================
+
+    private void DestroyRoom(GameObject target)
+    {
+        if (target == null)
+            return;
+
+        if (Application.isPlaying)
+            Destroy(target);
+        else
+            DestroyImmediate(target);
+    }
+
+    // =========================================================
+    // Clear
+    // =========================================================
+
+    [ContextMenu("Clear Generated Dungeon")]
+    public void Clear()
+    {
+        spawnedRooms.Clear();
+
+        if (generatedRoot == null)
+        {
+            Transform existingRoot =
+                transform.Find("GeneratedDungeon");
+
+            if (existingRoot != null)
+                generatedRoot = existingRoot;
+        }
+
+        if (generatedRoot == null)
+            return;
+
+        // 이전에 생성된 방 모두 제거
+        for (int i = generatedRoot.childCount - 1; i >= 0; i--)
+        {
+            GameObject child =
+                generatedRoot.GetChild(i).gameObject;
+
+            DestroyRoom(child);
+        }
+
+        Debug.Log("[PCG] 이전 던전 정리 완료");
+    }
+    private void SpawnPlayer()
+    {
+        if (playerPrefab == null)
+        {
+            Debug.LogError("[PCG] Player Prefab이 설정되지 않았습니다.");
+            return;
+        }
+
+        if (spawnedRooms.Count == 0)
+        {
+            Debug.LogError("[PCG] 생성된 방이 없습니다.");
+            return;
+        }
+
+        Room startRoom = spawnedRooms[0];
+
+        if (startRoom.PlayerSpawnPoint == null)
+        {
+            Debug.LogError("[PCG] StartRoom에 PlayerSpawnPoint가 설정되지 않았습니다.");
+            return;
+        }
+
+        Transform spawnPoint = startRoom.PlayerSpawnPoint;
+
+        GameObject player = Instantiate(
+            playerPrefab,
+            spawnPoint.position,
+            spawnPoint.rotation
+        );
+
+        player.name = "Player";
+
+        Debug.Log("[PCG] 플레이어가 StartRoom에 생성되었습니다.");
+    }
+}
