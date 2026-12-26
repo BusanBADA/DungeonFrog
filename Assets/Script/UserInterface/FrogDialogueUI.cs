@@ -7,6 +7,7 @@ public class FrogDialogueUI : MonoBehaviour
 {
     [Header("Interaction UI")]
     [SerializeField] private GameObject interactionPrompt;
+    [SerializeField] private TMP_Text interactionPromptText;
 
     [Header("Dialogue UI")]
     [SerializeField] private GameObject dialoguePanel;
@@ -15,6 +16,8 @@ public class FrogDialogueUI : MonoBehaviour
     [SerializeField] private Button confirmButton;
 
     private Frog currentFrog;
+
+    public bool IsDialogueOpen => currentFrog != null;
 
     private void Awake()
     {
@@ -34,29 +37,46 @@ public class FrogDialogueUI : MonoBehaviour
             dialoguePanel.SetActive(false);
 
         if (confirmButton != null)
+        {
+            confirmButton.onClick.RemoveListener(Close);
             confirmButton.onClick.AddListener(Close);
+        }
     }
 
-    public void SetInteractionPrompt(bool visible)
+    // 상호작용 안내 표시
+    public void SetInteractionPrompt(string message)
     {
         if (interactionPrompt == null)
             return;
 
-        if (currentFrog != null)
-            visible = false;
+        if (IsDialogueOpen || string.IsNullOrEmpty(message))
+        {
+            interactionPrompt.SetActive(false);
+            return;
+        }
 
-        if (interactionPrompt.activeSelf != visible)
-            interactionPrompt.SetActive(visible);
+        if (interactionPromptText != null)
+            interactionPromptText.text = message;
+
+        interactionPrompt.SetActive(true);
+    }
+
+    // 기존 호출과의 호환성 유지
+    public void SetInteractionPrompt(bool visible)
+    {
+        SetInteractionPrompt(visible ? "E - 상호작용" : null);
     }
 
     public void Open(Frog frog)
     {
-        if (frog == null)
+        if (frog == null || IsDialogueOpen)
             return;
 
         currentFrog = frog;
 
-        interactionPrompt.SetActive(false);
+        if (interactionPrompt != null)
+            interactionPrompt.SetActive(false);
+
         dialoguePanel.SetActive(true);
 
         nameText.text = "Frog";
@@ -77,7 +97,11 @@ public class FrogDialogueUI : MonoBehaviour
             currentFrog = null;
         }
 
-        dialoguePanel.SetActive(false);
+        if (dialoguePanel != null)
+            dialoguePanel.SetActive(false);
+
+        if (interactionPrompt != null)
+            interactionPrompt.SetActive(false);
 
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;

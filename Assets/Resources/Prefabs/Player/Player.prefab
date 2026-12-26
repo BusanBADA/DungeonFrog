@@ -151,6 +151,7 @@ GameObject:
   - component: {fileID: 6959879878160550750}
   - component: {fileID: -1403313280940208167}
   - component: {fileID: -3512004285167908709}
+  - component: {fileID: 3348746460277075583}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -262,6 +263,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerFrogInteractor
   interactionDistance: 5
+--- !u!114 &3348746460277075583
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8231928864577757394}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1ba60d0a72c572144864482d811fa29e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NewMonoBehaviourScript
 --- !u!1 &8675178988936062687
 GameObject:
   m_ObjectHideFlags: 0

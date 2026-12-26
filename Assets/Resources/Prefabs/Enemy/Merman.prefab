@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 161142281678754625}
   - component: {fileID: 7863093444475442896}
+  - component: {fileID: 5080346224231318572}
   m_Layer: 0
   m_Name: Merman
   m_TagString: Untagged
@@ -46,6 +47,23 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Merman
   maxHealth: 100
+--- !u!114 &5080346224231318572
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1687300047535331512}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 92386044cdfd9e74ba197daa1e348666, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MonsterItemDrop
+  dropItem: 2
+  dropAmount: 1
+  worldItemPrefab: {fileID: 190405051630043562, guid: bd6fdc6f3a16ce34eb607b24a36be5f7, type: 3}
+  spawnHeight: 0.5
+  randomSpawnRadius: 0.3
 --- !u!1 &2919623376897430452
 GameObject:
   m_ObjectHideFlags: 0

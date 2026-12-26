@@ -124,6 +124,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8489898230830633025}
   - component: {fileID: 4213165853398410095}
+  - component: {fileID: 5151500491921033190}
   m_Layer: 0
   m_Name: Wolf
   m_TagString: Untagged
@@ -160,3 +161,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Wolf
   maxHealth: 100
+--- !u!114 &5151500491921033190
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6091577066744152854}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 92386044cdfd9e74ba197daa1e348666, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MonsterItemDrop
+  dropItem: 3
+  dropAmount: 1
+  worldItemPrefab: {fileID: 190405051630043562, guid: bd6fdc6f3a16ce34eb607b24a36be5f7, type: 3}
+  spawnHeight: 0.5
+  randomSpawnRadius: 0.3

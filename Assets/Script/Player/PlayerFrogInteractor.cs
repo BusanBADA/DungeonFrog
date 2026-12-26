@@ -8,107 +8,161 @@ public class PlayerFrogInteractor : MonoBehaviour
     [SerializeField] private float interactionDistance = 4f;
 
     private FrogDialogueUI dialogueUI;
+    private CauldronCookingUI cookingUI;
+    private PlayerInventory inventory;
+    private InventoryUI inventoryUI;
+
     private Frog nearbyFrog;
+    private Cauldron nearbyCauldron;
 
     private void Start()
     {
         dialogueUI = FindFirstObjectByType<FrogDialogueUI>();
+        cookingUI = FindFirstObjectByType<CauldronCookingUI>();
+        inventory = GetComponent<PlayerInventory>();
+        inventoryUI = FindFirstObjectByType<InventoryUI>();
 
         if (dialogueUI == null)
-        {
-            Debug.LogError(
-                "[PlayerFrogInteractor] FrogDialogueUI를 찾을 수 없습니다."
-            );
-            return;
-        }
+            Debug.LogError("[PlayerInteractor] FrogDialogueUI를 찾을 수 없습니다.");
 
-        Debug.Log(
-            "[PlayerFrogInteractor] FrogDialogueUI 연결 성공"
-        );
+        if (cookingUI == null)
+            Debug.LogError("[PlayerInteractor] CauldronCookingUI를 찾을 수 없습니다.");
+
+        if (inventory == null)
+            Debug.LogError("[PlayerInteractor] PlayerInventory를 찾을 수 없습니다.");
+
+        if (inventoryUI == null)
+            Debug.LogWarning("[PlayerInteractor] InventoryUI를 찾을 수 없습니다.");
     }
 
     private void Update()
     {
-        if (dialogueUI == null)
+        if (dialogueUI == null || cookingUI == null)
             return;
 
-        DetectFrog();
+        // 대화 또는 요리 UI가 열려 있다면 월드 상호작용 중단
 
-        bool canInteract =
-            nearbyFrog != null &&
-            !nearbyFrog.IsTalking;
-
-        dialogueUI.SetInteractionPrompt(canInteract);
-
-        if (canInteract &&
-            Keyboard.current != null &&
-            Keyboard.current.eKey.wasPressedThisFrame)
+        if (dialogueUI.IsDialogueOpen || cookingUI.IsOpen)
         {
-            Debug.Log(
-                $"[PlayerFrogInteractor] 대화 시작: {nearbyFrog.name}"
-            );
+            dialogueUI.SetInteractionPrompt((string)null);
 
-            nearbyFrog.StartDialogue(dialogueUI);
+            if (inventoryUI != null)
+                inventoryUI.SetInputEnabled(false);
+
+            return;
         }
+
+        if (inventoryUI != null)
+            inventoryUI.SetInputEnabled(true);
+
+
+        DetectInteractionTarget();
+
+        UpdateInteractionPrompt();
+
+        HandleInteractionInput();
     }
 
-    private void DetectFrog()
+    private void DetectInteractionTarget()
     {
-        Frog[] frogs = FindObjectsByType<Frog>(
-            FindObjectsSortMode.None
-        );
+        nearbyFrog = null;
+        nearbyCauldron = null;
 
-        Frog closestFrog = null;
         float closestDistance = interactionDistance;
 
         Vector3 playerPosition = transform.position;
 
-        Vector2 playerXZ = new Vector2(
-            playerPosition.x,
-            playerPosition.z
+        Frog[] frogs = FindObjectsByType<Frog>(
+            FindObjectsSortMode.None
         );
 
         foreach (Frog frog in frogs)
         {
-            if (frog == null)
+            if (frog == null || frog.IsTalking)
                 continue;
 
-            Vector3 frogPosition = frog.transform.position;
-
-            Vector2 frogXZ = new Vector2(
-                frogPosition.x,
-                frogPosition.z
-            );
-
-            float distance = Vector2.Distance(
-                playerXZ,
-                frogXZ
+            float distance = GetHorizontalDistance(
+                playerPosition,
+                frog.transform.position
             );
 
             if (distance < closestDistance)
             {
                 closestDistance = distance;
-                closestFrog = frog;
+                nearbyFrog = frog;
+                nearbyCauldron = null;
             }
         }
 
-        if (nearbyFrog != closestFrog)
-        {
-            nearbyFrog = closestFrog;
+        Cauldron[] cauldrons = FindObjectsByType<Cauldron>(
+            FindObjectsSortMode.None
+        );
 
-            if (nearbyFrog != null)
+        foreach (Cauldron cauldron in cauldrons)
+        {
+            if (cauldron == null)
+                continue;
+
+            float distance = GetHorizontalDistance(
+                playerPosition,
+                cauldron.transform.position
+            );
+
+            if (distance < closestDistance)
             {
-                Debug.Log(
-                    $"[PlayerFrogInteractor] Frog 감지: " +
-                    $"{nearbyFrog.name} | 거리: {closestDistance:F2}"
-                );
+                closestDistance = distance;
+                nearbyCauldron = cauldron;
+                nearbyFrog = null;
             }
-            else
-            {
-                Debug.Log(
-                    "[PlayerFrogInteractor] Frog 감지 해제"
-                );
-            }
+        }
+    }
+
+    private float GetHorizontalDistance(
+        Vector3 a,
+        Vector3 b)
+    {
+        Vector2 aXZ = new Vector2(a.x, a.z);
+        Vector2 bXZ = new Vector2(b.x, b.z);
+
+        return Vector2.Distance(aXZ, bXZ);
+    }
+
+    private void UpdateInteractionPrompt()
+    {
+        if (nearbyFrog != null)
+        {
+            dialogueUI.SetInteractionPrompt("E - 대화하기");
+        }
+        else if (nearbyCauldron != null)
+        {
+            dialogueUI.SetInteractionPrompt("E - 요리하기");
+        }
+        else
+        {
+            dialogueUI.SetInteractionPrompt((string)null);
+        }
+    }
+
+    private void HandleInteractionInput()
+    {
+        if (Keyboard.current == null ||
+            !Keyboard.current.eKey.wasPressedThisFrame)
+            return;
+
+        if (nearbyFrog != null)
+        {
+            nearbyFrog.StartDialogue(dialogueUI);
+
+            Debug.Log("[PlayerInteractor] 개구리와 대화 시작");
+        }
+        else if (nearbyCauldron != null)
+        {
+            if (inventory == null)
+                return;
+
+            cookingUI.Open(nearbyCauldron, inventory);
+
+            Debug.Log("[PlayerInteractor] 가마솥 요리 UI 열기");
         }
     }
 }

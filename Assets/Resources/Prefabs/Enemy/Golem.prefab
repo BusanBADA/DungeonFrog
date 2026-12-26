@@ -124,6 +124,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2610660630795407308}
   - component: {fileID: 1449657478673283264}
+  - component: {fileID: 7773911667203316846}
   m_Layer: 0
   m_Name: Golem
   m_TagString: Untagged
@@ -160,3 +161,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Golem
   maxHealth: 100
+--- !u!114 &7773911667203316846
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8542384218186133014}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 92386044cdfd9e74ba197daa1e348666, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MonsterItemDrop
+  dropItem: 1
+  dropAmount: 1
+  worldItemPrefab: {fileID: 190405051630043562, guid: bd6fdc6f3a16ce34eb607b24a36be5f7, type: 3}
+  spawnHeight: 0.5
+  randomSpawnRadius: 0.3
