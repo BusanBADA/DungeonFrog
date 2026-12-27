@@ -27,7 +27,6 @@ public class JudgeUI : MonoBehaviour
     private const float ResultButtonDelay = 0.4f;
 
     [SerializeField] private JudgeSettings settings;
-    [SerializeField] private string titleSceneName = "MainMenu";
     [SerializeField] private GameObject panel;
 
     [Header("시식")]
@@ -118,11 +117,10 @@ public class JudgeUI : MonoBehaviour
     private IEnumerator JudgeRoutine(ItemType dish)
     {
         Frog frog = FindFirstObjectByType<Frog>();
-        PlayerHealth health = FindFirstObjectByType<PlayerHealth>();
 
         JudgeResult result = settings.Judge(frog.RequestedDish, frog.RequestedMainCount, frog.RequestedSubCount,
             dish, cauldron.DishIngredients, SaveSystem.CurrentStage,
-            SpiceItems.FindGrade(cauldron.DishIngredients), health != null && health.HasBeenHurt);
+            SpiceItems.FindGrade(cauldron.DishIngredients));
 
         ShowOnly(tastePanel);
         GameSoundPlayer.Play(GameSound.SageTaste);
@@ -170,17 +168,14 @@ public class JudgeUI : MonoBehaviour
         string scores = !result.IsPerfect
             ? $"합계  {result.total}점"
             : $"재료 종류  {result.kindScore} / {settings.MaxKindScore}\n" +
-              $"재료 수  {result.countScore} / {settings.MaxCountScore}\n" +
-              $"특정 조건  {result.conditionScore} / {settings.MaxConditionScore}\n\n" +
+              $"재료 수  {result.countScore} / {settings.MaxCountScore}\n\n" +
               $"합계  {result.total}점";
 
         resultText.text = dishes + scores + DescribeSpice(result);
-        resultButtonText.text = IsLastStage ? "메인메뉴로" : "보상 고르기";
+        resultButtonText.text = IsLastStage ? "다음으로" : "보상 고르기";
         ShowOnly(resultPanel);
         GameSoundPlayer.Play(GameSound.StageClear);
-
-        if (IsLastStage)
-            PlayerProfile.RecordEnding("ALB_END_CLEAR");
+        SaveSystem.RecordStageResult(result.IsPerfect);
     }
 
     /// <summary>향신료가 통과 조건인 스테이지에서 넣은 향신료와 조건을 알려 준다. 조건이 없으면 빈 글자.</summary>
@@ -225,10 +220,10 @@ public class JudgeUI : MonoBehaviour
         }
         else if (IsLastStage)
         {
-            Close();
-            Time.timeScale = 1f;
-            UIFocus.Reset();
-            SceneManager.LoadScene(titleSceneName);
+            resultButton.interactable = false;
+
+            // 심사 화면은 엔딩에 덮인 뒤 씬과 함께 없어진다.
+            NextStageCutscene.Play(() => EndingCutscene.Play(SaveSystem.IsPerfectRun), true);
         }
         else
         {

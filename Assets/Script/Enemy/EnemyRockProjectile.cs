@@ -49,6 +49,10 @@ public class EnemyRockProjectile : MonoBehaviour
         if (!initialized || hasHit)
             return;
 
+        // Pass through the thrower and other monsters.
+        if (other.GetComponentInParent<EnemyBase>() != null)
+            return;
+
         PlayerHealth player =
             other.GetComponentInParent<PlayerHealth>();
 

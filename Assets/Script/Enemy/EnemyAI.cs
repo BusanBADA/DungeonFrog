@@ -27,9 +27,15 @@ public class EnemyAI : MonoBehaviour
     [SerializeField] private float attackCooldown = 2f;
     [SerializeField] private float attackLockDuration = 1.2f;
     [SerializeField] private float throwDelay = 0.55f;
+    [SerializeField] private float minThrowHeight = 0.8f;
     [SerializeField] private float meleeDelay = 0.45f;
     [SerializeField] private float meleeHitRadius = 1.2f;
     [SerializeField] private float meleeHitForwardOffset = 1f;
+
+    [Header("Melee Status Effect")]
+    [Tooltip("0이면 근접 공격이 상태이상을 걸지 않는다.")]
+    [SerializeField] private float meleeEffectSeconds = 0f;
+    [SerializeField] private StatusEffect meleeEffect = StatusEffect.Bleed;
 
     [Header("Animation")]
     [SerializeField] private string runState = "Run";
@@ -121,11 +127,14 @@ public class EnemyAI : MonoBehaviour
 
         if (distance <= meleeRange)
             StartAttack(false);
-        else if (distance <= throwRange)
+        else if (CanThrow && distance <= throwRange)
             StartAttack(true);
         else
             ChaseTarget();
     }
+
+    // 던질 것이 없는 몬스터(늑대)는 멈추지 않고 끝까지 다가간다.
+    private bool CanThrow => rockPrefab != null && throwPoint != null;
 
     private void FindTarget()
     {
@@ -173,7 +182,7 @@ public class EnemyAI : MonoBehaviour
 
         if (moving)
         {
-            if (!isRunPlaying)
+            if (!isRunPlaying || IsStateFinished())
             {
                 PlayState(runState);
                 isRunPlaying = true;
@@ -183,6 +192,13 @@ public class EnemyAI : MonoBehaviour
         {
             StopRunAnimation();
         }
+    }
+
+    // 이동 클립은 반복 설정이 없어 끝나면 다시 재생한다.
+    private bool IsStateFinished()
+    {
+        return !animator.IsInTransition(0) &&
+               animator.GetCurrentAnimatorStateInfo(0).normalizedTime >= 1f;
     }
 
     private void StopRunAnimation()
@@ -298,7 +314,11 @@ public class EnemyAI : MonoBehaviour
             if (player == null || player.IsDead)
                 continue;
 
-            player.TakeDamage(meleeDamage, meleeHurtSound);
+            // 무적 시간에는 피해도 상태이상도 없다.
+            if (player.TakeDamage(meleeDamage, meleeHurtSound) && meleeEffectSeconds > 0f &&
+                player.TryGetComponent(out PlayerStatusEffects effects))
+                effects.Apply(meleeEffect, meleeEffectSeconds);
+
             break;
         }
     }
@@ -317,12 +337,16 @@ public class EnemyAI : MonoBehaviour
         Vector3 targetPosition =
             target.transform.position + Vector3.up * 0.8f;
 
+        // 손이 낮으면 돌이 나오자마자 바닥에 닿아 사라지므로 최소 높이를 둔다.
+        Vector3 spawnPosition = throwPoint.position;
+        spawnPosition.y = Mathf.Max(spawnPosition.y, transform.position.y + minThrowHeight);
+
         Vector3 direction =
-            (targetPosition - throwPoint.position).normalized;
+            (targetPosition - spawnPosition).normalized;
 
         GameObject rock = Instantiate(
             rockPrefab,
-            throwPoint.position,
+            spawnPosition,
             Quaternion.LookRotation(direction)
         );
 

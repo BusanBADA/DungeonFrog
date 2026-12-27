@@ -15,6 +15,9 @@ public abstract class EnemyBase : MonoBehaviour
 
     public event Action<EnemyBase> OnDied;
 
+    /// <summary>체력 막대 위에 보이는 이름. 몬스터 종류마다 정한다.</summary>
+    public virtual string DisplayName => name;
+
     /// <summary>죽을 때 나는 소리. 몬스터 종류마다 정한다.</summary>
     protected virtual GameSound DeathSound => GameSound.None;
 

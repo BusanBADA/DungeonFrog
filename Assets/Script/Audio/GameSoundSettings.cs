@@ -47,6 +47,13 @@ public enum GameSound
     SagePraise,
     SageSnore,
     StageStairs,
+    SageTongue,
+    SageGag,
+    SageSpit,
+    Paper,
+    EndingTitle,
+    EndingClear,
+    EndingPerfect,
 }
 
 /// <summary>
@@ -120,6 +127,19 @@ public class GameSoundSettings : ScriptableObject
     [SerializeField] private AudioClip sageSnore;
     [Tooltip("숨어 있던 위층 계단이 드러나는 소리")]
     [SerializeField] private AudioClip stageStairs;
+
+    [Header("엔딩")]
+    [Tooltip("현자가 혀로 플레이어를 붙잡는 소리")]
+    [SerializeField] private AudioClip sageTongue;
+    [Tooltip("토하기 전에 울렁거리는 소리")]
+    [SerializeField] private AudioClip sageGag;
+    [SerializeField] private AudioClip sageSpit;
+    [Tooltip("두루마리를 펼치는 소리")]
+    [SerializeField] private AudioClip paper;
+    [Tooltip("엔딩 이름이 날아오는 소리")]
+    [SerializeField] private AudioClip endingTitle;
+    [SerializeField] private AudioClip endingClear;
+    [SerializeField] private AudioClip endingPerfect;
 
     [Header("보관대, 가마솥")]
     [SerializeField] private AudioClip storagePut;
@@ -219,6 +239,13 @@ public class GameSoundSettings : ScriptableObject
             case GameSound.SagePraise: return sagePraise;
             case GameSound.SageSnore: return sageSnore;
             case GameSound.StageStairs: return stageStairs;
+            case GameSound.SageTongue: return sageTongue;
+            case GameSound.SageGag: return sageGag;
+            case GameSound.SageSpit: return sageSpit;
+            case GameSound.Paper: return paper;
+            case GameSound.EndingTitle: return endingTitle;
+            case GameSound.EndingClear: return endingClear;
+            case GameSound.EndingPerfect: return endingPerfect;
             default: return null;
         }
     }

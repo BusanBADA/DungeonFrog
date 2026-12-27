@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 5151500491921033190}
   - component: {fileID: 9159828085977174650}
   - component: {fileID: 3806896862468757260}
+  - component: {fileID: 7310284619350276401}
   m_Layer: 0
   m_Name: Wolf
   m_TagString: Untagged
@@ -109,7 +110,7 @@ MonoBehaviour:
   throwRange: 8
   moveSpeed: 3.5
   rotationSpeed: 10
-  meleeDamage: 15
+  meleeDamage: 20
   throwDamage: 10
   attackCooldown: 2
   attackLockDuration: 1.2
@@ -117,12 +118,37 @@ MonoBehaviour:
   meleeDelay: 0.45
   meleeHitRadius: 1.2
   meleeHitForwardOffset: 1
+  meleeEffectSeconds: 3
+  meleeEffect: 1
   runState: Run
   meleeState: Jump
   throwState: Throw
   animationSpeedThreshold: 0.1
   meleeHurtSound: 21
   throwHurtSound: 21
+--- !u!136 &7310284619350276401
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6091577066744152854}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.6
+  m_Height: 3
+  m_Direction: 2
+  m_Center: {x: 0, y: 0.74, z: 0}
 --- !u!1001 &5707185330609532679
 PrefabInstance:
   m_ObjectHideFlags: 0

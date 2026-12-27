@@ -55,6 +55,9 @@ public class InventoryUI : MonoBehaviour
     private static readonly Color NameColor = new Color(1f, 0.96f, 0.88f);
     private static readonly Color SelectedNameColor = new Color(0.24f, 0.12f, 0.1f);
 
+    /// <summary>인벤토리 위에 뜨는 안내 글자의 위쪽 끝 (화면 좌표). 적 체력 막대가 그 위에 놓인다.</summary>
+    public static float PromptTop { get; private set; }
+
     private bool isSubscribed;
     private CanvasGroup panelGroup;
     private Image rowImage;
@@ -200,6 +203,7 @@ public class InventoryUI : MonoBehaviour
 
         // 획득과 섭취 문구도 같은 자리에 띄운다. 그동안 섭취 안내는 숨긴다.
         GameHUD.PlaceMessage(prompt.TransformPoint(prompt.rect.center));
+        PromptTop = prompt.TransformPoint(prompt.rect.max).y;
     }
 
     // 칸 테두리 안쪽에 그림과 이름을 위아래로 넣는다.

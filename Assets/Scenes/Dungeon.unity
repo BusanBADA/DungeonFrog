@@ -2829,8 +2829,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RoomPlacementGenerator
   startRoomPrefab: {fileID: 1985028696720773864, guid: 7040fb079ee671a4a8581af54292ed52, type: 3}
   roomPrefabs:
-  - {fileID: 1985028696720773864, guid: 19c4937b573b2c44e922127ccc2fa84a, type: 3}
-  - {fileID: 1985028696720773864, guid: 1602208aeea25b94aa281c43e35170f0, type: 3}
+  - {fileID: 180505802036042848, guid: d48738b51a61b5f469edce474b7ad516, type: 3}
+  - {fileID: 5112170985591953491, guid: 2ad850a125e8deb4baa0542f88cd7671, type: 3}
+  - {fileID: 5393339490146643548, guid: c24f997b050ecf64eb20cdb59fbb1449, type: 3}
+  - {fileID: 8593181384871822128, guid: d4502aab2ac44fb4cb98ed0f91424c26, type: 3}
+  - {fileID: 8970511512971994843, guid: 1de8b91efce33934f8fadfbfa2566f27, type: 3}
+  - {fileID: 4642881909580141012, guid: d95c1b7e76649cb498b671c0a101ef5f, type: 3}
+  - {fileID: 5727593195992491736, guid: 3ac2bf6926d67c84d9e4fd374f105838, type: 3}
+  - {fileID: 529422439322109252, guid: 81f8a90f318672f4680bc12a8e3a2ded, type: 3}
+  - {fileID: 7422265325421428683, guid: 0b8337a4bbc215a48ba99f562f7af45c, type: 3}
+  - {fileID: 406408240160405529, guid: 67f72bffb70056840bf02d6928e9e0e9, type: 3}
+  - {fileID: 4070598044962258925, guid: 8dbbc912cf248ab4c9775a341cac6e59, type: 3}
   stageNumber: 1
   fixedRoomPrefab: {fileID: 1985028696720773864, guid: 19c4937b573b2c44e922127ccc2fa84a, type: 3}
   fixedRoomPrefabs: []
@@ -7457,7 +7466,6 @@ MonoBehaviour:
   nameText: {fileID: 1199025397}
   dialogueText: {fileID: 1868704292}
   confirmButton: {fileID: 1564717570}
-  raiseHeight: 110
 --- !u!114 &1732898450
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7501,6 +7509,7 @@ MonoBehaviour:
     nameText: {fileID: 1882092747}
     amountText: {fileID: 923573230}
     selectionHighlight: {fileID: 891701396}
+  panelScale: 2
   itemDisplays: []
 --- !u!1 &1824725041
 GameObject:

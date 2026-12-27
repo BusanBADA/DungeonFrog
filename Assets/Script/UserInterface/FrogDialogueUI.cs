@@ -172,11 +172,14 @@ public class FrogDialogueUI : MonoBehaviour
         RectTransform rect = interactionPromptText.rectTransform;
         rect.anchoredPosition = promptPosition;
 
-        if (!GameHUD.IsShowingMessage)
+        if (!GameHUD.IsShowingMessage && !EnemyHealthUI.IsShowing)
             return;
 
+        // 획득 문구나 적 체력 막대와 겹치면 그 위로 올린다.
+        float top = EnemyHealthUI.IsShowing ? EnemyHealthUI.Top : GameHUD.MessageTop;
+
         float bottom = rect.TransformPoint(interactionPromptText.textBounds.min).y;
-        float overlap = (GameHUD.MessageTop - bottom) / rect.lossyScale.y;
+        float overlap = (top - bottom) / rect.lossyScale.y;
 
         if (overlap > 0f)
             rect.anchoredPosition = promptPosition + Vector2.up * (overlap + 4f);

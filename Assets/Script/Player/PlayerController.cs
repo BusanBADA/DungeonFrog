@@ -118,12 +118,21 @@ public class PlayerController : MonoBehaviour
             sprint = Keyboard.current.leftShiftKey.isPressed;
         }
 
+        if (effects != null && effects.IsStunned)
+        {
+            input = Vector2.zero;
+            jump = false;
+        }
+
         bool isSprinting = UpdateSprint(sprint, input != Vector2.zero);
         float speed = (isSprinting ? sprintSpeed : walkSpeed) + PlayerRewards.Get(PlayerRewards.FeatherCharm);
 
         // 향신료를 먹으면 달릴 때만 빨라진다.
         if (isSprinting && effects != null)
             speed *= effects.SprintSpeedRate;
+
+        if (effects != null)
+            speed *= effects.MoveSpeedRate;
 
         if (eating != null)
             speed *= eating.MoveSpeedRate;

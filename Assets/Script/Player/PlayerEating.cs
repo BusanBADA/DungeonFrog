@@ -41,6 +41,7 @@ public class PlayerEating : MonoBehaviour
         !UIFocus.BlocksInput &&
         !UIFocus.IsCursorHeld &&
         !health.IsDead &&
+        !effects.IsStunned &&
         (interactor == null || !interactor.IsGathering) &&
         (heldDish == null || !heldDish.IsHolding);
 

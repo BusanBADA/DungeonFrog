@@ -48,6 +48,13 @@ MonoBehaviour:
   deathTreant: {fileID: 8300000, guid: 4afb11e2277bfa04e95a699a2f84cf71, type: 3}
   sageSnore: {fileID: 8300000, guid: 2c001340410e4afe9264550af0cd6ef2, type: 3}
   stageStairs: {fileID: 8300000, guid: edac300d37c4d2046982905561b98200, type: 3}
+  sageTongue: {fileID: 8300000, guid: e224d75bec024ea9b777dc34281dde23, type: 3}
+  sageGag: {fileID: 8300000, guid: 35472a1d0c8b02b46a2eff583aefa9a3, type: 3}
+  sageSpit: {fileID: 8300000, guid: 243902d0ce6916e4592d8e42e65f82ce, type: 3}
+  paper: {fileID: 8300000, guid: 4a2a7ad42101bc74fa047f8c932f3163, type: 3}
+  endingTitle: {fileID: 8300000, guid: 9e3c980cb19945cab2f346d88cfa2073, type: 3}
+  endingClear: {fileID: 8300000, guid: a19703f2771f7c94eb525d1c3dce6900, type: 3}
+  endingPerfect: {fileID: 8300000, guid: de3a2322030004f4aa25385ef1a1d205, type: 3}
   storagePut: {fileID: 8300000, guid: 9f5b49a8ef0a41e469b70bed89f19a86, type: 3}
   storageTake: {fileID: 8300000, guid: 495633bcbc69b9141934537f8053172b, type: 3}
   cookAdd: {fileID: 8300000, guid: b515d6f00f7222e46b5ee4f427204d04, type: 3}

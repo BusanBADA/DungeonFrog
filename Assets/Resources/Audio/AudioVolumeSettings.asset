@@ -95,6 +95,9 @@ MonoBehaviour:
   - name: SFX_EAT
     guid: a160abf0eaed47a4fbae5669d4d1256f
     volume: 100
+  - name: SFX_ENDING_TITLE
+    guid: 9e3c980cb19945cab2f346d88cfa2073
+    volume: 100
   - name: SFX_FOOTSTEP
     guid: 930dffc7d2e14a34cad225559f7ee939
     volume: 100
@@ -178,6 +181,9 @@ MonoBehaviour:
     volume: 100
   - name: SFX_SAGE_TASTE
     guid: 4f0a69f9740e12c4b992805e2b828fb1
+    volume: 100
+  - name: SFX_SAGE_TONGUE
+    guid: e224d75bec024ea9b777dc34281dde23
     volume: 100
   - name: SFX_SERVE
     guid: ae1e7fd0107530d47a272cf2ce4eeff4

@@ -23,6 +23,7 @@ public class PlayerCombat : MonoBehaviour
     private PlayerFrogInteractor interactor;
     private HeldDishView heldDish;
     private PlayerEating eating;
+    private PlayerStatusEffects effects;
     private Weapon staff;
     private float nextAttackTime;
 
@@ -34,6 +35,7 @@ public class PlayerCombat : MonoBehaviour
         interactor = GetComponent<PlayerFrogInteractor>();
         heldDish = GetComponent<HeldDishView>();
         eating = GetComponent<PlayerEating>();
+        effects = GetComponent<PlayerStatusEffects>();
         staff = Resources.Load<Weapon>("Weapons/BoneStaff");
     }
 
@@ -90,7 +92,7 @@ public class PlayerCombat : MonoBehaviour
 
     private bool Attack(Weapon used, float bonusDamage)
     {
-        if (used == null || Time.time < nextAttackTime)
+        if (used == null || Time.time < nextAttackTime || (effects != null && effects.IsStunned))
             return false;
 
         if (heldDish != null && heldDish.IsHolding)
@@ -115,7 +117,9 @@ public class PlayerCombat : MonoBehaviour
         if (enemy != null)
         {
             GameSoundPlayer.PlayAt(GameSound.Hit, enemy.transform.position);
+            float healthBefore = enemy.CurrentHealth;
             enemy.TakeDamage(used.Damage + bonusDamage);
+            EnemyHealthUI.Show(enemy, healthBefore, transform);
         }
 
         return true;

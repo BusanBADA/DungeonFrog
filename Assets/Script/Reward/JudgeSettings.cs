@@ -14,11 +14,10 @@ public struct JudgeResult
     public int subDifference;
     public int kindScore;
     public int countScore;
-    public int conditionScore;
     public int total;
     public bool passed;
 
-    // 주문한 재료와 수를 모두 정확히 맞췄는가. 통과했어도 아닐 수 있다.
+    // 주문한 재료와 수를 모두 정확히 맞춰 감점 없이 만점인가. 통과했어도 아닐 수 있다.
     public bool IsPerfect => passed && isTasteRight && isSpiceEnough && mainDifference == 0 && subDifference == 0;
 }
 
@@ -35,9 +34,7 @@ public class JudgeSettings : ScriptableObject
     [Tooltip("메인과 서브 중 맞은 것이 0개, 1개, 2개일 때")]
     [SerializeField] private int[] kindScores = { 20, 30, 40 };
     [Tooltip("맞춘 정도가 필요한 수의 1/3 이하, 2/3 이하, 그보다 많지만 어긋남, 정확히 맞음")]
-    [SerializeField] private int[] countScores = { 5, 15, 35, 50 };
-    [Tooltip("한 번도 맞지 않았을 때")]
-    [SerializeField] private int noDamageScore = 10;
+    [SerializeField] private int[] countScores = { 15, 25, 45, 60 };
 
     [Header("통과")]
     [Tooltip("이 점수보다 낮으면 무조건 실패")]
@@ -47,7 +44,6 @@ public class JudgeSettings : ScriptableObject
 
     public int MaxKindScore => kindScores[kindScores.Length - 1];
     public int MaxCountScore => countScores[countScores.Length - 1];
-    public int MaxConditionScore => noDamageScore;
 
     /// <summary>이 스테이지를 통과하는 데 필요한 향신료 등급. 0이면 없어도 된다.</summary>
     public int GetMinSpiceGrade(int stage)
@@ -70,7 +66,7 @@ public class JudgeSettings : ScriptableObject
     /// ingredients는 바친 요리에 넣은 재료이다.
     /// </summary>
     public JudgeResult Judge(ItemType requestedDish, int neededMain, int neededSub, ItemType servedDish,
-        IEnumerable<ItemType> ingredients, int stage, int spiceGrade, bool wasHurt)
+        IEnumerable<ItemType> ingredients, int stage, int spiceGrade)
     {
         // 잡탕은 항목별로 채점하지 않고 0점으로 실패한다.
         if (servedDish == ItemType.Dish_Mixed)
@@ -110,10 +106,9 @@ public class JudgeSettings : ScriptableObject
             subDifference = subDifference,
             kindScore = kindScores[matches],
             countScore = GetCountScore(matched, needed),
-            conditionScore = wasHurt ? 0 : noDamageScore,
         };
 
-        result.total = result.kindScore + result.countScore + result.conditionScore;
+        result.total = result.kindScore + result.countScore;
         result.passed = result.isTasteRight && result.isSpiceEnough && result.total >= passScore;
         return result;
     }

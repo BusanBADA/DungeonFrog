@@ -9,6 +9,7 @@ using Random = UnityEngine.Random;
 /// "다음 스테이지로"를 누르면 나오는 2D 애니메이션 (기획서 1.6의 12).
 /// 현자가 밥을 먹고 만족한 뒤 옆으로 드러누워 자고, 몸에 가려져 있던 위층 계단이 드러난다.
 /// 끝나면 LoadingScreen이 이어서 플레이어가 그 계단을 올라가는 장면을 보여 준다.
+/// 마지막 스테이지 뒤에는 계단 대신 빛이 새어 나오는 문이 드러나고, EndingCutscene이 이어진다.
 /// 그림은 Assets/Sprites/UI의 UI_NEXT_* 파일을 같은 이름과 크기로 덮어쓰면 바뀌고,
 /// 시간은 Assets/Resources/Prefabs/UI/NextStageCutscene 프리팹에서 바꾼다.
 /// 게임 시간이 멈춰 있어도 진행된다.
@@ -29,6 +30,12 @@ public class NextStageCutscene : MonoBehaviour
     [SerializeField] private Sprite happySprite;
     [SerializeField] private Sprite sleepySprite;
     [SerializeField] private Sprite sleepSprite;
+
+    [Header("마지막 스테이지 뒤 (엔딩)")]
+    [Tooltip("계단 대신 빛나는 문이 있는 배경")]
+    [SerializeField] private Sprite endingBackground;
+    [Tooltip("문에서 새어 나오는 빛. 현자가 드러누우면 나타난다.")]
+    [SerializeField] private Image endingRays;
 
     [Header("현자의 위치 (1920×1080 화면에서 왼쪽 아래가 0, 0)")]
     [Tooltip("앉아 있을 때 바닥에 닿는 가운데")]
@@ -79,12 +86,15 @@ public class NextStageCutscene : MonoBehaviour
     private Vector2[] dustPositions;
     private float sleepStartTime = -1f;
     private float startTime;
+    private bool isEnding;
+    private bool isSkipping;
 
     /// <summary>
     /// 애니메이션을 보여 주고, 끝나거나 건너뛰면 onFinished를 한 번 부른다.
     /// 화면은 씬이 바뀔 때 함께 없어진다. 이미 나오는 중이면 아무 일도 하지 않는다.
+    /// isEnding이면 빛나는 문이 드러나고, 건너뛰어도 현자가 잠든 모습까지 간 뒤에 끝난다.
     /// </summary>
-    public static void Play(Action onFinished)
+    public static void Play(Action onFinished, bool isEnding = false)
     {
         if (instance != null)
             return;
@@ -100,6 +110,11 @@ public class NextStageCutscene : MonoBehaviour
 
         instance = Instantiate(prefab);
         instance.finished = onFinished;
+        instance.isEnding = isEnding;
+
+        if (isEnding)
+            instance.stage.GetComponent<Image>().sprite = instance.endingBackground;
+
         instance.StartCoroutine(instance.PlayRoutine());
     }
 
@@ -111,6 +126,7 @@ public class NextStageCutscene : MonoBehaviour
         dustPositions = Array.ConvertAll(dusts, image => image.rectTransform.anchoredPosition);
         SetAlpha(zzz, 0f);
         SetAlpha(dusts, 0f);
+        SetAlpha(endingRays, 0f);
         Show(biteSprite, sitPoint);
         Cursor.visible = false;
     }
@@ -120,7 +136,12 @@ public class NextStageCutscene : MonoBehaviour
         Breathe();
 
         if (finished != null && Time.unscaledTime - startTime > skipDelay && WasSkipPressed())
-            Finish();
+        {
+            if (isEnding)
+                isSkipping = true;
+            else
+                Finish();
+        }
     }
 
     private IEnumerator PlayRoutine()
@@ -131,7 +152,10 @@ public class NextStageCutscene : MonoBehaviour
         yield return Chew();
 
         Show(happySprite, sitPoint);
-        GameSoundPlayer.Play(GameSound.SageDelight);
+
+        if (!isSkipping)
+            GameSoundPlayer.Play(GameSound.SageDelight);
+
         yield return Animate(happyTime, t => Squash(Mathf.Sin(t * Mathf.PI * 4f) * (1f - t) * 0.05f));
 
         // 꾸벅꾸벅 졸다가 점점 크게 기울어 넘어진다.
@@ -150,6 +174,13 @@ public class NextStageCutscene : MonoBehaviour
         sleepStartTime = Time.unscaledTime;
         GameSoundPlayer.Play(GameSound.SageSnore);
         yield return Animate(sleepTime, null);
+
+        // 잠든 화면을 그대로 남겨 두고, 그 위에서 엔딩이 이어진다.
+        if (isEnding)
+        {
+            Finish();
+            yield break;
+        }
 
         // 다 다가가기 전에 로딩 화면이 덮기 시작해 그대로 이어진다.
         Vector2 center = stage.rect.size * 0.5f;
@@ -210,6 +241,9 @@ public class NextStageCutscene : MonoBehaviour
     {
         Squash(Mathf.Cos(t * Mathf.PI * 2.5f) * (1f - t) * landSquash);
         stage.anchoredPosition = t < 1f ? Random.insideUnitCircle * (14f * (1f - t)) : Vector2.zero;
+
+        if (isEnding)
+            SetAlpha(endingRays, t);
 
         for (int i = 0; i < dusts.Length; i++)
         {
@@ -289,9 +323,9 @@ public class NextStageCutscene : MonoBehaviour
     }
 
     // step에는 0에서 1까지 진행 정도를 넘긴다. 화면이 멈칫해도 건너뛰지 않는다.
-    private static IEnumerator Animate(float length, Action<float> step)
+    private IEnumerator Animate(float length, Action<float> step)
     {
-        for (float time = 0f; time < length; time += Mathf.Min(Time.unscaledDeltaTime, 0.05f))
+        for (float time = 0f; time < length && !isSkipping; time += Mathf.Min(Time.unscaledDeltaTime, 0.05f))
         {
             step?.Invoke(time / length);
             yield return null;

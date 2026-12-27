@@ -4,7 +4,7 @@ using System.IO;
 using UnityEngine;
 
 /// <summary>
-/// 세이브 파일 하나의 진행 상황. 임시 구현이라 스테이지와 현자의 보상만 저장한다.
+/// 세이브 파일 하나의 진행 상황. 임시 구현이라 스테이지와 현자의 보상, 만점으로 통과한 스테이지만 저장한다.
 /// 기획서 6.3의 run_checkpoint 필드는 해당 기능이 생길 때 추가한다.
 /// </summary>
 [Serializable]
@@ -15,6 +15,7 @@ public class SaveData
     public string stage_id = "BG_STAGE_01";
     public string saved_at;
     public List<RewardRecord> rewards = new List<RewardRecord>(); // 현자에게서 얻은 보상의 합계
+    public List<int> perfect_stages = new List<int>(); // 감점 없이 통과한 스테이지 번호
 }
 
 public enum SaveSlotState
@@ -78,6 +79,30 @@ public static class SaveSystem
     public static void StartWithoutSave()
     {
         ClearCurrent();
+    }
+
+    /// <summary>모든 스테이지를 감점 없이 통과했는지. 완벽 엔딩의 조건이다.</summary>
+    public static bool IsPerfectRun
+    {
+        get
+        {
+            for (int stage = 1; stage <= StageCount; stage++)
+            {
+                if (!Run.perfect_stages.Contains(stage))
+                    return false;
+            }
+
+            return true;
+        }
+    }
+
+    /// <summary>지금 스테이지를 감점 없이 통과했는지 기록한다. 저장하려면 이어서 SaveCurrent를 부른다.</summary>
+    public static void RecordStageResult(bool isPerfect)
+    {
+        Run.perfect_stages.Remove(CurrentStage);
+
+        if (isPerfect)
+            Run.perfect_stages.Add(CurrentStage);
     }
 
     /// <summary>다음 스테이지로 바꾼다. 저장하려면 이어서 SaveCurrent를 부른다.</summary>

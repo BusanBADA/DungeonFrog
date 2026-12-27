@@ -9,6 +9,16 @@ public class MeleeWeapon : Weapon
 
     public override EnemyBase FindTarget(Ray aim)
     {
+        // 덮친 적의 몸 안에 있으면 광선이 그 적을 지나치므로 먼저 확인한다.
+        foreach (Collider overlap in Physics.OverlapSphere(aim.origin, 0.05f,
+                     Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+        {
+            EnemyBase inside = overlap.GetComponentInParent<EnemyBase>();
+
+            if (inside != null)
+                return inside;
+        }
+
         if (Physics.Raycast(aim, out RaycastHit hit, Range, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
         {
             EnemyBase enemy = GetEnemy(hit);

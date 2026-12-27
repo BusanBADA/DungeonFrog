@@ -26,9 +26,6 @@ public class PlayerHealth : MonoBehaviour
     public float Max => max + PlayerRewards.Get(PlayerRewards.FlowerRing);
     public bool IsDead { get; private set; }
 
-    /// <summary>이번 시도에서 한 번이라도 맞았는지. 심사의 특정 조건 점수에 쓴다.</summary>
-    public bool HasBeenHurt { get; private set; }
-
     public event Action OnDied;
 
     /// <summary>실제로 맞을 때마다 불린다. 채집을 취소하는 데 쓴다.</summary>
@@ -52,7 +49,6 @@ public class PlayerHealth : MonoBehaviour
         float defense = PlayerRewards.Get(PlayerRewards.ShieldPendant);
         damage = Mathf.Max(Mathf.Min(damage, MinDamage), damage - defense);
 
-        HasBeenHurt = true;
         Current = Mathf.Max(0f, Current - damage);
         invincibleUntil = Time.time + invincibleTime;
 
