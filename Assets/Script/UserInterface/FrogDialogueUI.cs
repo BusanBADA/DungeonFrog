@@ -28,6 +28,12 @@ public class FrogDialogueUI : MonoBehaviour
         if (dialoguePanel == null)
             Debug.LogError("[FrogDialogueUI] DialoguePanel이 비어 있습니다.");
 
+        if (nameText == null)
+            Debug.LogError("[FrogDialogueUI] NameText가 비어 있습니다.");
+
+        if (dialogueText == null)
+            Debug.LogError("[FrogDialogueUI] DialogueText가 비어 있습니다.");
+
         if (confirmButton == null)
             Debug.LogError("[FrogDialogueUI] ConfirmButton이 비어 있습니다.");
 
@@ -51,11 +57,15 @@ public class FrogDialogueUI : MonoBehaviour
 
     private void Update()
     {
-        if (IsDialogueOpen && UIFocus.IsTop(this) && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+        if (IsDialogueOpen &&
+            UIFocus.IsTop(this) &&
+            Keyboard.current != null &&
+            Keyboard.current.escapeKey.wasPressedThisFrame)
+        {
             Close();
+        }
     }
 
-    // 상호작용 안내 표시
     public void SetInteractionPrompt(string message)
     {
         if (interactionPrompt == null)
@@ -78,6 +88,9 @@ public class FrogDialogueUI : MonoBehaviour
         if (frog == null || IsDialogueOpen)
             return;
 
+        if (dialoguePanel == null)
+            return;
+
         currentFrog = frog;
 
         if (interactionPrompt != null)
@@ -85,15 +98,22 @@ public class FrogDialogueUI : MonoBehaviour
 
         dialoguePanel.SetActive(true);
 
-        nameText.text = "Frog";
+        if (nameText != null)
+            nameText.text = "Frog";
 
-        dialogueText.text =
-            frog.GreetingMessage + "\n\n" +
-            frog.RequestMessage;
+        if (dialogueText != null)
+        {
+            dialogueText.text =
+                frog.GreetingMessage + "\n\n" +
+                frog.RequestMessage;
+        }
 
         UIFocus.Open(this);
 
-        GameSoundPlayer.PlayAt(GameSound.SageSpeak, frog.transform.position);
+        GameSoundPlayer.PlayAt(
+            GameSound.SageSpeak,
+            frog.transform.position
+        );
     }
 
     private void Confirm()
