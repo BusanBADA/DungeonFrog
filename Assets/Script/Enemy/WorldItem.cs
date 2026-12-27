@@ -1,10 +1,7 @@
 using System;
 using UnityEngine;
 
-/// <summary>
-/// 바닥에 있는 재료. 조준하고 E를 눌러 줍는다.
-/// 던전에서 자라는 서브 재료는 E를 꾹 눌러 채집하고, 몬스터 전리품과 플레이어가 버린 재료는 한 번만 누른다 (기획서 2.2).
-/// </summary>
+/// <summary>바닥에 떨어진 재료. 조준하고 E키를 누르고 있어야 줍는다.</summary>
 public class WorldItem : MonoBehaviour, IHoldInteractable
 {
     [Header("Item Settings")]
@@ -30,6 +27,7 @@ public class WorldItem : MonoBehaviour, IHoldInteractable
 
     public ItemType ItemType => itemType;
     public int Amount => amount;
+    public float GatherDuration => gatherTime;
 
     public float HoldTime => IsGatherNode ? gatherTime : 0f;
     public string HoldingPrompt => $"{ItemNames.Get(itemType)} 채집 중...";
@@ -139,6 +137,9 @@ public class WorldItem : MonoBehaviour, IHoldInteractable
 
     public void Interact(PlayerFrogInteractor player)
     {
+        if (player == null || player.Inventory == null)
+            return;
+
         // 한 칸에 1개씩 담고, 빈 칸이 없으면 나머지는 바닥에 남긴다.
         int before = amount;
 
