@@ -18,6 +18,7 @@ MonoBehaviour:
   attack: {fileID: 8300000, guid: b00eb94392e0f68459252370fd3c771c, type: 3}
   pickup: {fileID: 8300000, guid: 4da8321fac65d8d489da5792a1890ddc, type: 3}
   itemDrop: {fileID: 8300000, guid: 71e991457a8d915478bd864dd8df21ee, type: 3}
+  gatherLoop: {fileID: 8300000, guid: 528cfa7ff9d49e84c8a44b907b54a66d, type: 3}
   hurtScratch: {fileID: 8300000, guid: 233aa9e9a48c65d45b88a8d7dd00d8d7, type: 3}
   hurtHarpoon: {fileID: 8300000, guid: 3832801a21ff0b74490317c344df9fb0, type: 3}
   hurtFist: {fileID: 8300000, guid: 75d721d2dc734bb4fa5fe6d6d6b6611c, type: 3}
@@ -27,6 +28,16 @@ MonoBehaviour:
   groanD: {fileID: 8300000, guid: 8a9db6a38fd718b45af14f9348bbf7de, type: 3}
   sageEat: {fileID: 8300000, guid: 77c09fb0361d85e468f5002d68863553, type: 3}
   failJingle: {fileID: 8300000, guid: 3bccbcb56cd1b994aabc3b20b1dc3c80, type: 3}
+  sageTaste: {fileID: 8300000, guid: 4f0a69f9740e12c4b992805e2b828fb1, type: 3}
+  sageDelight: {fileID: 8300000, guid: 09be1359f6248924191305ea2dc57eb4, type: 3}
+  sageApprove: {fileID: 8300000, guid: 56c1851c2c416e04e9eae7ce3e4d63e8, type: 3}
+  sageNeutral: {fileID: 8300000, guid: 54cf9b69375e50e4d9fbc2c02e590e3c, type: 3}
+  sageDisgust: {fileID: 8300000, guid: 30029c8307066f943bf4938013075dd5, type: 3}
+  sageAngry: {fileID: 8300000, guid: 5a261958842122b47aac8e01de94819a, type: 3}
+  sageMixed: {fileID: 8300000, guid: 0c327b2cbe6710841aac8c839382f81b, type: 3}
+  stageClear: {fileID: 8300000, guid: d6e772c7508afe44fa4a2a8cf85af2ca, type: 3}
+  rewardAppear: {fileID: 8300000, guid: ee567741496aa4647a5320784b7964f5, type: 3}
+  rewardPick: {fileID: 8300000, guid: 81cd31f9ffa04ef44ad6d067474c5c82, type: 3}
   hit: {fileID: 8300000, guid: e0de0c16ad6a07443820719deb35d652, type: 3}
   deathWolf: {fileID: 8300000, guid: 8f1b35b50fdd2904fa0f72f8c10b7d0f, type: 3}
   deathMerman: {fileID: 8300000, guid: 42a5e8551bade50429f5d74e43ad5c79, type: 3}

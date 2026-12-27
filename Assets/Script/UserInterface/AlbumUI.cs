@@ -1,10 +1,13 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-/// <summary>재료와 음식 두 탭이 있는 도감 (기획서 6.2의 UI_ALBUM). 클릭이나 방향키로 항목을 고른다.</summary>
+/// <summary>재료와 음식 두 탭이 있는 도감 (기획서 6.2의 UI_ALBUM). 클릭이나 방향키로 항목을 고른다.
+/// 항목이 칸보다 많으면 쪽을 나누고, 마우스 휠이나 방향키로 넘긴다.</summary>
 public class AlbumUI : MenuWindow
 {
     [Serializable]
@@ -15,6 +18,15 @@ public class AlbumUI : MenuWindow
         public Image topping;
         public TMP_Text label;
         public GameObject selectedMark;
+    }
+
+    private class Entry
+    {
+        public string name;
+        public string text;
+        public bool unlocked;
+        public Sprite icon;
+        public Sprite topping;
     }
 
     [SerializeField] private Button ingredientTab;
@@ -36,24 +48,46 @@ public class AlbumUI : MenuWindow
     [SerializeField] private Color silhouetteColor = Color.black;
 
     private AlbumData data;
+    private List<Entry> entries;
     private bool showDishes;
     private int selected;
+    private TMP_Text pageText;
 
-    private int EntryCount => showDishes ? data.Dishes.Length : data.Ingredients.Length;
+    private int Page => selected / slots.Length;
+    private int PageCount => (entries.Count - 1) / slots.Length + 1;
 
     protected override void Awake()
     {
         base.Awake();
 
         data = AlbumData.Load();
+        pageText = CreatePageText();
         ingredientTab.onClick.AddListener(() => ShowTab(false));
         dishTab.onClick.AddListener(() => ShowTab(true));
 
         for (int i = 0; i < slots.Length; i++)
         {
             int index = i;
-            slots[i].button.onClick.AddListener(() => Select(index));
+            slots[i].button.onClick.AddListener(() => Select(Page * slots.Length + index));
         }
+    }
+
+    // 쪽 번호 자리. 프리팹을 고치지 않게 실행할 때 음식 탭 오른쪽에 만든다.
+    private TMP_Text CreatePageText()
+    {
+        RectTransform tab = (RectTransform)dishTab.transform;
+        TMP_Text text = Instantiate(slots[0].label, tab.parent);
+        text.name = "PageText";
+        text.raycastTarget = false;
+        text.alignment = TextAlignmentOptions.Left;
+
+        RectTransform rect = text.rectTransform;
+        rect.anchorMin = tab.anchorMin;
+        rect.anchorMax = tab.anchorMax;
+        rect.pivot = new Vector2(0f, tab.pivot.y);
+        rect.sizeDelta = new Vector2(320f, tab.sizeDelta.y);
+        rect.anchoredPosition = tab.anchoredPosition + new Vector2(tab.sizeDelta.x * (1f - tab.pivot.x) + 24f, 0f);
+        return text;
     }
 
     protected override void OnOpened()
@@ -76,8 +110,14 @@ public class AlbumUI : MenuWindow
             Keyboard.current.upArrowKey.wasPressedThisFrame ? -columns : 0;
 
         int next = selected + step;
+        float scroll = Mouse.current != null ? Mouse.current.scroll.ReadValue().y : 0f;
 
-        if (step == 0 || next < 0 || next >= EntryCount)
+        if (step == 0 && scroll != 0f)
+            next = (Page + (scroll < 0f ? 1 : -1)) * slots.Length;
+        else if (step == 0)
+            return;
+
+        if (next < 0 || next >= entries.Count)
             return;
 
         UISoundPlayer.Play(UISoundType.Focus);
@@ -87,21 +127,9 @@ public class AlbumUI : MenuWindow
     private void ShowTab(bool dishes)
     {
         showDishes = dishes;
+        entries = dishes ? GetDishes() : data.Ingredients.Select(GetIngredient).ToList();
         ingredientTab.targetGraphic.color = dishes ? inactiveTabColor : activeTabColor;
         dishTab.targetGraphic.color = dishes ? activeTabColor : inactiveTabColor;
-
-        for (int i = 0; i < slots.Length; i++)
-        {
-            bool used = i < EntryCount;
-            slots[i].button.gameObject.SetActive(used);
-
-            if (!used)
-                continue;
-
-            GetEntry(i, out string name, out bool unlocked);
-            slots[i].label.text = unlocked ? name : "";
-            ShowIcons(i, unlocked, slots[i].icon, slots[i].topping);
-        }
 
         Select(0);
     }
@@ -109,45 +137,87 @@ public class AlbumUI : MenuWindow
     private void Select(int index)
     {
         selected = index;
+        ShowPage();
 
-        for (int i = 0; i < slots.Length; i++)
-            slots[i].selectedMark.SetActive(i == index);
-
-        GetEntry(index, out string name, out bool unlocked);
-        detailName.text = unlocked ? name : "";
-        ShowIcons(index, unlocked, detailIcon, detailTopping);
-
-        if (!unlocked)
-            detailText.text = "";
-        else if (showDishes)
-            detailText.text = DescribeDish(data.Dishes[index]);
-        else
-            detailText.text = DescribeIngredient(data.Ingredients[index]);
+        Entry entry = entries[index];
+        detailName.text = entry.unlocked ? entry.name : "";
+        detailText.text = entry.unlocked ? entry.text : "";
+        ShowIcons(entry, detailIcon, detailTopping);
     }
 
-    private void GetEntry(int index, out string name, out bool unlocked)
+    private void ShowPage()
     {
-        if (showDishes)
+        int first = Page * slots.Length;
+
+        for (int i = 0; i < slots.Length; i++)
         {
-            AlbumData.Dish dish = data.Dishes[index];
-            name = ItemNames.Get(dish.item);
-            unlocked = AlbumData.IsUnlocked(dish.key);
+            bool used = first + i < entries.Count;
+            slots[i].button.gameObject.SetActive(used);
+
+            if (!used)
+                continue;
+
+            Entry entry = entries[first + i];
+            slots[i].label.text = entry.unlocked ? entry.name : "";
+            slots[i].selectedMark.SetActive(first + i == selected);
+            ShowIcons(entry, slots[i].icon, slots[i].topping);
         }
-        else
+
+        pageText.text = PageCount > 1 ? $"{Page + 1} / {PageCount}  (휠로 넘기기)" : "";
+    }
+
+    private static Entry GetIngredient(AlbumData.Ingredient ingredient)
+    {
+        return new Entry
         {
-            AlbumData.Ingredient ingredient = data.Ingredients[index];
-            name = ingredient.displayName;
-            unlocked = ingredient.unlockedFromStart || AlbumData.IsUnlocked(ingredient.key);
+            name = ingredient.displayName,
+            text = DescribeIngredient(ingredient),
+            unlocked = ingredient.unlockedFromStart || AlbumData.IsUnlocked(ingredient.key),
+            icon = ingredient.icon,
+        };
+    }
+
+    /// <summary>
+    /// 그림이 있는 조합법을 먼저 보여 준다. 재료의 종류가 같은 조합법에 그림이 하나도 없으면
+    /// 그 종류의 임시 그림을 대신 넣는다. 잡탕은 맨 뒤에 나온다.
+    /// </summary>
+    private List<Entry> GetDishes()
+    {
+        DishRecipes.Recipe[] recipes = DishRecipes.Load().Recipes.Where(recipe => recipe.image != null).ToArray();
+
+        List<Entry> dishes = recipes.Select(recipe => new Entry
+        {
+            name = recipe.displayName,
+            text = DescribeRecipe(recipe),
+            unlocked = AlbumData.IsUnlocked(recipe.Key),
+            icon = recipe.image,
+        }).ToList();
+
+        foreach (AlbumData.Dish dish in data.Dishes)
+        {
+            if (recipes.Any(recipe => recipe.Dish == dish.item))
+                continue;
+
+            dishes.Add(new Entry
+            {
+                name = ItemNames.Get(dish.item),
+                text = DescribeDish(dish),
+                unlocked = AlbumData.IsUnlocked(dish.key),
+                icon = dish.icon,
+                topping = dish.topping,
+            });
         }
+
+        return dishes;
     }
 
     // 열리지 않은 항목은 같은 그림을 어두운 단색으로 칠해 실루엣만 보여준다.
-    private void ShowIcons(int index, bool unlocked, Image icon, Image topping)
+    private void ShowIcons(Entry entry, Image icon, Image topping)
     {
-        Color color = unlocked ? Color.white : silhouetteColor;
+        Color color = entry.unlocked ? Color.white : silhouetteColor;
 
-        ShowIcon(icon, showDishes ? data.Dishes[index].icon : data.Ingredients[index].icon, color);
-        ShowIcon(topping, showDishes ? data.Dishes[index].topping : null, color);
+        ShowIcon(icon, entry.icon, color);
+        ShowIcon(topping, entry.topping, color);
     }
 
     // 그림이 아직 없는 항목은 빈칸으로 둔다.
@@ -165,13 +235,20 @@ public class AlbumUI : MenuWindow
         return string.IsNullOrEmpty(ingredient.effect) ? text : $"{text}\n먹으면: {ingredient.effect}";
     }
 
+    private static string DescribeRecipe(DishRecipes.Recipe recipe)
+    {
+        string note = string.IsNullOrEmpty(recipe.note) ? "" : $"{recipe.note}\n";
+        string spice = recipe.Stage == 1 ? "향신료 1개 (없어도 됨)" : "향신료 1개";
+
+        return $"{note}필요한 재료\n{ItemNames.Get(recipe.main)} {recipe.mainCount}개\n" +
+            $"{ItemNames.Get(recipe.sub)} {recipe.subCount}개\n{spice}";
+    }
+
     private static string DescribeDish(AlbumData.Dish dish)
     {
         if (dish.main == ItemType.None)
             return "필요한 재료\n서로 다른 재료를 섞어 조리";
 
-        int count = SaveSystem.CurrentStage;
-        string spice = count == 1 ? "향신료 1개 (없어도 됨)" : "향신료 1개";
-        return $"필요한 재료\n{ItemNames.Get(dish.main)} {count}개\n{ItemNames.Get(dish.sub)} {count}개\n{spice}";
+        return $"필요한 재료\n{ItemNames.Get(dish.main)}\n{ItemNames.Get(dish.sub)}";
     }
 }

@@ -127,3 +127,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WorldItem
   itemType: 0
   amount: 1
+  gatherTime: 5
+  visuals:
+  - item: 4
+    prefab: {fileID: 5716735671149326550, guid: 5f7a9fd1db9cc6d4286367b1e7c40327, type: 3}
+  - item: 5
+    prefab: {fileID: 93835086838278564, guid: 1cec481872210284cb590a8e8bc96f4c, type: 3}
+  - item: 6
+    prefab: {fileID: 5743261953587671197, guid: a10147c766079c04e904bba7a439a0fd, type: 3}

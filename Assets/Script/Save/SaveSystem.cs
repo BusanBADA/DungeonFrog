@@ -1,9 +1,10 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
 /// <summary>
-/// 세이브 파일 하나의 진행 상황. 임시 구현이라 스테이지만 저장한다.
+/// 세이브 파일 하나의 진행 상황. 임시 구현이라 스테이지와 현자의 보상만 저장한다.
 /// 기획서 6.3의 run_checkpoint 필드는 해당 기능이 생길 때 추가한다.
 /// </summary>
 [Serializable]
@@ -13,6 +14,7 @@ public class SaveData
     public string run_id;
     public string stage_id = "BG_STAGE_01";
     public string saved_at;
+    public List<RewardRecord> rewards = new List<RewardRecord>(); // 현자에게서 얻은 보상의 합계
 }
 
 public enum SaveSlotState
@@ -27,6 +29,10 @@ public static class SaveSystem
 {
     public const int SlotCount = 3;
     public const int SchemaVersion = 1;
+    public const int StageCount = 3;
+
+    // 파일을 고르지 않고 시작했을 때의 진행 상황. 게임을 끄면 사라진다.
+    private static SaveData unsaved;
 
     /// <summary>지금 플레이 중인 파일 번호(0부터). 파일을 고르지 않았으면 -1.</summary>
     public static int CurrentSlot { get; private set; } = -1;
@@ -34,12 +40,15 @@ public static class SaveSystem
     /// <summary>지금 플레이 중인 파일의 내용. 파일을 고르지 않았으면 null.</summary>
     public static SaveData Current { get; private set; }
 
-    /// <summary>지금 스테이지 번호(1~3). 파일을 고르지 않았으면 1.</summary>
+    /// <summary>지금 진행 상황. 파일을 고르지 않고 시작했으면 저장되지 않는 임시 내용이다.</summary>
+    public static SaveData Run => Current ?? (unsaved ?? (unsaved = new SaveData()));
+
+    /// <summary>지금 스테이지 번호(1~3)</summary>
     public static int CurrentStage
     {
         get
         {
-            string id = Current != null ? Current.stage_id : "";
+            string id = Run.stage_id;
             return id.Length > 0 && int.TryParse(id.Substring(id.Length - 1), out int stage) && stage > 0 ? stage : 1;
         }
     }
@@ -63,6 +72,19 @@ public static class SaveSystem
         CurrentSlot = slot;
         Current = data;
         return true;
+    }
+
+    /// <summary>파일을 고르지 않고 처음부터 시작한다.</summary>
+    public static void StartWithoutSave()
+    {
+        ClearCurrent();
+    }
+
+    /// <summary>다음 스테이지로 바꾼다. 저장하려면 이어서 SaveCurrent를 부른다.</summary>
+    public static void AdvanceStage()
+    {
+        if (CurrentStage < StageCount)
+            Run.stage_id = $"BG_STAGE_{CurrentStage + 1:00}";
     }
 
     /// <summary>Current의 내용을 지금 플레이 중인 파일에 저장한다.</summary>
@@ -171,5 +193,6 @@ public static class SaveSystem
     {
         CurrentSlot = -1;
         Current = null;
+        unsaved = null;
     }
 }

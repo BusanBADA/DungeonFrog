@@ -17,12 +17,19 @@ public class Cauldron : MonoBehaviour, IInteractable
 
     private readonly List<ItemType> contents = new List<ItemType>();
 
+    // 완성된 요리에 들어간 재료. 심사에서 종류와 수를 셀 때 쓴다.
+    private readonly List<ItemType> dishIngredients = new List<ItemType>();
+
     private AudioSource boilSource;
+    private CauldronEffects effects;
 
     public IReadOnlyList<ItemType> Contents => contents;
 
     /// <summary>완성된 요리. 없으면 None.</summary>
     public ItemType Dish { get; private set; } = ItemType.None;
+
+    /// <summary>지금 요리에 넣은 재료. 조리를 시작할 때 정해지고 다음 조리까지 남는다.</summary>
+    public IReadOnlyList<ItemType> DishIngredients => dishIngredients;
 
     public Storage Storage => storage;
 
@@ -31,8 +38,13 @@ public class Cauldron : MonoBehaviour, IInteractable
     /// <summary>조리 진행도(0~1)</summary>
     public float Progress { get; private set; }
 
-    /// <summary>현자에게 요리를 바쳤을 때. 심사 기능이 생기면 여기에 연결한다.</summary>
+    /// <summary>현자에게 요리를 바쳤을 때. JudgeUI가 심사를 시작한다.</summary>
     public event Action<ItemType> OnDishServed;
+
+    private void Awake()
+    {
+        effects = GetComponent<CauldronEffects>();
+    }
 
     private void Start()
     {
@@ -49,7 +61,7 @@ public class Cauldron : MonoBehaviour, IInteractable
 
         string prompt = contents.Count == 0
             ? "E - 요리하기"
-            : $"E - 요리하기 ({DescribeContents()})";
+            : $"E - 요리하기 ({Describe(contents)})";
 
         if (storage != null && storage.Selected != null)
             prompt += $"\nF - {ItemNames.Get(storage.Selected.Item)} 넣기";
@@ -63,7 +75,8 @@ public class Cauldron : MonoBehaviour, IInteractable
             player.CookingUI.Open(this);
     }
 
-    public bool AddIngredient(ItemType item)
+    /// <summary>재료를 넣는다. visual을 주면 그 모양이 가마솥으로 날아 들어간 뒤 소리가 난다.</summary>
+    public bool AddIngredient(ItemType item, GameObject visual = null)
     {
         if (IsCooking ||
             !CookingRecipeDatabase.IsMainIngredient(item) &&
@@ -71,8 +84,18 @@ public class Cauldron : MonoBehaviour, IInteractable
             return false;
 
         contents.Add(item);
-        GameSoundPlayer.PlayAt(GameSound.CookAdd, transform.position);
+
+        if (effects != null && visual != null)
+            effects.ThrowIn(visual, PlayAddSound);
+        else
+            PlayAddSound();
+
         return true;
+    }
+
+    private void PlayAddSound()
+    {
+        GameSoundPlayer.PlayAt(GameSound.CookAdd, transform.position);
     }
 
     /// <summary>지금 조리할 수 없는 이유. 조리할 수 있으면 null.</summary>
@@ -96,6 +119,8 @@ public class Cauldron : MonoBehaviour, IInteractable
             return false;
 
         ItemType dish = CookingRecipeDatabase.Cook(contents);
+        dishIngredients.Clear();
+        dishIngredients.AddRange(contents);
         contents.Clear();
 
         StartCoroutine(CookRoutine(dish));
@@ -117,7 +142,7 @@ public class Cauldron : MonoBehaviour, IInteractable
         Progress = 1f;
         Dish = dish;
         IsCooking = false;
-        AlbumData.UnlockDish(dish);
+        AlbumData.UnlockDish(dish, dishIngredients);
 
         if (boilSource != null)
             boilSource.Stop();
@@ -156,24 +181,35 @@ public class Cauldron : MonoBehaviour, IInteractable
 
         GameSoundPlayer.PlayAt(GameSound.Serve, transform.position);
 
-        Debug.Log($"[Cauldron] 현자에게 바친 요리: {ItemNames.Get(served)}");
+        Debug.Log($"[Cauldron] 현자에게 바친 요리: {DishRecipes.GetName(served, dishIngredients)}");
         OnDishServed?.Invoke(served);
         return true;
     }
 
-    private string DescribeContents()
+    /// <summary>"고기 2, 버섯 1"처럼 재료와 수를 적는다.</summary>
+    public static string Describe(IReadOnlyList<ItemType> items)
     {
+        List<ItemType> kinds = new List<ItemType>();
+        List<int> counts = new List<int>();
+
+        foreach (ItemType item in items)
+        {
+            int index = kinds.IndexOf(item);
+
+            if (index >= 0)
+            {
+                counts[index]++;
+                continue;
+            }
+
+            kinds.Add(item);
+            counts.Add(1);
+        }
+
         List<string> parts = new List<string>();
 
-        foreach (ItemType item in contents)
-        {
-            string part = ItemNames.Get(item);
-
-            if (parts.Exists(existing => existing.StartsWith(part + " ")))
-                continue;
-
-            parts.Add($"{part} {contents.FindAll(other => other == item).Count}");
-        }
+        for (int i = 0; i < kinds.Count; i++)
+            parts.Add($"{ItemNames.Get(kinds[i])} {counts[i]}");
 
         return string.Join(", ", parts);
     }

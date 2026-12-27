@@ -115,7 +115,7 @@ public class PlayerController : MonoBehaviour
         }
 
         bool isSprinting = UpdateSprint(sprint, input != Vector2.zero);
-        float speed = isSprinting ? sprintSpeed : walkSpeed;
+        float speed = (isSprinting ? sprintSpeed : walkSpeed) + PlayerRewards.Get(PlayerRewards.FeatherCharm);
         Vector3 previousPosition = transform.position;
 
         Vector3 move =

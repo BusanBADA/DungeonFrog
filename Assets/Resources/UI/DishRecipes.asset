@@ -1,0 +1,190 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4016593b342b42efaa37759810ac71de, type: 3}
+  m_Name: DishRecipes
+  m_EditorClassIdentifier: Assembly-CSharp::DishRecipes
+  recipes:
+  - displayName: "\uBE44\uD504 \uC6F0\uB9C1\uD134"
+    note: 
+    main: 3
+    mainCount: 1
+    sub: 4
+    subCount: 1
+    image: {fileID: 21300000, guid: 417405655eb04fb0aefb23cfe7fdcb35, type: 3}
+  - displayName: "\uD3EC\uB974\uCF54 \uC544 \uC54C\uB80C\uD14C\uC790\uB098"
+    note: 
+    main: 3
+    mainCount: 1
+    sub: 5
+    subCount: 1
+    image: {fileID: 21300000, guid: 7ca34610ea6e4e3f836d7f8978b5eb1c, type: 3}
+  - displayName: "\uD018\uC0AC\uB514\uC544"
+    note: 
+    main: 3
+    mainCount: 1
+    sub: 6
+    subCount: 1
+    image: {fileID: 0}
+  - displayName: "\uACE0\uCD94\uC7A1\uCC44"
+    note: "\uCCAD\uCD08\uC721\uC0AC"
+    main: 3
+    mainCount: 1
+    sub: 6
+    subCount: 3
+    image: {fileID: 0}
+  - displayName: "\uBE44\uD504 \uC2A4\uD2B8\uB85C\uAC00\uB178\uD504"
+    note: 
+    main: 3
+    mainCount: 2
+    sub: 4
+    subCount: 2
+    image: {fileID: 0}
+  - displayName: "\uB3FC\uC9C0\uACE0\uAE30 \uC870\uAC1C \uCE74\uD0C0\uD50C\uB77C\uB098"
+    note: 
+    main: 3
+    mainCount: 2
+    sub: 5
+    subCount: 3
+    image: {fileID: 0}
+  - displayName: "\uCE60\uB9AC \uCF58 \uCE74\uB974\uB124"
+    note: 
+    main: 3
+    mainCount: 3
+    sub: 6
+    subCount: 2
+    image: {fileID: 0}
+  - displayName: "\uC2A4\uBAA8\uD06C \uBE14\uB799\uD398\uD37C \uD3EC\uB974\uCF00\uD0C0"
+    note: "\uD1B5\uB3FC\uC9C0 \uB864 \uAD6C\uC774"
+    main: 3
+    mainCount: 3
+    sub: 6
+    subCount: 3
+    image: {fileID: 21300000, guid: 8055495791f84ebc857f6092dbd9a612, type: 3}
+  - displayName: "\uD53C\uC2DC \uC559 \uD30C\uD53C\uC694\uD2B8"
+    note: 
+    main: 2
+    mainCount: 1
+    sub: 4
+    subCount: 1
+    image: {fileID: 0}
+  - displayName: "\uBD80\uC57C\uBCA0\uC2A4"
+    note: 
+    main: 2
+    mainCount: 1
+    sub: 5
+    subCount: 1
+    image: {fileID: 0}
+  - displayName: "\uAC08\uCE58\uCC1C"
+    note: 
+    main: 2
+    mainCount: 1
+    sub: 6
+    subCount: 1
+    image: {fileID: 0}
+  - displayName: "\uC194 \uBCF8 \uD31C"
+    note: "\uBC84\uC12F \uC18C\uC2A4 \uAC00\uC790\uBBF8 \uC694\uB9AC"
+    main: 2
+    mainCount: 2
+    sub: 4
+    subCount: 1
+    image: {fileID: 0}
+  - displayName: "\uC544\uCFE0\uC544 \uD30C\uCC28"
+    note: 
+    main: 2
+    mainCount: 2
+    sub: 5
+    subCount: 2
+    image: {fileID: 0}
+  - displayName: "\uC911\uAD6D\uC2DD \uB46C\uC790\uC624 \uC704\uD130\uC6B0"
+    note: "\uB2E4\uC9C4 \uACE0\uCD94 \uB4EC\uBFCD \uC0DD\uC120\uCC1C"
+    main: 2
+    mainCount: 2
+    sub: 6
+    subCount: 3
+    image: {fileID: 21300000, guid: 78eefdd970be4f779d497141befb71de, type: 3}
+  - displayName: "\uC9C0\uB77C\uC2DC \uC2A4\uC2DC"
+    note: 
+    main: 2
+    mainCount: 3
+    sub: 5
+    subCount: 1
+    image: {fileID: 0}
+  - displayName: "\uC138\uBE44\uCCB4"
+    note: 
+    main: 2
+    mainCount: 3
+    sub: 6
+    subCount: 1
+    image: {fileID: 0}
+  - displayName: "\uBA38\uC26C\uB8F8 \uD0C0\uCF54"
+    note: 
+    main: 1
+    mainCount: 1
+    sub: 4
+    subCount: 1
+    image: {fileID: 21300000, guid: be108e1d52284687b0c78696c31373ea, type: 3}
+  - displayName: "\uBC84\uC12F \uD06C\uB9BC \uC591\uBC30\uCD94 \uD30C\uC2A4\uD0C0"
+    note: 
+    main: 1
+    mainCount: 1
+    sub: 4
+    subCount: 2
+    image: {fileID: 21300000, guid: d79655467f564e6d964352c60aa163c0, type: 3}
+  - displayName: "\uD074\uB7A8 \uCC28\uC6B0\uB354"
+    note: 
+    main: 1
+    mainCount: 1
+    sub: 5
+    subCount: 1
+    image: {fileID: 0}
+  - displayName: "\uC0E5\uC288\uCE74"
+    note: 
+    main: 1
+    mainCount: 1
+    sub: 6
+    subCount: 1
+    image: {fileID: 21300000, guid: df931076ab0446e190e8223f8b83edcd, type: 3}
+  - displayName: "\uB9C8\uB77C \uC591\uBC30\uCD94 \uC0F9\uAD88"
+    note: 
+    main: 1
+    mainCount: 1
+    sub: 6
+    subCount: 3
+    image: {fileID: 21300000, guid: 3b73109e080a45fab9c86069775bdf38, type: 3}
+  - displayName: "\uBC14\uC9C0\uB77D \uC591\uBC30\uCD94 \uC220\uCC1C"
+    note: 
+    main: 1
+    mainCount: 2
+    sub: 5
+    subCount: 2
+    image: {fileID: 21300000, guid: 464f715b2f974d3abc61db8f09b1fcc4, type: 3}
+  - displayName: "\uCE90\uBE44\uC9C0 \uD398\uD37C \uD30C\uCF54\uB77C"
+    note: "\uC778\uB3C4\uC2DD \uD280\uAE40"
+    main: 1
+    mainCount: 2
+    sub: 6
+    subCount: 2
+    image: {fileID: 21300000, guid: 9cfb8703583e4db5843e1df7beb1fb1b, type: 3}
+  - displayName: "\uBC84\uC12F \uC591\uBC30\uCD94\uB864"
+    note: "\uD3F4\uB780\uB4DC\uC2DD \uACE0\uC6E1\uD504\uD0A4"
+    main: 1
+    mainCount: 3
+    sub: 4
+    subCount: 2
+    image: {fileID: 21300000, guid: 7400e9b494964f59a6189f6f878d6b1f, type: 3}
+  - displayName: "\uC591\uBC30\uCD94\uAE40\uCE58"
+    note: 
+    main: 1
+    mainCount: 3
+    sub: 6
+    subCount: 3
+    image: {fileID: 21300000, guid: f736236a6a7c4b25bb1b2fa6d5334200, type: 3}

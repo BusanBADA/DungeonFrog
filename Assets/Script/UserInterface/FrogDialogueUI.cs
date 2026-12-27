@@ -15,6 +15,8 @@ public class FrogDialogueUI : MonoBehaviour
     [SerializeField] private TMP_Text nameText;
     [SerializeField] private TMP_Text dialogueText;
     [SerializeField] private Button confirmButton;
+    [Tooltip("대화창을 위로 올리는 높이. 흰 인벤토리 칸과 겹치면 주문 대사가 보이지 않는다.")]
+    [SerializeField] private float raiseHeight = 110f;
 
     private Frog currentFrog;
 
@@ -41,7 +43,10 @@ public class FrogDialogueUI : MonoBehaviour
             interactionPrompt.SetActive(false);
 
         if (dialoguePanel != null)
+        {
+            ((RectTransform)dialoguePanel.transform).anchoredPosition += Vector2.up * raiseHeight;
             dialoguePanel.SetActive(false);
+        }
 
         if (confirmButton != null)
         {

@@ -26,6 +26,7 @@ public class MissionUI : MonoBehaviour
     private PlayerInventory inventory;
     private Storage storage;
     private Cauldron cauldron;
+    private Frog frog;
 
     private bool hasTalked;
     private bool hasServed;
@@ -63,6 +64,9 @@ public class MissionUI : MonoBehaviour
 
         if (storage == null)
             storage = FindFirstObjectByType<Storage>();
+
+        if (frog == null)
+            frog = FindFirstObjectByType<Frog>();
 
         if (cauldron == null)
         {
@@ -128,25 +132,26 @@ public class MissionUI : MonoBehaviour
             hasTalked = true;
 
         int stage = SaveSystem.CurrentStage;
-        int needed = stage;
+        int neededMain = frog != null ? frog.RequestedMainCount : stage;
+        int neededSub = frog != null ? frog.RequestedSubCount : stage;
 
         bool isCooked = hasServed || cauldron != null && cauldron.Dish != ItemType.None;
         bool isFilled = isCooked || cauldron != null &&
-            (cauldron.IsCooking || CountInCauldron(true) >= needed && CountInCauldron(false) >= needed);
+            (cauldron.IsCooking || CountInCauldron(true) >= neededMain && CountInCauldron(false) >= neededSub);
 
         // 요리에 쓴 재료도 모은 것으로 센다.
-        int mainCount = isFilled ? needed : Mathf.Min(needed, GetHighestCount(true));
-        int subCount = isFilled ? needed : Mathf.Min(needed, GetHighestCount(false));
+        int mainCount = isFilled ? neededMain : Mathf.Min(neededMain, GetHighestCount(true));
+        int subCount = isFilled ? neededSub : Mathf.Min(neededSub, GetHighestCount(false));
 
         builder.Clear();
-        builder.AppendFormat(texts.request, needed).Append('\n');
+        builder.AppendFormat(texts.request, neededMain, neededSub).Append('\n');
 
         int done = 0;
         foundCurrent = false;
 
         done += AddStep(texts.talk, hasTalked);
-        done += AddStep(string.Format(texts.mainIngredient, mainCount, needed), mainCount >= needed);
-        done += AddStep(string.Format(texts.subIngredient, subCount, needed), subCount >= needed);
+        done += AddStep(string.Format(texts.mainIngredient, mainCount, neededMain), mainCount >= neededMain);
+        done += AddStep(string.Format(texts.subIngredient, subCount, neededSub), subCount >= neededSub);
         AddLine("○ ", string.Format(texts.spice, 0, 1), null);
         done += AddStep(texts.fillCauldron, isFilled);
         done += AddStep(texts.cook, isCooked);

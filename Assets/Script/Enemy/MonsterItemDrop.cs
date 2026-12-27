@@ -16,6 +16,8 @@ public class MonsterItemDrop : MonoBehaviour
     [SerializeField] private float randomSpawnRadius = 0.3f;
 
     private EnemyBase enemy;
+    private Transform room;
+    private MonsterDropTracker tracker;
 
     private void Awake()
     {
@@ -27,6 +29,13 @@ public class MonsterItemDrop : MonoBehaviour
                 $"[{name}] EnemyBase 컴포넌트를 찾을 수 없습니다."
             );
         }
+
+        if (dropItem == ItemType.None)
+            return;
+
+        room = transform.parent != null ? transform.parent : transform;
+        tracker = MonsterDropTracker.Current;
+        tracker.Register(room, dropItem);
     }
 
     private void OnEnable()
@@ -41,9 +50,22 @@ public class MonsterItemDrop : MonoBehaviour
             enemy.OnDied -= HandleEnemyDied;
     }
 
+    private void OnDestroy()
+    {
+        // 죽지 않고 사라진 경우. 죽을 때는 HandleEnemyDied에서 뺀다.
+        if (tracker != null)
+            tracker.Remove(room, dropItem);
+    }
+
     private void HandleEnemyDied(EnemyBase deadEnemy)
     {
-        if (dropItem == ItemType.None)
+        if (tracker == null)
+            return;
+
+        bool drops = tracker.RollDrop(room, dropItem);
+        tracker = null;
+
+        if (!drops)
             return;
 
         if (worldItemPrefab == null)

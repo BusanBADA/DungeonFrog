@@ -1,24 +1,140 @@
+using System;
 using UnityEngine;
 
-/// <summary>바닥에 떨어진 재료. 조준하고 E를 눌러 줍는다.</summary>
-public class WorldItem : MonoBehaviour, IInteractable
+/// <summary>
+/// 바닥에 있는 재료. 조준하고 E를 눌러 줍는다.
+/// 던전에서 자라는 서브 재료는 E를 꾹 눌러 채집하고, 몬스터 전리품과 플레이어가 버린 재료는 한 번만 누른다 (기획서 2.2).
+/// </summary>
+public class WorldItem : MonoBehaviour, IHoldInteractable
 {
     [Header("Item Settings")]
     [SerializeField] private ItemType itemType = ItemType.None;
     [SerializeField, Min(1)] private int amount = 1;
 
+    [Tooltip("채집물에서 E를 꾹 누르고 있어야 하는 시간(초). 0이면 한 번만 눌러도 주워진다.")]
+    [SerializeField, Min(0f)] private float gatherTime = 5f;
+
+    [Serializable]
+    private struct ItemVisual
+    {
+        public ItemType item;
+        public GameObject prefab;
+    }
+
+    [Header("Visual")]
+    [Tooltip("재료별로 보여 줄 모델. 없는 재료는 기본 모양(공)으로 보인다.")]
+    [SerializeField] private ItemVisual[] visuals;
+
+    private GameObject visual;
+    private bool alreadyGathered;
+
     public ItemType ItemType => itemType;
     public int Amount => amount;
 
-    public void Initialize(ItemType type, int itemAmount)
+    public float HoldTime => IsGatherNode ? gatherTime : 0f;
+    public string HoldingPrompt => $"{ItemNames.Get(itemType)} 채집 중...";
+
+    private bool IsGatherNode => !alreadyGathered &&
+        itemType >= ItemType.SubIngredient_A && itemType <= ItemType.SubIngredient_C;
+
+    /// <summary>gathered는 이미 한 번 채집한 재료인지. 플레이어가 버린 재료에 쓴다.</summary>
+    public void Initialize(ItemType type, int itemAmount, bool gathered = false)
     {
+        alreadyGathered = gathered;
         itemType = type;
         amount = Mathf.Max(1, itemAmount);
+        ShowVisual();
+    }
+
+    private void Start()
+    {
+        // 씬에 미리 놓아 둔 재료는 Initialize를 거치지 않는다.
+        if (visual == null)
+            ShowVisual();
+    }
+
+    /// <summary>재료에 맞는 모델을 보여 주고, 줍는 범위를 모델 크기에 맞춘다.</summary>
+    private void ShowVisual()
+    {
+        if (visual != null)
+            Destroy(visual);
+
+        GameObject prefab = FindVisualPrefab();
+
+        if (TryGetComponent(out MeshRenderer placeholder))
+            placeholder.enabled = prefab == null;
+
+        if (prefab == null)
+            return;
+
+        visual = Instantiate(prefab, FindFloorPoint(), transform.rotation, transform);
+        FitPickupRange();
+    }
+
+    /// <summary>모델의 어느 부분을 조준해도 주울 수 있게 한다. 원래 범위보다 좁히지는 않는다.</summary>
+    private void FitPickupRange()
+    {
+        Renderer model = visual.GetComponentInChildren<Renderer>();
+
+        if (model == null || !TryGetComponent(out SphereCollider range))
+            return;
+
+        Bounds bounds = model.bounds;
+        Vector3 extents = bounds.extents;
+
+        range.center = transform.InverseTransformPoint(bounds.center);
+        range.radius = Mathf.Max(range.radius, extents.x, extents.y, extents.z);
+    }
+
+    private GameObject FindVisualPrefab()
+    {
+        if (visuals != null)
+        {
+            foreach (ItemVisual entry in visuals)
+            {
+                if (entry.item == itemType)
+                    return entry.prefab;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>재료는 바닥보다 조금 위에 생기므로, 모델은 바로 아래 바닥에 세운다.</summary>
+    private Vector3 FindFloorPoint()
+    {
+        // 방금 만들어 옮긴 방의 콜라이더 위치를 맞춘다.
+        Physics.SyncTransforms();
+
+        return Physics.Raycast(transform.position, Vector3.down, out RaycastHit floor, 3f,
+            Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
+            ? floor.point
+            : transform.position;
     }
 
     public string GetPrompt()
     {
-        return itemType == ItemType.None ? null : $"E - {ItemNames.Get(itemType)} 줍기";
+        if (itemType == ItemType.None)
+            return null;
+
+        return HoldTime > 0f
+            ? $"E 꾹 누르기 - {ItemNames.Get(itemType)} 채집"
+            : $"E - {ItemNames.Get(itemType)} 줍기";
+    }
+
+    public bool CanStartHold(PlayerFrogInteractor player)
+    {
+        if (!player.Inventory.IsFull)
+            return true;
+
+        ShowInventoryFull();
+        return false;
+    }
+
+    private static void ShowInventoryFull()
+    {
+        GameHUD.ShowMessage("인벤토리가 가득 찼습니다.");
+        UISoundPlayer.Play(UISoundType.Deny);
     }
 
     public void Interact(PlayerFrogInteractor player)
@@ -33,13 +149,8 @@ public class WorldItem : MonoBehaviour, IInteractable
             GameSoundPlayer.Play(GameSound.Pickup);
 
         if (amount > 0)
-        {
-            GameHUD.ShowMessage("인벤토리가 가득 찼습니다.");
-            UISoundPlayer.Play(UISoundType.Deny);
-        }
+            ShowInventoryFull();
         else
-        {
             Destroy(gameObject);
-        }
     }
 }

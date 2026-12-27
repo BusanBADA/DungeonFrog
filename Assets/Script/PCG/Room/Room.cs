@@ -83,6 +83,7 @@ public class Room : MonoBehaviour
     private bool enemiesActivated;
 
     private bool worldItemsPrepared;
+    private List<ItemType> plannedWorldItems;
 
     public RoomState State { get; private set; } =
         RoomState.NotEntered;
@@ -333,6 +334,21 @@ public class Room : MonoBehaviour
     // World Item Preparation
     // =========================================================
 
+    /// <summary>이 방에 놓을 재료 수를 정해 둔 범위에서 뽑는다.</summary>
+    public int RollWorldItemCount(System.Random random)
+    {
+        int minCount = Mathf.Max(0, minWorldItemCount);
+        int maxCount = Mathf.Max(minCount, maxWorldItemCount);
+
+        return random.Next(minCount, maxCount + 1);
+    }
+
+    /// <summary>놓을 재료를 맵 전체에서 나눠 정해 준다. 정해 주지 않은 방은 스스로 무작위로 놓는다.</summary>
+    public void SetWorldItemPlan(List<ItemType> items)
+    {
+        plannedWorldItems = items;
+    }
+
     private void PrepareWorldItems()
     {
         if (worldItemsPrepared)
@@ -389,7 +405,9 @@ public class Room : MonoBehaviour
         int minCount = Mathf.Max(0, minWorldItemCount);
         int maxCount = Mathf.Max(minCount, maxWorldItemCount);
 
-        int targetCount = Random.Range(minCount, maxCount + 1);
+        int targetCount = plannedWorldItems != null
+            ? plannedWorldItems.Count
+            : Random.Range(minCount, maxCount + 1);
 
         Bounds bounds = roomBounds.GetWorldBounds();
 
@@ -411,8 +429,9 @@ public class Room : MonoBehaviour
                 break;
             }
 
-            ItemType selectedItem =
-                validItems[Random.Range(0, validItems.Count)];
+            ItemType selectedItem = plannedWorldItems != null
+                ? plannedWorldItems[i]
+                : validItems[Random.Range(0, validItems.Count)];
 
             WorldItem worldItem = Instantiate(
                 worldItemPrefab,

@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AlbumData
   ingredients:
   - key: ALB_ING_MEAT
+    item: 3
     displayName: "\uACE0\uAE30"
     category: "\uBA54\uC778"
     taste: "\uACE0\uC18C\uD568"
@@ -22,6 +23,7 @@ MonoBehaviour:
     unlockedFromStart: 1
     icon: {fileID: 21300000, guid: b306e4d0b34a2514ab5227f24f35e04e, type: 3}
   - key: ALB_ING_FISH
+    item: 2
     displayName: "\uC0DD\uC120"
     category: "\uBA54\uC778"
     taste: "\uAC10\uCE60\uB9DB"
@@ -30,6 +32,7 @@ MonoBehaviour:
     unlockedFromStart: 1
     icon: {fileID: 21300000, guid: fe0f4bc2239526f439f7f97caa2dc41e, type: 3}
   - key: ALB_ING_VEGETABLE
+    item: 1
     displayName: "\uC591\uBC30\uCD94"
     category: "\uBA54\uC778"
     taste: "\uC2E0\uC120\uD568"
@@ -38,6 +41,7 @@ MonoBehaviour:
     unlockedFromStart: 1
     icon: {fileID: 21300000, guid: f60c9008f09333a4cbdb5a330880aeaa, type: 3}
   - key: ALB_ING_MUSHROOM
+    item: 4
     displayName: "\uBC84\uC12F"
     category: "\uC11C\uBE0C"
     taste: "\uB2E8\uB9DB"
@@ -46,6 +50,7 @@ MonoBehaviour:
     unlockedFromStart: 1
     icon: {fileID: 21300000, guid: 2da34dcf1a42f3a47a841e46858728df, type: 3}
   - key: ALB_ING_SHELLFISH
+    item: 5
     displayName: "\uC870\uAC1C"
     category: "\uC11C\uBE0C"
     taste: "\uC9E0\uB9DB"
@@ -54,6 +59,7 @@ MonoBehaviour:
     unlockedFromStart: 1
     icon: {fileID: 21300000, guid: e38b3859381ba394eaa95b5d66c8918d, type: 3}
   - key: ALB_ING_PEPPER
+    item: 6
     displayName: "\uACE0\uCD94"
     category: "\uC11C\uBE0C"
     taste: "\uB9E4\uC6B4\uB9DB"
@@ -62,6 +68,7 @@ MonoBehaviour:
     unlockedFromStart: 1
     icon: {fileID: 21300000, guid: d073efc98bbb8de41af3fd2fdd66dd5d, type: 3}
   - key: ALB_ING_SPICE_1
+    item: 0
     displayName: "\uD558\uAE09 \uD5A5\uC2E0\uB8CC"
     category: "\uD5A5\uC2E0\uB8CC (\uB4F1\uAE09 \uD558)"
     taste: "\uC5C6\uC74C"
@@ -70,6 +77,7 @@ MonoBehaviour:
     unlockedFromStart: 0
     icon: {fileID: 21300000, guid: c8168f524f9bb6441921c37820b72434, type: 3}
   - key: ALB_ING_SPICE_2
+    item: 0
     displayName: "\uC911\uAE09 \uD5A5\uC2E0\uB8CC"
     category: "\uD5A5\uC2E0\uB8CC (\uB4F1\uAE09 \uC911)"
     taste: "\uC5C6\uC74C"
@@ -78,6 +86,7 @@ MonoBehaviour:
     unlockedFromStart: 0
     icon: {fileID: 21300000, guid: c8168f524f9bb6441921c37820b72434, type: 3}
   - key: ALB_ING_SPICE_3
+    item: 0
     displayName: "\uACE0\uAE09 \uD5A5\uC2E0\uB8CC"
     category: "\uD5A5\uC2E0\uB8CC (\uB4F1\uAE09 \uC0C1)"
     taste: "\uC5C6\uC74C"

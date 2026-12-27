@@ -14,12 +14,21 @@ public class PlayerFrogInteractor : MonoBehaviour
     private FrogDialogueUI dialogueUI;
     private IInteractable target;
     private IInteractable focused;
+    private PlayerGathering gathering;
 
     public PlayerInventory Inventory { get; private set; }
     public FrogDialogueUI DialogueUI => dialogueUI;
     public CauldronCookingUI CookingUI { get; private set; }
 
+    /// <summary>E를 꾹 눌러 채집하는 중</summary>
+    public bool IsGathering => gathering != null && gathering.IsGathering;
+
     public bool IsAimingStorage => target is StorageSlot slot && slot != null;
+
+    private void Awake()
+    {
+        gathering = gameObject.AddComponent<PlayerGathering>();
+    }
 
     private void Start()
     {
@@ -39,7 +48,8 @@ public class PlayerFrogInteractor : MonoBehaviour
     {
         target = UIFocus.BlocksInput ? null : FindTarget();
 
-        string prompt = target?.GetPrompt();
+        bool finished = gathering.Tick(target);
+        string prompt = IsGathering ? ((IHoldInteractable)target).HoldingPrompt : target?.GetPrompt();
 
         if (dialogueUI != null)
             dialogueUI.SetInteractionPrompt(prompt);
@@ -49,13 +59,23 @@ public class PlayerFrogInteractor : MonoBehaviour
         if (target == null || Keyboard.current == null)
             return;
 
-        if (Keyboard.current.eKey.wasPressedThisFrame)
+        if (finished)
             target.Interact(this);
+        else if (Keyboard.current.eKey.wasPressedThisFrame)
+            Use(target);
         else if (target is StorageSlot slot)
             HandleStorageInput(slot);
         else if (target is Cauldron cauldron && cauldron.Storage != null &&
                  Keyboard.current.fKey.wasPressedThisFrame)
             cauldron.Storage.MoveSelectedToCauldron();
+    }
+
+    private void Use(IInteractable used)
+    {
+        if (!(used is IHoldInteractable hold) || hold.HoldTime <= 0f)
+            used.Interact(this);
+        else if (hold.CanStartHold(this))
+            gathering.Begin(hold);
     }
 
     /// <summary>쓸 수 있는 대상을 새로 조준하면 소리를 낸다. 창을 닫고 같은 대상을 볼 때는 내지 않는다.</summary>

@@ -90,18 +90,14 @@ public class GameOverUI : MonoBehaviour
     private void Retry()
     {
         StageRetry.KeepCookingItems();
-        Leave(SceneManager.GetActiveScene().name);
+        UIFocus.Reset();
+        LoadingScreen.Load(SceneManager.GetActiveScene().name);
     }
 
     private void GoToTitle()
     {
-        Leave(titleSceneName);
-    }
-
-    private static void Leave(string sceneName)
-    {
         Time.timeScale = 1f;
         UIFocus.Reset();
-        SceneManager.LoadScene(sceneName);
+        SceneManager.LoadScene(titleSceneName);
     }
 }

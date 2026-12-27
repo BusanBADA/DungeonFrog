@@ -6,56 +6,47 @@ public class Frog : MonoBehaviour, IInteractable
     [Header("Dialogue")]
     [SerializeField]
     private string greetingMessage =
-        "안녕! 오늘은 특별한 요리를 부탁하고 싶어.";
-
-    [Header("Food Request")]
-    [SerializeField]
-    private ItemType[] requestableDishes =
-    {
-        ItemType.Dish_AA,
-        ItemType.Dish_AB,
-        ItemType.Dish_AC,
-        ItemType.Dish_BA,
-        ItemType.Dish_BB,
-        ItemType.Dish_BC,
-        ItemType.Dish_CA,
-        ItemType.Dish_CB,
-        ItemType.Dish_CC
-    };
+        "왔는가. 오늘 내 상에 올릴 것을 명한다.";
 
     private ItemType requestedDish;
+    private string orderLine = "";
 
     public string GreetingMessage => greetingMessage;
 
-    public string RequestMessage =>
-        $"내가 원하는 요리는\n" +
-        $"'{ItemNames.Get(requestedDish)}'이야!\n\n" +
-        "만들어 줄 수 있겠니?";
+    /// <summary>주문 대사. 요리 이름과 개수를 숫자로 말하지 않고 수식어로 알려 준다.</summary>
+    public string RequestMessage => orderLine;
 
     public ItemType RequestedDish => requestedDish;
+    public string RequestedDishName { get; private set; } = "";
+    public int RequestedMainCount { get; private set; }
+    public int RequestedSubCount { get; private set; }
 
     private void Awake()
     {
-        SelectRandomDish();
+        SelectOrder();
     }
 
-    private void SelectRandomDish()
+    // 그림이 있는 조합법 중에서 고른다 (DishRecipes). 심사도 여기에서 정한 요리와 개수를 쓰므로
+    // 대사와 심사 기준이 항상 같다.
+    private void SelectOrder()
     {
-        if (requestableDishes == null ||
-            requestableDishes.Length == 0)
+        DishRecipes.Recipe recipe = DishRecipes.Load().PickOrder(SaveSystem.CurrentStage);
+
+        if (recipe == null)
         {
             Debug.LogError("[Frog] 주문 가능한 요리가 없습니다.");
             requestedDish = ItemType.None;
             return;
         }
 
-        int randomIndex = Random.Range(0, requestableDishes.Length);
+        requestedDish = recipe.Dish;
+        RequestedDishName = recipe.displayName;
+        RequestedMainCount = recipe.mainCount;
+        RequestedSubCount = recipe.subCount;
+        orderLine = SageOrderLines.Load().Compose(recipe.main, recipe.mainCount, recipe.sub, recipe.subCount);
 
-        requestedDish = requestableDishes[randomIndex];
-
-        Debug.Log(
-            $"[Frog] 이번 주문 요리: {ItemNames.Get(requestedDish)}"
-        );
+        Debug.Log($"[Frog] 이번 주문 요리: {RequestedDishName} " +
+            $"(메인 {RequestedMainCount}개, 서브 {RequestedSubCount}개) {orderLine}");
     }
 
     public string GetPrompt()

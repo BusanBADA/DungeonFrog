@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ccb7062169d887f44a7e191dbdc66124, type: 3}
+  m_Name: JudgeSettings
+  m_EditorClassIdentifier: Assembly-CSharp::JudgeSettings
+  kindScores: 140000001e00000028000000
+  countScores: 0a0000000f0000001900000023000000
+  spiceScores: 000000000b0000000e0000000f000000
+  noDamageScore: 5
+  passScore: 60
+  useSpiceRule: 0
+  minSpiceGrades: 000000000100000002000000

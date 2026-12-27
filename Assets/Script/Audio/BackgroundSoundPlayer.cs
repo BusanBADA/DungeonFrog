@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -13,6 +14,12 @@ public class BackgroundSoundPlayer : MonoBehaviour
 
     // 방 경계에 서 있을 때 소리가 왔다 갔다 하지 않게, 지금 방은 이만큼 넓게 본다.
     private const float BoundsMargin = 0.5f;
+
+    // 씬을 여느라 화면이 멈추면 줄어들던 소리도 멈춰 길게 남으므로, 로딩 화면이 다 덮이기 전에 끈다.
+    private const float LoadingFadeTime = 0.3f;
+
+    /// <summary>씬이 열려 처음 자리를 잡았을 때와 안전 구역과 던전 사이를 넘었을 때 부른다. 안전 구역이면 true.</summary>
+    public static event Action<bool> AreaEntered;
 
     private static BackgroundSoundPlayer instance;
 
@@ -84,12 +91,17 @@ public class BackgroundSoundPlayer : MonoBehaviour
             CheckRoom();
         }
 
-        music.Update(settings.CrossfadeTime);
-        ambience.Update(settings.CrossfadeTime);
+        float fadeTime = LoadingScreen.IsLoading ? LoadingFadeTime : settings.CrossfadeTime;
+        music.Update(fadeTime);
+        ambience.Update(fadeTime);
     }
 
     private void CheckRoom()
     {
+        // 로딩 화면이 걷힐 때부터 소리를 낸다.
+        if (LoadingScreen.IsLoading)
+            return;
+
         if (player == null)
             player = FindFirstObjectByType<PlayerController>();
 
@@ -107,7 +119,8 @@ public class BackgroundSoundPlayer : MonoBehaviour
         if (room == null)
             return;
 
-        bool crossedGate = currentRoom != null && currentRoom.IsSafeRoom != room.IsSafeRoom;
+        bool isFirstRoom = currentRoom == null;
+        bool crossedGate = !isFirstRoom && currentRoom.IsSafeRoom != room.IsSafeRoom;
         currentRoom = room;
 
         music.SetClip(room.IsSafeRoom ? settings.HubMusic : settings.DungeonMusic);
@@ -115,6 +128,9 @@ public class BackgroundSoundPlayer : MonoBehaviour
 
         if (crossedGate)
             GameSoundPlayer.Play(GameSound.Gate);
+
+        if (isFirstRoom || crossedGate)
+            AreaEntered?.Invoke(room.IsSafeRoom);
     }
 
     private static Room FindRoom(Vector3 position)

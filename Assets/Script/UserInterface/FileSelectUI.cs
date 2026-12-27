@@ -2,7 +2,6 @@ using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>세이브 파일 3개 중 하나를 고르는 임시 화면 (기획서 1.6의 UI_FILE_SELECT)</summary>
@@ -109,7 +108,7 @@ public class FileSelectUI : MonoBehaviour
     private void Select(int slot)
     {
         if (SaveSystem.Select(slot))
-            SceneManager.LoadScene(gameSceneName);
+            LoadingScreen.Load(gameSceneName);
         else
             Refresh();
     }

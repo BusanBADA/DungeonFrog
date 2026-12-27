@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-/// <summary>가마솥 화면: 요리 시작 확인, 조리 중 막대, 완성 카드와 바치기 버튼.</summary>
+/// <summary>가마솥 화면: 요리 시작 확인, 조리 중 막대, 완성된 요리의 정보 카드와 바치기 버튼.</summary>
 public class CauldronCookingUI : MonoBehaviour
 {
     [Header("요리 시작 확인")]
@@ -22,6 +22,10 @@ public class CauldronCookingUI : MonoBehaviour
     [SerializeField] private Button serveButton;
     [SerializeField] private Button laterButton;
 
+    // 요리 그림 자리. 씬을 고치지 않게 실행할 때 dishPanel 안에 만든다.
+    private Image dishImage;
+    private Image toppingImage;
+
     private Cauldron cauldron;
 
     public bool IsOpen => cauldron != null;
@@ -33,6 +37,7 @@ public class CauldronCookingUI : MonoBehaviour
         serveButton.onClick.AddListener(Serve);
         laterButton.onClick.AddListener(Close);
 
+        BuildDishCard();
         ShowOnly(null);
     }
 
@@ -107,17 +112,66 @@ public class CauldronCookingUI : MonoBehaviour
 
     private void ShowDish()
     {
-        dishNameText.text = ItemNames.Get(cauldron.Dish);
+        SetPicture(dishImage, DishRecipes.GetPicture(cauldron.Dish, cauldron.DishIngredients, out Sprite topping));
+        SetPicture(toppingImage, topping);
+
+        dishNameText.text =
+            "<size=70%>요리 완성!</size>\n" +
+            DishRecipes.GetName(cauldron.Dish, cauldron.DishIngredients) +
+            $"\n<size=60%>{Cauldron.Describe(cauldron.DishIngredients)}</size>";
+
         ShowOnly(dishPanel);
+    }
+
+    /// <summary>패널을 위로 늘려 그림을 넣고 글자와 버튼을 그 아래로 옮긴다.</summary>
+    private void BuildDishCard()
+    {
+        const float pictureSize = 280f;
+
+        RectTransform panel = (RectTransform)dishPanel.transform;
+        panel.sizeDelta = new Vector2(panel.sizeDelta.x, 640f);
+
+        dishImage = CreatePicture("DishImage", pictureSize);
+        toppingImage = CreatePicture("ToppingImage", pictureSize);
+
+        RectTransform nameRect = dishNameText.rectTransform;
+        nameRect.anchoredPosition = new Vector2(0f, -80f);
+        nameRect.sizeDelta = new Vector2(nameRect.sizeDelta.x, 170f);
+
+        MoveDown(serveButton);
+        MoveDown(laterButton);
+    }
+
+    private Image CreatePicture(string objectName, float size)
+    {
+        GameObject holder = new GameObject(objectName, typeof(RectTransform), typeof(Image));
+        RectTransform rect = (RectTransform)holder.transform;
+        rect.SetParent(dishPanel.transform, false);
+        rect.sizeDelta = new Vector2(size, size);
+        rect.anchoredPosition = new Vector2(0f, 160f);
+
+        Image image = holder.GetComponent<Image>();
+        image.preserveAspect = true;
+        image.raycastTarget = false;
+        return image;
+    }
+
+    private static void SetPicture(Image image, Sprite sprite)
+    {
+        image.sprite = sprite;
+        image.enabled = sprite != null;
+    }
+
+    private static void MoveDown(Button button)
+    {
+        RectTransform rect = (RectTransform)button.transform;
+        rect.anchoredPosition = new Vector2(rect.anchoredPosition.x, -245f);
     }
 
     private void Serve()
     {
         cauldron.ServeDish();
-        Close();
-
-        // 심사는 아직 없으므로 받았다는 대사만 보여준다.
-        GameHUD.ShowMessage("어디 한번 먹어볼까..");
+        Close(); // 이어지는 심사는 JudgeUI가 보여준다.
     }
 
     private void ShowOnly(GameObject panel)

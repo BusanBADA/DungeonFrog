@@ -11,17 +11,17 @@ public class PlayerStamina : MonoBehaviour
     private float lastUseTime = float.NegativeInfinity;
 
     public float Current { get; private set; }
-    public float Max => max;
+    public float Max => max + PlayerRewards.Get(PlayerRewards.LizardCharm);
 
     private void Awake()
     {
-        Current = max;
+        Current = Max;
     }
 
     private void Update()
     {
-        if (Current < max && Time.time >= lastUseTime + regenDelay)
-            Current = Mathf.Min(max, Current + regenPerSecond * Time.deltaTime);
+        if (Current < Max && Time.time >= lastUseTime + regenDelay)
+            Current = Mathf.Min(Max, Current + regenPerSecond * Time.deltaTime);
     }
 
     /// <summary>한 번에 amount만큼 쓴다. 모자라면 쓰지 않고 false.</summary>

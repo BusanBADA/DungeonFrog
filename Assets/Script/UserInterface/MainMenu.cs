@@ -1,6 +1,5 @@
 using System.Collections;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 public class MainMenu : MonoBehaviour
 {
@@ -8,8 +7,9 @@ public class MainMenu : MonoBehaviour
 
     public void OnClickPlay()
     {
-        // GameScene이라는 이름의 씬으로 이동
-        SceneManager.LoadScene("Dungeon");
+        // Play는 세이브 파일 없이 처음부터 시작한다.
+        SaveSystem.StartWithoutSave();
+        LoadingScreen.Load("Dungeon");
     }
 
     public void OnClickExit()

@@ -5,7 +5,7 @@ public class MissionTexts : ScriptableObject
 {
     [Tooltip("{0} 스테이지 번호")]
     public string title;
-    [Tooltip("현자의 요구. {0} 메인과 서브의 필요 수량. 요구를 무작위로 뽑는 기능이 생기면 그 내용으로 바꾼다.")]
+    [Tooltip("현자의 요구. {0} 메인의 필요 수량, {1} 서브의 필요 수량")]
     [TextArea] public string request;
 
     [Header("할 일 (위에서부터 표시되는 순서)")]

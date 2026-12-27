@@ -48,6 +48,7 @@ public class RoomPlacementGenerator : MonoBehaviour
 
     private System.Random random;
     private Transform generatedRoot;
+    private MonsterSettings monsterSettings;
 
     private void Start()
     {
@@ -55,6 +56,9 @@ public class RoomPlacementGenerator : MonoBehaviour
         {
             seed = unchecked((int)DateTime.UtcNow.Ticks);
         }
+
+        // 현자의 심사를 통과해 넘어온 스테이지. 인스펙터에서 더 높은 번호를 고르면 그 번호로 시험할 수 있다.
+        stageNumber = Mathf.Max(stageNumber, SaveSystem.CurrentStage);
 
         Debug.Log($"[PCG] 이번 던전 Seed: {seed}");
 
@@ -72,6 +76,8 @@ public class RoomPlacementGenerator : MonoBehaviour
 
         Clear();
         CreateGeneratedRoot();
+        monsterSettings = MonsterSettings.Load();
+        MonsterDropTracker.Begin(stageNumber);
 
         if (startRoomPrefab == null)
         {
@@ -104,6 +110,8 @@ public class RoomPlacementGenerator : MonoBehaviour
             seed = random.Next();
             Clear();
         }
+
+        PlanWorldItems();
 
         // 모든 방의 소켓 소유자 등록이 끝난 후 문 상태 갱신
         foreach (Room room in spawnedRooms)
@@ -199,8 +207,8 @@ public class RoomPlacementGenerator : MonoBehaviour
     // Enemy Assignment
     // =========================================================
 
-    // 입구 방을 뺀 방 3개에 늑대, 어인, 걷는 나무를 한 종류씩 나눈다.
-    // 종류마다 스테이지 번호만큼 나와 현자가 무엇을 요구해도 재료가 모자라지 않는다.
+    // 입구 방을 뺀 방들에 늑대, 어인, 걷는 나무를 한 방에 한 종류씩 나눈다.
+    // 종류마다 나오는 방의 수와 방마다 나오는 몬스터 수는 MonsterSettings에서 정한다.
     private bool AssignEnemies(Room startRoom)
     {
         List<Room> candidates = new List<Room>();
@@ -218,7 +226,10 @@ public class RoomPlacementGenerator : MonoBehaviour
 
         EnemyBase[] kinds = { wolfPrefab, mermanPrefab, treantPrefab };
 
-        if (candidates.Count < kinds.Length ||
+        MonsterSettings.Stage stage = monsterSettings.GetStage(stageNumber);
+        int roomCount = kinds.Length * stage.roomsPerKind;
+
+        if (candidates.Count < roomCount ||
             Array.Exists(kinds, kind => kind == null))
         {
             Debug.LogError("[PCG] 몬스터를 배치할 방이나 몬스터 Prefab이 모자랍니다.");
@@ -227,10 +238,57 @@ public class RoomPlacementGenerator : MonoBehaviour
 
         Shuffle(candidates);
 
-        for (int i = 0; i < kinds.Length; i++)
-            candidates[i].SetEnemyPlan(kinds[i], stageNumber);
+        for (int i = 0; i < roomCount; i++)
+            candidates[i].SetEnemyPlan(kinds[i % kinds.Length], stage.monstersPerRoom);
 
         return true;
+    }
+
+    // 버섯, 조개, 고추를 종류마다 최소 수(MonsterSettings)만큼 먼저 넣고, 나머지는 무작위로 채워 방에 나눈다.
+    private void PlanWorldItems()
+    {
+        List<Room> rooms = spawnedRooms.FindAll(room => !room.IsSafeRoom);
+
+        if (rooms.Count == 0)
+            return;
+
+        ItemType[] kinds =
+        {
+            ItemType.SubIngredient_A,
+            ItemType.SubIngredient_B,
+            ItemType.SubIngredient_C
+        };
+
+        List<ItemType> items = new List<ItemType>();
+
+        foreach (ItemType kind in kinds)
+        {
+            for (int i = 0; i < monsterSettings.MinGatherPerMap; i++)
+                items.Add(kind);
+        }
+
+        int[] counts = rooms.ConvertAll(room => room.RollWorldItemCount(random)).ToArray();
+        int total = 0;
+
+        foreach (int count in counts)
+            total += count;
+
+        // 방에 놓을 자리가 최소 수보다 적으면 무작위 방에 더 놓는다.
+        for (; total < items.Count; total++)
+            counts[random.Next(counts.Length)]++;
+
+        while (items.Count < total)
+            items.Add(kinds[random.Next(kinds.Length)]);
+
+        Shuffle(items);
+
+        int next = 0;
+
+        for (int i = 0; i < rooms.Count; i++)
+        {
+            rooms[i].SetWorldItemPlan(items.GetRange(next, counts[i]));
+            next += counts[i];
+        }
     }
 
     private static bool IsConnected(Room room, Room other)
@@ -293,7 +351,10 @@ public class RoomPlacementGenerator : MonoBehaviour
                     );
 
                 room.name = $"{"CBA"[row]}{column + 1}";
-                room.SetEnemyPlan(GetFixedEnemy(room.name), stageNumber);
+                room.SetEnemyPlan(
+                    GetFixedEnemy(room.name),
+                    monsterSettings.GetStage(stageNumber).monstersPerRoom
+                );
                 spawnedRooms.Add(room);
             }
         }

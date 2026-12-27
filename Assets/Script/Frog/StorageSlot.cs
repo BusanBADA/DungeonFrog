@@ -12,6 +12,7 @@ public class StorageSlot : MonoBehaviour, IInteractable
     [SerializeField] private GameObject selectedMark;
 
     public Storage Storage => storage;
+    public GameObject ItemVisual => itemVisual;
     public ItemType Item { get; private set; } = ItemType.None;
 
     private void Awake()

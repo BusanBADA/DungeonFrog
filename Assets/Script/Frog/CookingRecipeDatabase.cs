@@ -30,6 +30,26 @@ public static class CookingRecipeDatabase
         );
     }
 
+    /// <summary>요리에 들어가는 메인과 서브. 잡탕처럼 정해진 재료가 없으면 false.</summary>
+    public static bool TryGetIngredients(
+        ItemType dish,
+        out ItemType mainIngredient,
+        out ItemType subIngredient)
+    {
+        foreach (KeyValuePair<(ItemType, ItemType), ItemType> recipe in recipes)
+        {
+            if (recipe.Value != dish)
+                continue;
+
+            (mainIngredient, subIngredient) = recipe.Key;
+            return true;
+        }
+
+        mainIngredient = ItemType.None;
+        subIngredient = ItemType.None;
+        return false;
+    }
+
     /// <summary>
     /// 메인과 서브가 각각 1개 이상인 재료로 만들어지는 요리. 같은 재료를 여러 개 넣는 것은 괜찮고,
     /// 메인이나 서브 중 하나라도 서로 다른 재료를 섞으면 잡탕이 된다.

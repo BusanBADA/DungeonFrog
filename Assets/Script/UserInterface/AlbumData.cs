@@ -1,8 +1,10 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// 도감에 나오는 재료와 음식 목록 (기획서 6.2). 내용은 Assets/Resources/UI/AlbumData 에서 고친다.
+/// 도감에 나오는 재료 목록과, 전용 그림이 없는 음식의 임시 그림 (기획서 6.2).
+/// 이름이 정해진 음식은 DishRecipes에 있다. 내용은 Assets/Resources/UI/AlbumData 에서 고친다.
 /// 그림은 Assets/Sprites/FOOD 의 파일을 같은 이름으로 바꾸면 적용된다.
 /// 해금 기록은 PlayerProfile에 저장되며 세이브 파일 3개가 함께 쓴다.
 /// </summary>
@@ -15,6 +17,8 @@ public class AlbumData : ScriptableObject
     {
         [Tooltip("저장에 쓰는 도감 키. 바꾸면 이미 해금한 기록과 이어지지 않는다.")]
         public string key;
+        [Tooltip("게임에서 쓰는 재료. 향신료는 아직 없어 None")]
+        public ItemType item;
         public string displayName;
         public string category;
         public string taste;
@@ -60,16 +64,29 @@ public class AlbumData : ScriptableObject
         return PlayerProfile.Data.album.Contains(key);
     }
 
-    /// <summary>음식을 처음 만들었을 때 부른다. 이미 해금했으면 아무 일도 하지 않는다.</summary>
-    public static void UnlockDish(ItemType item)
+    /// <summary>요리의 도감 항목. 없으면 null.</summary>
+    public static Dish FindDish(ItemType item)
     {
         AlbumData data = Load();
-        Dish dish = data != null ? Array.Find(data.dishes, entry => entry.item == item) : null;
+        return data != null ? Array.Find(data.dishes, entry => entry.item == item) : null;
+    }
 
-        if (dish == null || IsUnlocked(dish.key))
+    /// <summary>재료의 아이콘. 없으면 null.</summary>
+    public static Sprite FindIngredientIcon(ItemType item)
+    {
+        AlbumData data = Load();
+        return data != null ? Array.Find(data.ingredients, entry => entry.item == item)?.icon : null;
+    }
+
+    /// <summary>음식을 처음 만들었을 때 부른다. 이미 해금했으면 아무 일도 하지 않는다.</summary>
+    public static void UnlockDish(ItemType item, IReadOnlyList<ItemType> ingredients)
+    {
+        string key = DishRecipes.Find(item, ingredients)?.Key ?? FindDish(item)?.key;
+
+        if (key == null || IsUnlocked(key))
             return;
 
-        PlayerProfile.Data.album.Add(dish.key);
+        PlayerProfile.Data.album.Add(key);
         PlayerProfile.Save();
     }
 }

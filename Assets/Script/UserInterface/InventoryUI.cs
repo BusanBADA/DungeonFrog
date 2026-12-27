@@ -60,7 +60,18 @@ public class InventoryUI : MonoBehaviour
             {
                 slot.button.interactable = false;
             }
+
+            if (slot != null && slot.iconImage != null)
+                PlaceIcon(slot.iconImage);
         }
+    }
+
+    // 칸 아래쪽의 이름을 가리지 않게 그림을 줄여 위로 올린다.
+    private static void PlaceIcon(Image icon)
+    {
+        icon.rectTransform.sizeDelta = new Vector2(70f, 70f);
+        icon.rectTransform.anchoredPosition = new Vector2(0f, 13f);
+        icon.preserveAspect = true;
     }
 
     private void OnEnable()
@@ -210,7 +221,7 @@ public class InventoryUI : MonoBehaviour
             Quaternion.identity
         );
 
-        worldItem.Initialize(item, 1);
+        worldItem.Initialize(item, 1, gathered: true);
         GameSoundPlayer.PlayAt(GameSound.ItemDrop, dropPosition);
     }
 
@@ -267,10 +278,11 @@ public class InventoryUI : MonoBehaviour
         if (slot.iconImage != null)
         {
             slot.iconImage.sprite =
-                display != null ? display.icon : null;
+                display != null && display.icon != null
+                ? display.icon
+                : AlbumData.FindIngredientIcon(item);
 
-            slot.iconImage.enabled =
-                display != null && display.icon != null;
+            slot.iconImage.enabled = slot.iconImage.sprite != null;
         }
 
         if (slot.nameText != null)

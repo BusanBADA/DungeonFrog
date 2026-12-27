@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f8ee215e83c35cb44a18bed1e35adf41, type: 3}
+  m_Name: RewardTable
+  m_EditorClassIdentifier: Assembly-CSharp::RewardTable
+  rewards:
+  - id: ITEM_SWORD_PENDANT
+    displayName: "\uCE7C \uD39C\uB358\uD2B8"
+    description: "\uACF5\uACA9\uB825\uC774 {0}\n\uC62C\uB77C\uAC11\uB2C8\uB2E4."
+    icon: {fileID: 21300000, guid: cd4f1d5ae865476ba4bc88aa241457b3, type: 3}
+    min: 8
+    max: 15
+    wholeNumber: 0
+  - id: ITEM_SHIELD_PENDANT
+    displayName: "\uBC29\uD328 \uD39C\uB358\uD2B8"
+    description: "\uBC29\uC5B4\uB825\uC774 {0}\n\uC62C\uB77C\uAC11\uB2C8\uB2E4.\n\uBC1B\uB294
+      \uD53C\uD574\uAC00 \uADF8\uB9CC\uD07C\n\uC904\uC5B4\uB4ED\uB2C8\uB2E4."
+    icon: {fileID: 21300000, guid: c82eef2ba44f49a18b70d8a68962be19, type: 3}
+    min: 1
+    max: 3
+    wholeNumber: 0
+  - id: ITEM_FLOWER_RING
+    displayName: "\uB179\uC0C9 \uAF43\uBC18\uC9C0"
+    description: "\uCD5C\uB300 HP\uAC00 {0}\n\uB298\uC5B4\uB0A9\uB2C8\uB2E4."
+    icon: {fileID: 21300000, guid: e77f2f56571f49e98bea63462782ff85, type: 3}
+    min: 10
+    max: 25
+    wholeNumber: 1
+  - id: ITEM_LIZARD_CHARM
+    displayName: "\uB3C4\uB9C8\uBC40 \uAF2C\uB9AC \uBD80\uC801"
+    description: "\uCD5C\uB300 \uC2A4\uD0DC\uBBF8\uB098\uAC00 {0}\n\uB298\uC5B4\uB0A9\uB2C8\uB2E4."
+    icon: {fileID: 21300000, guid: b07631bd981a4b509cb8d437377121ae, type: 3}
+    min: 10
+    max: 25
+    wholeNumber: 1
+  - id: ITEM_FEATHER_CHARM
+    displayName: "\uD669\uAE08 \uAE43\uD138 \uBD80\uC801"
+    description: "\uC774\uB3D9 \uC18D\uB3C4\uAC00 {0}\n\uBE68\uB77C\uC9D1\uB2C8\uB2E4."
+    icon: {fileID: 21300000, guid: 057aeb5bcd2e486d83f30c344d2694b6, type: 3}
+    min: 0.2
+    max: 0.5
+    wholeNumber: 0
+  - id: ITEM_BONE_STAFF
+    displayName: "\uBF08 \uC18C\uC9C0\uD321\uC774"
+    description: "Q\uB85C \uBA40\uB9AC \uC788\uB294 \uC801\uC5D0\uAC8C\n\uB9C8\uBC95\uC744
+      \uC501\uB2C8\uB2E4.\n\uC0AC\uC6A9 \uD69F\uC218 {0}"
+    icon: {fileID: 21300000, guid: 46ad01ff617841b893b1754edcfd2140, type: 3}
+    min: 3
+    max: 5
+    wholeNumber: 1

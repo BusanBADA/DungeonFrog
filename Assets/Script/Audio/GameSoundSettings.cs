@@ -32,6 +32,16 @@ public enum GameSound
     GroanD,
     SageEat,
     FailJingle,
+    SageTaste,
+    SageDelight, // SageDelight~SageMixed는 목소리이므로 붙어 있어야 한다.
+    SageApprove,
+    SageNeutral,
+    SageDisgust,
+    SageAngry,
+    SageMixed,
+    StageClear,
+    RewardAppear,
+    RewardPick,
 }
 
 /// <summary>
@@ -49,6 +59,8 @@ public class GameSoundSettings : ScriptableObject
     [SerializeField] private AudioClip attack;
     [SerializeField] private AudioClip pickup;
     [SerializeField] private AudioClip itemDrop;
+    [Tooltip("채집하는 동안 반복")]
+    [SerializeField] private AudioClip gatherLoop;
 
     [Header("플레이어 피격")]
     [Tooltip("늑대")]
@@ -65,6 +77,24 @@ public class GameSoundSettings : ScriptableObject
     [Header("실패")]
     [SerializeField] private AudioClip sageEat;
     [SerializeField] private AudioClip failJingle;
+
+    [Header("심사, 보상")]
+    [SerializeField] private AudioClip sageTaste;
+    [Tooltip("90점 이상으로 통과")]
+    [SerializeField] private AudioClip sageDelight;
+    [Tooltip("통과")]
+    [SerializeField] private AudioClip sageApprove;
+    [Tooltip("60점 이상이지만 실패")]
+    [SerializeField] private AudioClip sageNeutral;
+    [Tooltip("40점 이상으로 실패")]
+    [SerializeField] private AudioClip sageDisgust;
+    [Tooltip("40점 미만으로 실패")]
+    [SerializeField] private AudioClip sageAngry;
+    [Tooltip("잡탕")]
+    [SerializeField] private AudioClip sageMixed;
+    [SerializeField] private AudioClip stageClear;
+    [SerializeField] private AudioClip rewardAppear;
+    [SerializeField] private AudioClip rewardPick;
 
     [Header("몬스터")]
     [SerializeField] private AudioClip hit;
@@ -105,6 +135,7 @@ public class GameSoundSettings : ScriptableObject
     [SerializeField] private AudioMixerGroup ambienceOutput;
 
     public AudioClip CookBoil => cookBoil;
+    public AudioClip GatherLoop => gatherLoop;
 
     public string TitleSceneName => titleSceneName;
     public AudioClip TitleMusic => titleMusic;
@@ -149,13 +180,25 @@ public class GameSoundSettings : ScriptableObject
             case GameSound.GroanD: return groanD;
             case GameSound.SageEat: return sageEat;
             case GameSound.FailJingle: return failJingle;
+            case GameSound.SageTaste: return sageTaste;
+            case GameSound.SageDelight: return sageDelight;
+            case GameSound.SageApprove: return sageApprove;
+            case GameSound.SageNeutral: return sageNeutral;
+            case GameSound.SageDisgust: return sageDisgust;
+            case GameSound.SageAngry: return sageAngry;
+            case GameSound.SageMixed: return sageMixed;
+            case GameSound.StageClear: return stageClear;
+            case GameSound.RewardAppear: return rewardAppear;
+            case GameSound.RewardPick: return rewardPick;
             default: return null;
         }
     }
 
     public AudioMixerGroup GetOutput(GameSound sound)
     {
-        bool isVoice = sound == GameSound.SageSpeak || sound >= GameSound.GroanA && sound <= GameSound.GroanD;
+        bool isVoice = sound == GameSound.SageSpeak ||
+            sound >= GameSound.GroanA && sound <= GameSound.GroanD ||
+            sound >= GameSound.SageDelight && sound <= GameSound.SageMixed;
         return isVoice ? voiceOutput : objectsOutput;
     }
 

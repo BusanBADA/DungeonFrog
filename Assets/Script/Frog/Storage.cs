@@ -107,7 +107,7 @@ public class Storage : MonoBehaviour
             return;
         }
 
-        if (cauldron == null || !cauldron.AddIngredient(selected.Item))
+        if (cauldron == null || !cauldron.AddIngredient(selected.Item, selected.ItemVisual))
         {
             Deny("지금은 가마솥에 넣을 수 없습니다.");
             return;
