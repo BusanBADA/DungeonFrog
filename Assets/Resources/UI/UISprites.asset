@@ -24,3 +24,5 @@ MonoBehaviour:
   confirmYes: {fileID: 8254652014340893458, guid: 9b5f49b3ab46c8146bbe066bb4e77fd7, type: 3}
   confirmNo: {fileID: 1673385352879430981, guid: 9b5f49b3ab46c8146bbe066bb4e77fd7, type: 3}
   dishCard: {fileID: 7145746254623977917, guid: ffc571b75cf8069488743b49f23810fe, type: 3}
+  screenDim: {r: 0, g: 0, b: 0, a: 0.6}
+  screenDimTime: 0.2

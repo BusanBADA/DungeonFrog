@@ -1,0 +1,371 @@
+fileFormatVersion: 2
+guid: 5c1e7a90b3d24f6e8a417d0c92e6b358
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 1
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 8192
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 8192
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 8192
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: UI_REWARD_PANEL
+      rect:
+        serializedVersion: 2
+        x: 3
+        y: 45
+        width: 1194
+        height: 758
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9562e8b96f2651058593b83367273439
+      internalID: 7310000000000000017
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_REWARD_GUIDE
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 0
+        width: 560
+        height: 45
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 81c5fed598755948a397d8b946901d79
+      internalID: 7310000000001111128
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_REWARD_CARD_1
+      rect:
+        serializedVersion: 2
+        x: 44
+        y: 80
+        width: 356
+        height: 578
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline:
+      - - {x: -153, y: 289}
+        - {x: 153, y: 289}
+        - {x: 178, y: 264}
+        - {x: 178, y: -264}
+        - {x: 153, y: -289}
+        - {x: -153, y: -289}
+        - {x: -178, y: -264}
+        - {x: -178, y: 264}
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e7348bf1b31158e28b7691a9b5c4adee
+      internalID: 7310000000002222239
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_REWARD_CARD_2
+      rect:
+        serializedVersion: 2
+        x: 421
+        y: 80
+        width: 356
+        height: 578
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline:
+      - - {x: -153, y: 289}
+        - {x: 153, y: 289}
+        - {x: 178, y: 264}
+        - {x: 178, y: -264}
+        - {x: 153, y: -289}
+        - {x: -153, y: -289}
+        - {x: -178, y: -264}
+        - {x: -178, y: 264}
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 23ce81ceb6125f14995d173efca87574
+      internalID: 7310000000003333350
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_REWARD_CARD_3
+      rect:
+        serializedVersion: 2
+        x: 797
+        y: 80
+        width: 356
+        height: 578
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline:
+      - - {x: -153, y: 289}
+        - {x: 153, y: 289}
+        - {x: 178, y: 264}
+        - {x: 178, y: -264}
+        - {x: 153, y: -289}
+        - {x: -153, y: -289}
+        - {x: -178, y: -264}
+        - {x: -178, y: 264}
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a112520e0c44548daaaee538ce0c0a31
+      internalID: 7310000000004444461
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_REWARD_CARD_1_ON
+      rect:
+        serializedVersion: 2
+        x: 1232
+        y: 67
+        width: 384
+        height: 605
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b80455505c3a5b2ea4406454181b8b4d
+      internalID: 7310000000005555572
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_REWARD_CARD_2_ON
+      rect:
+        serializedVersion: 2
+        x: 2807
+        y: 66
+        width: 384
+        height: 605
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6bee5af6688f5a8cb9f99b847ccb52f2
+      internalID: 7310000000006666683
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_REWARD_CARD_3_ON
+      rect:
+        serializedVersion: 2
+        x: 4381
+        y: 67
+        width: 384
+        height: 605
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e81b7c1db350506597dba601d1d78124
+      internalID: 7310000000007777794
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_REWARD_BTN
+      rect:
+        serializedVersion: 2
+        x: 4798
+        y: 557
+        width: 357
+        height: 131
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d5ebc81048785718b74d28d107db59f7
+      internalID: 7310000000008888905
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_REWARD_BTN_OFF
+      rect:
+        serializedVersion: 2
+        x: 4798
+        y: 426
+        width: 357
+        height: 131
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a2d0a2ccd6885a0e92135e9932f040bc
+      internalID: 7310000000010000016
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      UI_REWARD_BTN: 7310000000008888905
+      UI_REWARD_BTN_OFF: 7310000000010000016
+      UI_REWARD_CARD_1: 7310000000002222239
+      UI_REWARD_CARD_1_ON: 7310000000005555572
+      UI_REWARD_CARD_2: 7310000000003333350
+      UI_REWARD_CARD_2_ON: 7310000000006666683
+      UI_REWARD_CARD_3: 7310000000004444461
+      UI_REWARD_CARD_3_ON: 7310000000007777794
+      UI_REWARD_GUIDE: 7310000000001111128
+      UI_REWARD_PANEL: 7310000000000000017
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

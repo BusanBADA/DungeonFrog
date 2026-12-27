@@ -32,7 +32,7 @@ Transform:
   - {fileID: 2827431553750205747}
   - {fileID: 6506805441952061840}
   - {fileID: 2748165333511227335}
-  - {fileID: 195813025485454317}
+  - {fileID: 6991258170630892546}
   - {fileID: 880769219308557600}
   - {fileID: 6467881899884529152}
   - {fileID: 495896173918908883}
@@ -1451,7 +1451,7 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 7c8f33c51041704429d830a5f8e3d916, type: 3}
---- !u!4 &195813025485454317 stripped
+--- !u!4 &6991258170630892546 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2795644012038222374, guid: 7c8f33c51041704429d830a5f8e3d916, type: 3}
   m_PrefabInstance: {fileID: 5172928608238050852}
@@ -2171,6 +2171,18 @@ PrefabInstance:
     - target: {fileID: 2956822206030259304, guid: 19c4937b573b2c44e922127ccc2fa84a, type: 3}
       propertyPath: m_Name
       value: DungeonRoom_Ruins
+      objectReference: {fileID: 0}
+    - target: {fileID: 3185928411332937287, guid: 19c4937b573b2c44e922127ccc2fa84a, type: 3}
+      propertyPath: m_NavMeshData
+      value: 
+      objectReference: {fileID: 23800000, guid: ab1a05533b91a724684328a899c67904, type: 2}
+    - target: {fileID: 3185928411332937287, guid: 19c4937b573b2c44e922127ccc2fa84a, type: 3}
+      propertyPath: m_UseGeometry
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3185928411332937287, guid: 19c4937b573b2c44e922127ccc2fa84a, type: 3}
+      propertyPath: m_CollectObjects
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 5343042891358501985, guid: 19c4937b573b2c44e922127ccc2fa84a, type: 3}
       propertyPath: m_LocalPosition.x

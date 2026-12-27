@@ -47,6 +47,12 @@ public class EnemyAI : MonoBehaviour
     [SerializeField] private GameSound meleeHurtSound = GameSound.HurtFist;
     [SerializeField] private GameSound throwHurtSound = GameSound.HurtFist;
 
+    [Header("Hit Effect")]
+    [SerializeField] private HurtMark meleeHurtMark = HurtMark.None;
+    [SerializeField] private HurtMark throwHurtMark = HurtMark.Rock;
+    [Tooltip("맞은 플레이어가 밀려나는 거리(m). 근접과 던지기에 모두 쓴다.")]
+    [SerializeField, Min(0f)] private float knockback = 1f;
+
     private NavMeshAgent agent;
     private PlayerHealth target;
 
@@ -214,6 +220,9 @@ public class EnemyAI : MonoBehaviour
         {
             agent.isStopped = true;
             agent.ResetPath();
+
+            // 미끄러지며 플레이어를 밀지 않도록 바로 멈춘다.
+            agent.velocity = Vector3.zero;
         }
 
         StopRunAnimation();
@@ -315,9 +324,14 @@ public class EnemyAI : MonoBehaviour
                 continue;
 
             // 무적 시간에는 피해도 상태이상도 없다.
-            if (player.TakeDamage(meleeDamage, meleeHurtSound) && meleeEffectSeconds > 0f &&
-                player.TryGetComponent(out PlayerStatusEffects effects))
-                effects.Apply(meleeEffect, meleeEffectSeconds);
+            if (player.TakeDamage(meleeDamage, meleeHurtSound))
+            {
+                if (meleeEffectSeconds > 0f && player.TryGetComponent(out PlayerStatusEffects effects))
+                    effects.Apply(meleeEffect, meleeEffectSeconds);
+
+                if (player.TryGetComponent(out PlayerHurtEffects hurt))
+                    hurt.Play(meleeHurtMark, player.transform.position - transform.position, knockback);
+            }
 
             break;
         }
@@ -367,7 +381,9 @@ public class EnemyAI : MonoBehaviour
         projectile.Initialize(
             direction,
             throwDamage,
-            throwHurtSound
+            throwHurtSound,
+            throwHurtMark,
+            knockback
         );
     }
 

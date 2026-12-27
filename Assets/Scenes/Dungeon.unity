@@ -2829,20 +2829,30 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RoomPlacementGenerator
   startRoomPrefab: {fileID: 1985028696720773864, guid: 7040fb079ee671a4a8581af54292ed52, type: 3}
   roomPrefabs:
-  - {fileID: 180505802036042848, guid: d48738b51a61b5f469edce474b7ad516, type: 3}
   - {fileID: 5112170985591953491, guid: 2ad850a125e8deb4baa0542f88cd7671, type: 3}
   - {fileID: 5393339490146643548, guid: c24f997b050ecf64eb20cdb59fbb1449, type: 3}
   - {fileID: 8593181384871822128, guid: d4502aab2ac44fb4cb98ed0f91424c26, type: 3}
+  - {fileID: 4070598044962258925, guid: 8dbbc912cf248ab4c9775a341cac6e59, type: 3}
   - {fileID: 8970511512971994843, guid: 1de8b91efce33934f8fadfbfa2566f27, type: 3}
+  - {fileID: 4849950970272383744, guid: af4c720fa794d6c4aa4c8f8d9285dd35, type: 3}
   - {fileID: 4642881909580141012, guid: d95c1b7e76649cb498b671c0a101ef5f, type: 3}
   - {fileID: 5727593195992491736, guid: 3ac2bf6926d67c84d9e4fd374f105838, type: 3}
   - {fileID: 529422439322109252, guid: 81f8a90f318672f4680bc12a8e3a2ded, type: 3}
   - {fileID: 7422265325421428683, guid: 0b8337a4bbc215a48ba99f562f7af45c, type: 3}
+  - {fileID: 180505802036042848, guid: d48738b51a61b5f469edce474b7ad516, type: 3}
   - {fileID: 406408240160405529, guid: 67f72bffb70056840bf02d6928e9e0e9, type: 3}
-  - {fileID: 4070598044962258925, guid: 8dbbc912cf248ab4c9775a341cac6e59, type: 3}
   stageNumber: 1
   fixedRoomPrefab: {fileID: 1985028696720773864, guid: 19c4937b573b2c44e922127ccc2fa84a, type: 3}
-  fixedRoomPrefabs: []
+  fixedRoomPrefabs:
+  - {fileID: 5727593195992491736, guid: 3ac2bf6926d67c84d9e4fd374f105838, type: 3}
+  - {fileID: 8970511512971994843, guid: 1de8b91efce33934f8fadfbfa2566f27, type: 3}
+  - {fileID: 4642881909580141012, guid: d95c1b7e76649cb498b671c0a101ef5f, type: 3}
+  - {fileID: 5112170985591953491, guid: 2ad850a125e8deb4baa0542f88cd7671, type: 3}
+  - {fileID: 8593181384871822128, guid: d4502aab2ac44fb4cb98ed0f91424c26, type: 3}
+  - {fileID: 4070598044962258925, guid: 8dbbc912cf248ab4c9775a341cac6e59, type: 3}
+  - {fileID: 4849950970272383744, guid: af4c720fa794d6c4aa4c8f8d9285dd35, type: 3}
+  - {fileID: 5393339490146643548, guid: c24f997b050ecf64eb20cdb59fbb1449, type: 3}
+  - {fileID: 529422439322109252, guid: 81f8a90f318672f4680bc12a8e3a2ded, type: 3}
   wolfPrefab: {fileID: 4213165853398410095, guid: 2ad88c133ad288c418b182308a5b496c, type: 3}
   mermanPrefab: {fileID: 7863093444475442896, guid: 117fc37bc9ac12048bcb70c8b1e1afde, type: 3}
   treantPrefab: {fileID: 1449657478673283264, guid: f46d9f2a54a05a445bfcffc4040f7f0b, type: 3}

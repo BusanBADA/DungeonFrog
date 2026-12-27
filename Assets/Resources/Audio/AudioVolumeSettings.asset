@@ -53,9 +53,6 @@ MonoBehaviour:
   - name: BGM_JUDGE_ROLL
     guid: 9817101e8256443c9813329474ea9e05
     volume: 100
-  - name: BGM_JUDGE_ROLL
-    guid: 9817101e8256443c9813329474ea9e05
-    volume: 100
   - name: BGM_TITLE
     guid: d4b68e6f255030d42b122d4b6618a85d
     volume: 90
@@ -115,6 +112,18 @@ MonoBehaviour:
     volume: 100
   - name: SFX_HIT
     guid: e0de0c16ad6a07443820719deb35d652
+    volume: 100
+  - name: SFX_INTRO_BOOM
+    guid: b7c1e5a94d2f4c6e8a03d9f16b52e748
+    volume: 100
+  - name: SFX_INTRO_FILM
+    guid: 21764836ab574fe0897c199e74aade62
+    volume: 100
+  - name: SFX_INTRO_STATIC
+    guid: a334065286c74f0d9cde9a366fbe6acb
+    volume: 100
+  - name: SFX_INTRO_TITLE
+    guid: 4cc96f2595f544289883cce4af4070a8
     volume: 100
   - name: SFX_ITEM_DROP
     guid: 71e991457a8d915478bd864dd8df21ee
@@ -190,6 +199,9 @@ MonoBehaviour:
     volume: 100
   - name: SFX_SERVE
     guid: ae1e7fd0107530d47a272cf2ce4eeff4
+    volume: 100
+  - name: SFX_STAFF_ATTACK
+    guid: bc4535d6774d4b27ba144db14fd59a5b
     volume: 100
   - name: SFX_STAGE_DOOR_OPEN
     guid: edac300d37c4d2046982905561b98200

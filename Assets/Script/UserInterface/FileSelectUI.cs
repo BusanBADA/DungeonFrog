@@ -110,12 +110,25 @@ public class FileSelectUI : MonoBehaviour
 
     private void Select(int slot)
     {
+        bool isNewGame = SaveSystem.Read(slot, out _) == SaveSlotState.Empty;
+
         if (!SaveSystem.Select(slot))
         {
             Refresh();
             return;
         }
 
+        UIFocus.Reset();
+
+        // 빈 파일로 새로 시작할 때만 인트로를 보여 준다.
+        if (isNewGame)
+            IntroCutscene.Play(EnterStage);
+        else
+            EnterStage();
+    }
+
+    private void EnterStage()
+    {
         UIFocus.Reset();
         LoadingScreen.Load(gameSceneName);
     }

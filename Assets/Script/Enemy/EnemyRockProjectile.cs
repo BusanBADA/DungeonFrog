@@ -11,6 +11,9 @@ public class EnemyRockProjectile : MonoBehaviour
     private Rigidbody rb;
     private float damage;
     private GameSound hurtSound;
+    private HurtMark hurtMark;
+    private Vector3 flyDirection;
+    private float knockback;
     private bool initialized;
     private bool hasHit;
 
@@ -22,11 +25,16 @@ public class EnemyRockProjectile : MonoBehaviour
     public void Initialize(
         Vector3 direction,
         float damageAmount,
-        GameSound sound
+        GameSound sound,
+        HurtMark mark,
+        float knockbackDistance
     )
     {
         damage = damageAmount;
         hurtSound = sound;
+        hurtMark = mark;
+        flyDirection = direction;
+        knockback = knockbackDistance;
         initialized = true;
 
         rb.linearVelocity = direction.normalized * speed;
@@ -59,7 +67,10 @@ public class EnemyRockProjectile : MonoBehaviour
         if (player != null)
         {
             hasHit = true;
-            player.TakeDamage(damage, hurtSound);
+
+            if (player.TakeDamage(damage, hurtSound) && player.TryGetComponent(out PlayerHurtEffects hurt))
+                hurt.Play(hurtMark, flyDirection, knockback);
+
             Destroy(gameObject);
             return;
         }

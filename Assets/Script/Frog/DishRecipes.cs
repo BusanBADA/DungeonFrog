@@ -43,6 +43,14 @@ public class DishRecipes : ScriptableObject
 
     [SerializeField] private Recipe[] recipes;
 
+    [Header("향신료 후광 (하급, 중급, 고급 순서)")]
+    [Tooltip("요리 그림 뒤에 까는 그림. Assets/Sprites/VFX 의 VFX_DISH_SPICE_1~3")]
+    [SerializeField] private Sprite[] spiceGlows = new Sprite[SpiceItems.GradeCount];
+    [Tooltip("후광 그림의 너비. 요리 그림 칸의 너비가 1이다.")]
+    [SerializeField, Min(0.1f)] private float spiceGlowScale = 2.04f;
+    [Tooltip("요리 그림 칸의 가운데에서 후광 가운데까지의 거리. 요리 그림 칸의 크기가 1이다.")]
+    [SerializeField] private Vector2 spiceGlowOffset = new Vector2(0.017f, 0.032f);
+
     public Recipe[] Recipes => recipes;
 
     public static DishRecipes Load()
@@ -119,11 +127,52 @@ public class DishRecipes : ScriptableObject
         return entry.icon;
     }
 
-    /// <summary>만든 요리의 그림을 넣는다. 토핑은 그릇 위에 겹치고, 없는 그림은 숨긴다.</summary>
+    /// <summary>
+    /// 만든 요리의 그림을 넣는다. 토핑은 그릇 위에 겹치고, 없는 그림은 숨긴다.
+    /// 향신료를 넣은 요리는 뒤에 등급별 후광을 깐다. 이름의 등급 표시처럼 잡탕에는 깔지 않는다.
+    /// </summary>
     public static void ShowPicture(ItemType dish, IReadOnlyList<ItemType> ingredients, Image plate, Image topping)
     {
         SetSprite(plate, GetPicture(dish, ingredients, out Sprite toppingSprite));
         SetSprite(topping, toppingSprite);
+        Load().ShowSpiceGlow(plate, dish == ItemType.Dish_Mixed ? 0 : SpiceItems.FindGrade(ingredients));
+    }
+
+    // 후광 자리는 처음 필요할 때 요리 그림과 같은 부모 안에, 다른 그림과 글자보다 뒤에 만든다.
+    private void ShowSpiceGlow(Image plate, int grade)
+    {
+        const string objectName = "SpiceGlow";
+
+        Transform parent = plate.transform.parent;
+        Transform existing = parent.Find(objectName);
+
+        if (grade == 0)
+        {
+            if (existing != null)
+                existing.gameObject.SetActive(false);
+
+            return;
+        }
+
+        Image glow = existing != null
+            ? existing.GetComponent<Image>()
+            : new GameObject(objectName, typeof(RectTransform)).AddComponent<Image>();
+
+        Sprite sprite = spiceGlows[grade - 1];
+        glow.sprite = sprite;
+        glow.raycastTarget = false;
+        glow.gameObject.layer = plate.gameObject.layer;
+        glow.gameObject.SetActive(true);
+
+        Rect dishRect = plate.rectTransform.rect;
+        float width = dishRect.width * spiceGlowScale;
+
+        RectTransform rect = glow.rectTransform;
+        rect.SetParent(parent, false);
+        rect.SetAsFirstSibling();
+        rect.sizeDelta = new Vector2(width, width * sprite.rect.height / sprite.rect.width);
+        rect.localPosition = plate.transform.localPosition +
+            (Vector3)(dishRect.center + Vector2.Scale(spiceGlowOffset, dishRect.size));
     }
 
     private static void SetSprite(Image image, Sprite sprite)

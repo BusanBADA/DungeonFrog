@@ -42,6 +42,11 @@ public class PlayerController : MonoBehaviour
     private float airTime;
     private bool hasTouchedGround;
 
+    private Vector3 knockbackMove; // 밀려날 방향과 전체 거리
+    private float knockbackDuration;
+    private float knockbackElapsed;
+    private Bounds knockbackArea;
+
     private void Awake()
     {
         controller = GetComponent<CharacterController>();
@@ -137,6 +142,7 @@ public class PlayerController : MonoBehaviour
         if (eating != null)
             speed *= eating.MoveSpeedRate;
 
+        Vector3 pushed = UpdateKnockback();
         Vector3 previousPosition = transform.position;
 
         Vector3 move =
@@ -145,6 +151,12 @@ public class PlayerController : MonoBehaviour
 
         // 아래로 움직이지 않는 Move를 부르면 isGrounded가 풀리므로 먼저 읽어 둔다.
         bool isGrounded = controller.isGrounded;
+
+        if (pushed != Vector3.zero)
+        {
+            controller.Move(pushed);
+            previousPosition = transform.position; // 밀려난 거리로는 발소리를 내지 않는다.
+        }
 
         controller.Move(move * speed * Time.deltaTime);
 
@@ -162,6 +174,64 @@ public class PlayerController : MonoBehaviour
         controller.Move(Vector3.up * velocity.y * Time.deltaTime);
 
         UpdateMoveSounds(transform.position - previousPosition, isSprinting);
+    }
+
+    /// <summary>
+    /// 맞은 방향으로 정해진 거리만큼 밀려난다. 벽, 창살, 몬스터에 막히면 거기서 멈춘다.
+    /// 열린 문으로 방 밖까지 밀려나지 않게 지금 있는 방 안에서만 민다. 문 사이에 서 있으면 밀지 않고 false.
+    /// </summary>
+    public bool Knockback(Vector3 direction, float distance, float seconds, float hopHeight)
+    {
+        direction.y = 0f;
+
+        if (distance <= 0f || direction.sqrMagnitude < 0.0001f || !TryFindRoomArea(out knockbackArea))
+            return false;
+
+        knockbackMove = direction.normalized * distance;
+        knockbackDuration = seconds;
+        knockbackElapsed = 0f;
+
+        if (controller.isGrounded)
+            velocity.y = Mathf.Sqrt(hopHeight * -2f * gravity);
+
+        return true;
+    }
+
+    /// <summary>몸이 문틀에 걸치지 않을 만큼 안쪽으로 줄인 현재 방의 범위</summary>
+    private bool TryFindRoomArea(out Bounds area)
+    {
+        foreach (Room room in FindObjectsByType<Room>(FindObjectsSortMode.None))
+        {
+            if (!room.ContainsPosition(transform.position))
+                continue;
+
+            area = room.GetComponent<RoomBounds>().GetWorldBounds();
+            area.Expand(new Vector3(-2f * controller.radius, 0f, -2f * controller.radius));
+            return true;
+        }
+
+        area = default;
+        return false;
+    }
+
+    /// <summary>이번 프레임에 밀려날 만큼. 처음에 빠르고 끝에서 느려진다.</summary>
+    private Vector3 UpdateKnockback()
+    {
+        if (knockbackElapsed >= knockbackDuration)
+            return Vector3.zero;
+
+        float before = 1f - knockbackElapsed / knockbackDuration;
+        knockbackElapsed = Mathf.Min(knockbackDuration, knockbackElapsed + Time.deltaTime);
+        float after = 1f - knockbackElapsed / knockbackDuration;
+
+        Vector3 from = transform.position;
+        Vector3 to = from + knockbackMove * (before * before - after * after);
+
+        // 이미 문 쪽에 가까이 있으면 그 자리보다 더 밖으로만 나가지 않게 한다.
+        to.x = Mathf.Clamp(to.x, Mathf.Min(knockbackArea.min.x, from.x), Mathf.Max(knockbackArea.max.x, from.x));
+        to.z = Mathf.Clamp(to.z, Mathf.Min(knockbackArea.min.z, from.z), Mathf.Max(knockbackArea.max.z, from.z));
+
+        return to - from;
     }
 
     /// <summary>실제로 움직인 거리로 발소리를 내므로 벽에 막혀 제자리걸음을 하면 나지 않는다.</summary>

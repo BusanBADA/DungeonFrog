@@ -40,6 +40,7 @@ public class CauldronCookingUI : MonoBehaviour
 
         BuildConfirmPanel();
         BuildDishCard();
+        ScreenDim.AddTo(dishPanel);
         ShowOnly(null);
     }
 

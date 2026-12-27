@@ -188,3 +188,9 @@ MonoBehaviour:
     sub: 6
     subCount: 3
     image: {fileID: 21300000, guid: f736236a6a7c4b25bb1b2fa6d5334200, type: 3}
+  spiceGlows:
+  - {fileID: 21300000, guid: 5d1c0f6be2a74c0c9a31f2b7d8e40a11, type: 3}
+  - {fileID: 21300000, guid: 5d1c0f6be2a74c0c9a31f2b7d8e40a12, type: 3}
+  - {fileID: 21300000, guid: 5d1c0f6be2a74c0c9a31f2b7d8e40a13, type: 3}
+  spiceGlowScale: 2.04
+  spiceGlowOffset: {x: 0.017, y: 0.032}

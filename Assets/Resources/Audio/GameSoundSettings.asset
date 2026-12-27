@@ -16,6 +16,7 @@ MonoBehaviour:
   jump: {fileID: 8300000, guid: ab6be17a5bbf0e64b8cdb59a06cfe792, type: 3}
   land: {fileID: 8300000, guid: 22bccd948c912504b8cc42a7cbc546f2, type: 3}
   attack: {fileID: 8300000, guid: b00eb94392e0f68459252370fd3c771c, type: 3}
+  staffAttack: {fileID: 8300000, guid: bc4535d6774d4b27ba144db14fd59a5b, type: 3}
   pickup: {fileID: 8300000, guid: 4da8321fac65d8d489da5792a1890ddc, type: 3}
   itemDrop: {fileID: 8300000, guid: 71e991457a8d915478bd864dd8df21ee, type: 3}
   gatherLoop: {fileID: 8300000, guid: 528cfa7ff9d49e84c8a44b907b54a66d, type: 3}
@@ -55,6 +56,9 @@ MonoBehaviour:
   endingTitle: {fileID: 8300000, guid: 9e3c980cb19945cab2f346d88cfa2073, type: 3}
   endingClear: {fileID: 8300000, guid: a19703f2771f7c94eb525d1c3dce6900, type: 3}
   endingPerfect: {fileID: 8300000, guid: de3a2322030004f4aa25385ef1a1d205, type: 3}
+  introBoom: {fileID: 8300000, guid: b7c1e5a94d2f4c6e8a03d9f16b52e748, type: 3}
+  introTitle: {fileID: 8300000, guid: 4cc96f2595f544289883cce4af4070a8, type: 3}
+  introStatic: {fileID: 8300000, guid: a334065286c74f0d9cde9a366fbe6acb, type: 3}
   storagePut: {fileID: 8300000, guid: 9f5b49a8ef0a41e469b70bed89f19a86, type: 3}
   storageTake: {fileID: 8300000, guid: 495633bcbc69b9141934537f8053172b, type: 3}
   cookAdd: {fileID: 8300000, guid: b515d6f00f7222e46b5ee4f427204d04, type: 3}

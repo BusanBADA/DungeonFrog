@@ -20,7 +20,7 @@ public class PlayerStatusEffects : MonoBehaviour
     [SerializeField, Min(1f)] private float sprintSpeedRate = 2f;
 
     [Tooltip("출혈이 걸린 동안의 이동 속도 배율")]
-    [SerializeField, Range(0f, 1f)] private float bleedSpeedRate = 0.8f;
+    [SerializeField, Range(0f, 1f)] private float bleedSpeedRate = 0.7f;
     [Tooltip("기절이 풀린 뒤 다시 기절하지 않는 시간(초)")]
     [SerializeField, Min(0f)] private float stunImmunity = 2f;
 

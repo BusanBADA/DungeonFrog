@@ -11,6 +11,8 @@ public class PlayerFrogInteractor : MonoBehaviour
 {
     [Header("Interaction")]
     [SerializeField] private float interactionDistance = 2f;
+    [Tooltip("벽의 낙서(WallScrawl)를 볼 수 있는 거리(m)")]
+    [SerializeField] private float scrawlDistance = 6f;
 
     private static readonly RaycastHit[] hits = new RaycastHit[32];
 
@@ -170,7 +172,7 @@ public class PlayerFrogInteractor : MonoBehaviour
 
     /// <summary>
     /// 화면 가운데에서 가장 가까운 대상.
-    /// 벽 등에 가려진 대상은 고르지 않는다.
+    /// 벽 등에 가려진 대상과, 튜토리얼에서 아직 쓸 수 없는 대상은 고르지 않는다.
     /// </summary>
     public IInteractable FindTarget()
     {
@@ -183,7 +185,7 @@ public class PlayerFrogInteractor : MonoBehaviour
             eye.position,
             eye.forward,
             hits,
-            interactionDistance,
+            Mathf.Max(interactionDistance, scrawlDistance),
             Physics.DefaultRaycastLayers,
             QueryTriggerInteraction.Collide);
 
@@ -198,8 +200,11 @@ public class PlayerFrogInteractor : MonoBehaviour
 
             IInteractable found = hit.GetComponentInParent<IInteractable>();
 
-            if (found != null)
-                return found;
+            bool inReach = hits[i].distance <=
+                (found is WallScrawl ? scrawlDistance : interactionDistance);
+
+            if (found != null && inReach)
+                return StageTutorial.CanUse(found) ? found : null;
 
             if (!hit.isTrigger)
                 return null;

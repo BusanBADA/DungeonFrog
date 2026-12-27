@@ -54,6 +54,9 @@ public enum GameSound
     EndingTitle,
     EndingClear,
     EndingPerfect,
+    IntroBoom,
+    IntroTitle,
+    StaffAttack,
 }
 
 /// <summary>
@@ -69,6 +72,8 @@ public class GameSoundSettings : ScriptableObject
     [SerializeField] private AudioClip jump;
     [SerializeField] private AudioClip land;
     [SerializeField] private AudioClip attack;
+    [Tooltip("뼈 소지팡이로 마법 구슬을 쏠 때")]
+    [SerializeField] private AudioClip staffAttack;
     [SerializeField] private AudioClip pickup;
     [SerializeField] private AudioClip itemDrop;
     [Tooltip("채집하는 동안 반복")]
@@ -141,6 +146,14 @@ public class GameSoundSettings : ScriptableObject
     [SerializeField] private AudioClip endingClear;
     [SerializeField] private AudioClip endingPerfect;
 
+    [Header("새 게임 인트로")]
+    [Tooltip("암흑 화면에 글이 둥 하고 나오는 소리")]
+    [SerializeField] private AudioClip introBoom;
+    [Tooltip("마지막에 게임 타이틀이 나오는 더 큰 소리")]
+    [SerializeField] private AudioClip introTitle;
+    [Tooltip("낡은 영화 화면이 나오는 동안 반복하는 지지직 소리. 화면이 튀는 순간에 커진다.")]
+    [SerializeField] private AudioClip introStatic;
+
     [Header("보관대, 가마솥")]
     [SerializeField] private AudioClip storagePut;
     [SerializeField] private AudioClip storageTake;
@@ -154,7 +167,8 @@ public class GameSoundSettings : ScriptableObject
     [Header("향신료 상자")]
     [SerializeField] private AudioClip chestOpen;
 
-    [Header("안전 구역과 던전 사이를 드나들 때")]
+    [Header("안전 구역과 던전 사이의 창살 문")]
+    [Tooltip("창살이 오르내리는 소리. 움직이는 시간이 이 소리의 길이를 따른다.")]
     [SerializeField] private AudioClip gate;
 
     [Header("목소리")]
@@ -179,6 +193,7 @@ public class GameSoundSettings : ScriptableObject
     public AudioClip CookBoil => cookBoil;
     public AudioClip GatherLoop => gatherLoop;
     public AudioClip EatLoop => eatLoop;
+    public AudioClip IntroStatic => introStatic;
 
     public string TitleSceneName => titleSceneName;
     public AudioClip TitleMusic => titleMusic;
@@ -201,6 +216,7 @@ public class GameSoundSettings : ScriptableObject
             case GameSound.Jump: return jump;
             case GameSound.Land: return land;
             case GameSound.Attack: return attack;
+            case GameSound.StaffAttack: return staffAttack;
             case GameSound.Hit: return hit;
             case GameSound.DeathWolf: return deathWolf;
             case GameSound.DeathMerman: return deathMerman;
@@ -246,6 +262,8 @@ public class GameSoundSettings : ScriptableObject
             case GameSound.EndingTitle: return endingTitle;
             case GameSound.EndingClear: return endingClear;
             case GameSound.EndingPerfect: return endingPerfect;
+            case GameSound.IntroBoom: return introBoom;
+            case GameSound.IntroTitle: return introTitle;
             default: return null;
         }
     }

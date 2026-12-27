@@ -24,6 +24,12 @@ public class UISprites : ScriptableObject
     [Header("요리 완성 카드")]
     public Sprite dishCard;
 
+    [Header("가운데에 크게 띄우는 창의 어두운 뒷배경 (ScreenDim, 설정, 도감)")]
+    [Tooltip("A(투명도)를 올리면 더 어두워진다.")]
+    public Color screenDim = new Color(0f, 0f, 0f, 0.6f);
+    [Tooltip("서서히 어두워지는 시간(초)")]
+    [Min(0f)] public float screenDimTime = 0.2f;
+
     private static UISprites loaded;
 
     public static UISprites Load()

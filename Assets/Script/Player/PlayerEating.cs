@@ -29,6 +29,9 @@ public class PlayerEating : MonoBehaviour
     private float elapsed;
 
     public bool IsEating => eatingItem != ItemType.None;
+
+    /// <summary>먹은 정도(0~1). 먹고 있지 않으면 0.</summary>
+    public float Progress => IsEating ? Mathf.Clamp01(elapsed / eatTime) : 0f;
     public float MoveSpeedRate => IsEating ? moveSpeedRate : 1f;
 
     /// <summary>"우클릭을 눌러 섭취"를 보여 줄 때인지. 보관대를 조준하면 우클릭은 재료 지정으로 쓴다.</summary>
@@ -160,7 +163,7 @@ public class PlayerEating : MonoBehaviour
 
     private void ShowProgress()
     {
-        GatherProgressUI.Show(Mathf.Clamp01(elapsed / eatTime));
+        GatherProgressUI.Show(Mathf.Clamp01(elapsed / eatTime), "먹는 중...");
     }
 
     private void PlayLoop()

@@ -16,6 +16,8 @@ public class WorldItem : MonoBehaviour, IHoldInteractable
     {
         public ItemType item;
         public GameObject prefab;
+        [Tooltip("던전에 자라는 모습이 다른 재료(고추)만 넣는다. 비우면 prefab을 그대로 쓴다.")]
+        public GameObject growingPrefab;
     }
 
     [Header("Visual")]
@@ -71,7 +73,8 @@ public class WorldItem : MonoBehaviour, IHoldInteractable
 
     private GameObject CreateVisual(Vector3 floor)
     {
-        GameObject model = FindModel(itemType);
+        ItemVisual entry = FindVisual(itemType);
+        GameObject model = IsGatherNode && entry.growingPrefab != null ? entry.growingPrefab : entry.prefab;
 
         if (model != null)
             return Instantiate(model, floor, transform.rotation, transform);
@@ -96,19 +99,24 @@ public class WorldItem : MonoBehaviour, IHoldInteractable
         range.radius = Mathf.Max(range.radius, extents.x, extents.y, extents.z);
     }
 
-    /// <summary>재료의 3D 모델 프리팹. 없으면 null.</summary>
+    /// <summary>재료의 3D 모델 프리팹. 보관대와 손에서도 쓴다. 없으면 null.</summary>
     public GameObject FindModel(ItemType item)
+    {
+        return FindVisual(item).prefab;
+    }
+
+    private ItemVisual FindVisual(ItemType item)
     {
         if (visuals != null)
         {
             foreach (ItemVisual entry in visuals)
             {
                 if (entry.item == item)
-                    return entry.prefab;
+                    return entry;
             }
         }
 
-        return null;
+        return default;
     }
 
     /// <summary>재료는 바닥보다 조금 위에 생기므로, 모델은 바로 아래 바닥에 세운다.</summary>

@@ -1,4 +1,4 @@
-using System.Collections;
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -12,9 +12,10 @@ public class PlayerCombat : MonoBehaviour
     [SerializeField] private Weapon weapon;
 
     [Header("뼈 소지팡이 (현자의 보상)")]
-    [Tooltip("마법이 날아간 자리에 빛이 보이는 시간(초)")]
-    [SerializeField, Min(0f)] private float magicBeamTime = 0.15f;
-    [SerializeField] private Color magicBeamColor = new Color(0.26f, 0.85f, 0.78f);
+    [Tooltip("날아가는 마법 구슬의 색")]
+    [SerializeField] private Color magicColor = new Color(0.62f, 0.25f, 1f);
+    [Tooltip("마법 구슬이 나오는 자리(m). 눈에서 본 위치로 x는 오른쪽, y는 위, z는 앞")]
+    [SerializeField] private Vector3 magicOrigin = new Vector3(0.25f, -0.2f, 0.5f);
 
     [Header("Debug")]
     [SerializeField] private bool showDebugRay = true;
@@ -24,10 +25,13 @@ public class PlayerCombat : MonoBehaviour
     private HeldDishView heldDish;
     private PlayerEating eating;
     private PlayerStatusEffects effects;
-    private Weapon staff;
+    private RangedWeapon staff;
     private float nextAttackTime;
 
     public Weapon CurrentWeapon => weapon;
+
+    /// <summary>손에 든 무기로 공격할 때마다 불린다. 손을 휘두르는 데 쓴다.</summary>
+    public event Action OnAttacked;
 
     private void Awake()
     {
@@ -36,7 +40,7 @@ public class PlayerCombat : MonoBehaviour
         heldDish = GetComponent<HeldDishView>();
         eating = GetComponent<PlayerEating>();
         effects = GetComponent<PlayerStatusEffects>();
-        staff = Resources.Load<Weapon>("Weapons/BoneStaff");
+        staff = Resources.Load<RangedWeapon>("Weapons/BoneStaff");
     }
 
     private void Update()
@@ -75,22 +79,43 @@ public class PlayerCombat : MonoBehaviour
     /// <summary>공격을 실행했으면 true. 쿨다운 중이거나 스태미나가 모자라면 false.</summary>
     public bool TryAttack()
     {
-        return Attack(weapon, PlayerRewards.Get(PlayerRewards.SwordPendant));
+        if (!TryStartAttack(weapon, GameSound.Attack))
+            return false;
+
+        Ray aim = new Ray(playerCamera.transform.position, playerCamera.transform.forward);
+
+        if (showDebugRay)
+            Debug.DrawRay(aim.origin, aim.direction * weapon.Range, Color.red, 1f);
+
+        EnemyBase enemy = weapon.FindTarget(aim);
+
+        if (enemy != null)
+            Damage(enemy, GetDamage(weapon));
+
+        OnAttacked?.Invoke();
+        return true;
     }
 
-    /// <summary>뼈 소지팡이의 마법을 한 번 쓴다. 맞히지 못해도 횟수가 줄고, 다 쓰면 지팡이가 사라진다.</summary>
+    /// <summary>
+    /// 뼈 소지팡이의 마법 구슬을 한 번 쏜다. 피해는 구슬이 적에게 닿을 때 들어간다.
+    /// 맞히지 못해도 횟수가 줄고, 다 쓰면 지팡이가 사라진다.
+    /// </summary>
     public bool TryMagicAttack()
     {
-        if (PlayerRewards.Get(PlayerRewards.BoneStaff) < 1f || !Attack(staff, 0f))
+        if (PlayerRewards.Get(PlayerRewards.BoneStaff) < 1f || !TryStartAttack(staff, GameSound.StaffAttack))
             return false;
 
         PlayerRewards.Add(PlayerRewards.BoneStaff, -1f);
         SaveSystem.SaveCurrent();
-        StartCoroutine(ShowMagicBeam());
+
+        float damage = GetDamage(staff);
+        Transform eye = playerCamera.transform;
+        MagicProjectile.Launch(eye, eye.TransformPoint(magicOrigin), staff, magicColor, enemy => Damage(enemy, damage));
         return true;
     }
 
-    private bool Attack(Weapon used, float bonusDamage)
+    /// <summary>공격할 수 있으면 스태미나를 쓰고 쿨다운을 시작한다.</summary>
+    private bool TryStartAttack(Weapon used, GameSound sound)
     {
         if (used == null || Time.time < nextAttackTime || (effects != null && effects.IsStunned))
             return false;
@@ -105,47 +130,21 @@ public class PlayerCombat : MonoBehaviour
             return false;
 
         nextAttackTime = Time.time + used.Cooldown;
-        GameSoundPlayer.Play(GameSound.Attack);
-
-        Ray aim = new Ray(playerCamera.transform.position, playerCamera.transform.forward);
-
-        if (showDebugRay)
-            Debug.DrawRay(aim.origin, aim.direction * used.Range, Color.red, 1f);
-
-        EnemyBase enemy = used.FindTarget(aim);
-
-        if (enemy != null)
-        {
-            GameSoundPlayer.PlayAt(GameSound.Hit, enemy.transform.position);
-            float healthBefore = enemy.CurrentHealth;
-            enemy.TakeDamage(used.Damage + bonusDamage);
-            EnemyHealthUI.Show(enemy, healthBefore, transform);
-        }
-
+        GameSoundPlayer.Play(sound);
         return true;
     }
 
-    // 전용 이펙트가 생기기 전까지 쓰는 임시 빛줄기
-    private IEnumerator ShowMagicBeam()
+    // 칼 펜던트의 공격력은 검과 지팡이에 똑같이 더한다.
+    private static float GetDamage(Weapon used)
     {
-        Transform eye = playerCamera.transform;
-        Vector3 end = Physics.Raycast(eye.position, eye.forward, out RaycastHit hit, staff.Range,
-            Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
-            ? hit.point
-            : eye.position + eye.forward * staff.Range;
+        return used.Damage + PlayerRewards.Get(PlayerRewards.SwordPendant);
+    }
 
-        LineRenderer beam = new GameObject("MagicBeam").AddComponent<LineRenderer>();
-        Material material = new Material(Shader.Find("Sprites/Default"));
-        beam.sharedMaterial = material;
-        beam.startColor = beam.endColor = magicBeamColor;
-        beam.startWidth = 0.02f;
-        beam.endWidth = 0.08f;
-        beam.SetPosition(0, eye.TransformPoint(new Vector3(0.25f, -0.2f, 0.5f)));
-        beam.SetPosition(1, end);
-
-        yield return new WaitForSeconds(magicBeamTime);
-
-        Destroy(beam.gameObject);
-        Destroy(material);
+    private void Damage(EnemyBase enemy, float damage)
+    {
+        GameSoundPlayer.PlayAt(GameSound.Hit, enemy.transform.position);
+        float healthBefore = enemy.CurrentHealth;
+        enemy.TakeDamage(damage);
+        EnemyHealthUI.Show(enemy, healthBefore, transform);
     }
 }

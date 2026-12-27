@@ -26,20 +26,13 @@ Transform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5030231515337382016}
-<<<<<<< Updated upstream
-=======
   serializedVersion: 2
->>>>>>> Stashed changes
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-<<<<<<< Updated upstream
-  m_RootOrder: 0
-=======
->>>>>>> Stashed changes
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &6952405337963262266
 MeshFilter:
@@ -66,13 +59,6 @@ MeshRenderer:
   m_ReflectionProbeUsage: 1
   m_RayTracingMode: 2
   m_RayTraceProcedural: 0
-<<<<<<< Updated upstream
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 8504229186549013863, guid: edcc86a903182d0429c0d7b2c727fec0, type: 3}
-  - {fileID: 2100000, guid: ca32cada060cf774dbd29b2f3410086a, type: 2}
-=======
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
@@ -83,7 +69,6 @@ MeshRenderer:
   m_Materials:
   - {fileID: 2100000, guid: 0face13fdba49094f96e086359e61c30, type: 2}
   - {fileID: 2100000, guid: 0face13fdba49094f96e086359e61c30, type: 2}
->>>>>>> Stashed changes
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -101,17 +86,11 @@ MeshRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
-<<<<<<< Updated upstream
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-=======
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
->>>>>>> Stashed changes
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!64 &3682689757282557851
 MeshCollider:
@@ -121,11 +100,6 @@ MeshCollider:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5030231515337382016}
   m_Material: {fileID: 0}
-<<<<<<< Updated upstream
-  m_IsTrigger: 0
-  m_Enabled: 1
-  serializedVersion: 4
-=======
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
@@ -137,7 +111,6 @@ MeshCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 5
->>>>>>> Stashed changes
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -7309800944224123513, guid: edcc86a903182d0429c0d7b2c727fec0, type: 3}

@@ -65,7 +65,7 @@ Camera:
     y: 0
     width: 1
     height: 1
-  near clip plane: 0.3
+  near clip plane: 0.03
   far clip plane: 1000
   field of view: 60
   orthographic: 0
@@ -157,6 +157,8 @@ GameObject:
   - component: {fileID: 7723293521927352050}
   - component: {fileID: 3108846205517739461}
   - component: {fileID: 5290174836610482937}
+  - component: {fileID: 3882394439286675557}
+  - component: {fileID: 6402817735190264481}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -390,3 +392,74 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerStatusEffects
   sprintSpeedRate: 2
+  bleedSpeedRate: 0.7
+--- !u!114 &3882394439286675557
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8231928864577757394}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f2f8cdf15d6ff6f4bb073c3629cd2e26, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerHands
+  swordHandPrefab: {fileID: 7310531551457699089, guid: 3e54d3c5ec63fae459049711b31d29d8, type: 3}
+  emptyHandPrefab: {fileID: 4636341582077807649, guid: cc89ceb44c2008041a55506de04b90d4, type: 3}
+  worldItemPrefab: {fileID: 190405051630043562, guid: bd6fdc6f3a16ce34eb607b24a36be5f7, type: 3}
+  viewScale: 0.35
+  swordPose:
+    position: {x: 0.37, y: -0.29, z: 0.62}
+    rotation: {x: 46, y: -14, z: 6}
+  holdPose:
+    position: {x: -0.41, y: -0.21, z: 0.6}
+    rotation: {x: -18, y: 22, z: -6}
+  gatherPose:
+    position: {x: -0.18, y: -0.165, z: 0.6}
+    rotation: {x: -40, y: 12, z: -65}
+  dishPose:
+    position: {x: -0.42, y: -0.225, z: 0.55}
+    rotation: {x: -18, y: 30, z: -6}
+  eatPose:
+    position: {x: -0.2, y: -0.15, z: 0.5}
+    rotation: {x: -35, y: 40, z: -10}
+  hiddenOffset:
+    position: {x: 0, y: -0.6, z: -0.1}
+    rotation: {x: 35, y: 0, z: 0}
+  raiseTime: 0.28
+  lowerTime: 0.18
+  attackTime: 0.45
+  windupPose:
+    position: {x: 0.4, y: -0.16, z: 0.52}
+    rotation: {x: -5, y: 5, z: -25}
+  swingPose:
+    position: {x: 0.36, y: -0.3, z: 0.58}
+    rotation: {x: 75, y: -40, z: 15}
+  gatherTouch: 0.022
+  gatherTwist: 7
+  gatherSpeed: 1.1
+  itemSize: 0.16
+  eatenSize: 0.25
+  walkSway: 0.012
+  swayPerMeter: 1.6
+  jumpSway: 0.008
+--- !u!114 &6402817735190264481
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8231928864577757394}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6b1f4a0c93d84e57a2c8e5d10f7b3a61, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerHurtEffects
+  knockbackTime: 0.25
+  hopHeight: 0.08
+  knockbackInterval: 1
+  shakeTime: 0.2
+  shakeAngle: 0.8
+  heavyShakeTime: 0.5
+  heavyShakeAngle: 2.5

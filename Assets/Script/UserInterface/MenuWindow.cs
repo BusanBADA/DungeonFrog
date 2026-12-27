@@ -5,6 +5,7 @@ using UnityEngine.UI;
 /// <summary>열려 있는 동안 게임 시간이 멈추고 Esc로 닫히는 창. 설정과 도감이 함께 쓴다.</summary>
 public abstract class MenuWindow : MonoBehaviour
 {
+    [Tooltip("화면 전체를 덮는 어두운 뒷배경. 안에 창이 들어 있다. 색은 UISprites의 screenDim을 쓴다.")]
     [SerializeField] private GameObject panel;
     [SerializeField] private Button closeButton;
 
@@ -16,6 +17,11 @@ public abstract class MenuWindow : MonoBehaviour
     {
         closeButton.onClick.AddListener(Close);
         panel.SetActive(false);
+
+        UISprites settings = UISprites.Load();
+
+        if (settings != null)
+            panel.GetComponent<Image>().color = settings.screenDim;
     }
 
     protected virtual void Update()

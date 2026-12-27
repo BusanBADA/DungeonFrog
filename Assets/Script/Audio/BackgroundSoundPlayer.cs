@@ -165,9 +165,6 @@ public class BackgroundSoundPlayer : MonoBehaviour
         music.SetClip(GetRoomMusic(room));
         ambience.SetClip(room.IsSafeRoom ? settings.HubAmbience : settings.DungeonAmbience);
 
-        if (crossedGate)
-            GameSoundPlayer.Play(GameSound.Gate);
-
         if (isFirstRoom || crossedGate)
             AreaEntered?.Invoke(room.IsSafeRoom);
     }

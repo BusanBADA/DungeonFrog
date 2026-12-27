@@ -50,7 +50,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eaafdf73dbb26d447a0c26610a8db84b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Merman
-  maxHealth: 25
+  maxHealth: 50
 --- !u!114 &5080346224231318572
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -113,7 +113,7 @@ MonoBehaviour:
   rotationSpeed: 10
   meleeDamage: 10
   throwDamage: 10
-  attackCooldown: 2
+  attackCooldown: 1.6
   attackLockDuration: 1.2
   throwDelay: 0.55
   meleeDelay: 0.45
@@ -125,6 +125,9 @@ MonoBehaviour:
   animationSpeedThreshold: 0.1
   meleeHurtSound: 21
   throwHurtSound: 21
+  meleeHurtMark: 2
+  throwHurtMark: 2
+  knockback: 2.5
 --- !u!136 &7310284619350276402
 CapsuleCollider:
   m_ObjectHideFlags: 0

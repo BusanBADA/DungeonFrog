@@ -48,6 +48,8 @@ public class JudgeUI : MonoBehaviour
     [Header("보상")]
     [SerializeField] private GameObject rewardPanel;
     [SerializeField] private TMP_Text rewardMessage;
+    [Tooltip("고르기 전에만 보이는 안내 문구 그림. 고른 뒤에는 같은 자리에 rewardMessage가 나온다.")]
+    [SerializeField] private GameObject rewardGuide;
     [SerializeField] private Card[] cards;
     [SerializeField] private Button nextButton;
     [Tooltip("설명에서 수치를 강조하는 색")]
@@ -256,8 +258,9 @@ public class JudgeUI : MonoBehaviour
         }
 
         hasPicked = false;
-        rewardMessage.text = "하나를 고르세요.";
-        nextButton.gameObject.SetActive(false);
+        rewardGuide.SetActive(true);
+        rewardMessage.text = "";
+        nextButton.interactable = false;
         ShowOnly(rewardPanel);
         GameSoundPlayer.Play(GameSound.RewardAppear);
     }
@@ -281,12 +284,12 @@ public class JudgeUI : MonoBehaviour
             cards[i].group.alpha = i == index ? 1f : 0.35f;
         }
 
+        rewardGuide.SetActive(false);
         rewardMessage.text = failedToSave
             ? "저장하지 못했습니다. 게임을 끄면 이번 보상이 사라집니다."
             : $"{offered[index].displayName}: 바로 적용되었습니다.";
 
         nextButton.interactable = true;
-        nextButton.gameObject.SetActive(true);
         GameSoundPlayer.Play(GameSound.RewardPick);
     }
 

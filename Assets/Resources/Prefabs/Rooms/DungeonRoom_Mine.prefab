@@ -977,6 +977,18 @@ PrefabInstance:
       propertyPath: m_Name
       value: DungeonRoom_Mine
       objectReference: {fileID: 0}
+    - target: {fileID: 3185928411332937287, guid: 19c4937b573b2c44e922127ccc2fa84a, type: 3}
+      propertyPath: m_NavMeshData
+      value: 
+      objectReference: {fileID: 23800000, guid: a2d37a69304dce149b67d1e5805c164c, type: 2}
+    - target: {fileID: 3185928411332937287, guid: 19c4937b573b2c44e922127ccc2fa84a, type: 3}
+      propertyPath: m_UseGeometry
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3185928411332937287, guid: 19c4937b573b2c44e922127ccc2fa84a, type: 3}
+      propertyPath: m_CollectObjects
+      value: 2
+      objectReference: {fileID: 0}
     - target: {fileID: 5343042891358501985, guid: 19c4937b573b2c44e922127ccc2fa84a, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0

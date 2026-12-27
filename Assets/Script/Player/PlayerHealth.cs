@@ -96,7 +96,10 @@ public class PlayerHealth : MonoBehaviour
             return;
 
         if (Keyboard.current.kKey.wasPressedThisFrame)
-            TakeDamage(DebugAmount, GameSound.HurtScratch);
+        {
+            if (TakeDamage(DebugAmount, GameSound.HurtScratch) && TryGetComponent(out PlayerHurtEffects effects))
+                effects.PlayTest();
+        }
         else if (Keyboard.current.lKey.wasPressedThisFrame)
             Heal(DebugAmount);
     }

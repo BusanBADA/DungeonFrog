@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5e2a9c71b8d6453f90ab17c4e36d8f02, type: 3}
   m_Name: SageJudgeLines
   m_EditorClassIdentifier: Assembly-CSharp::SageJudgeLines
-  silenceCount: 6
+  silenceCount: 4
   silence: ......
   silenceEnd: "\uC624\uB79C \uCE68\uBB35 \uB05D\uC5D0 \uD604\uC790\uAC00 \uB9D0\uD588\uB2E4."
   perfect:

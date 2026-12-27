@@ -129,9 +129,21 @@ MonoBehaviour:
   amount: 1
   gatherTime: 5
   visuals:
+  - item: 1
+    prefab: {fileID: 2020093751962835324, guid: cef4214fb6c69ed42b654d5977076b29, type: 3}
+    growingPrefab: {fileID: 0}
+  - item: 2
+    prefab: {fileID: 3756706471486346600, guid: f8dc080fac728d34f939f5fae1b76570, type: 3}
+    growingPrefab: {fileID: 0}
+  - item: 3
+    prefab: {fileID: 1716895982963799223, guid: 9a2aaea882de9bb45bf4be1f309e93f8, type: 3}
+    growingPrefab: {fileID: 0}
   - item: 4
     prefab: {fileID: 5716735671149326550, guid: 5f7a9fd1db9cc6d4286367b1e7c40327, type: 3}
+    growingPrefab: {fileID: 0}
   - item: 5
     prefab: {fileID: 93835086838278564, guid: 1cec481872210284cb590a8e8bc96f4c, type: 3}
+    growingPrefab: {fileID: 0}
   - item: 6
-    prefab: {fileID: 5743261953587671197, guid: a10147c766079c04e904bba7a439a0fd, type: 3}
+    prefab: {fileID: 6546230648737104958, guid: 29a38802b99b42440a0d2465a59a0af1, type: 3}
+    growingPrefab: {fileID: 5743261953587671197, guid: a10147c766079c04e904bba7a439a0fd, type: 3}
