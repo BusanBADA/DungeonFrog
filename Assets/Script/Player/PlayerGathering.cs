@@ -1,9 +1,9 @@
+
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 /// <summary>
-/// 채집처럼 E를 꾹 눌러 채우는 행동 (기획서 2.2). PlayerFrogInteractor가 만들어 쓴다.
-/// E에서 손을 떼거나, 대상에서 시선이 벗어나거나, 멀어지거나, 맞으면 취소되고 처음부터 다시 해야 한다.
+/// E키를 꾹 눌러 채집하는 행동.
 /// </summary>
 [AddComponentMenu("")]
 public class PlayerGathering : MonoBehaviour
@@ -11,10 +11,13 @@ public class PlayerGathering : MonoBehaviour
     private PlayerHealth health;
     private AudioSource loopSource;
     private IHoldInteractable target;
+    private CursorGatherUI gatherUI;
     private float elapsed;
 
     public bool IsGathering => target != null;
-    public float Progress => IsGathering ? Mathf.Clamp01(elapsed / target.HoldTime) : 0f;
+
+    public float Progress =>
+        IsGathering ? Mathf.Clamp01(elapsed / target.HoldTime) : 0f;
 
     private void Awake()
     {
@@ -22,6 +25,16 @@ public class PlayerGathering : MonoBehaviour
 
         if (health != null)
             health.OnHurt += Cancel;
+    }
+
+    private void Start()
+    {
+        gatherUI = FindFirstObjectByType<CursorGatherUI>();
+
+        if (gatherUI == null)
+            Debug.LogError("[PlayerGathering] CursorGatherUI를 찾을 수 없습니다.");
+        else
+            gatherUI.Hide();
     }
 
     private void OnDestroy()
@@ -37,27 +50,33 @@ public class PlayerGathering : MonoBehaviour
 
     public void Begin(IHoldInteractable newTarget)
     {
+        if (newTarget == null)
+            return;
+
         target = newTarget;
         elapsed = 0f;
 
-        GatherProgressUI.Show(0f);
+        Debug.Log($"[Gather] 채집 시작: {newTarget.HoldingPrompt}");
+
+        UpdateUI();
         PlayLoop();
     }
 
-    /// <summary>aimed는 지금 조준한 대상. 다 채운 순간에만 true를 돌려준다.</summary>
     public bool Tick(IInteractable aimed)
     {
         if (!IsGathering)
             return false;
 
-        if (aimed != target || Keyboard.current == null || !Keyboard.current.eKey.isPressed)
+        if (aimed != target ||
+            Keyboard.current == null ||
+            !Keyboard.current.eKey.isPressed)
         {
             Cancel();
             return false;
         }
 
         elapsed += Time.deltaTime;
-        GatherProgressUI.Show(Progress);
+        UpdateUI();
 
         if (elapsed < target.HoldTime)
             return false;
@@ -66,13 +85,22 @@ public class PlayerGathering : MonoBehaviour
         return true;
     }
 
+    private void UpdateUI()
+    {
+        if (gatherUI != null)
+            gatherUI.Show(Progress);
+    }
+
     public void Cancel()
     {
-        if (!IsGathering)
+        if (target == null)
             return;
 
         target = null;
-        GatherProgressUI.Hide();
+        elapsed = 0f;
+
+        if (gatherUI != null)
+            gatherUI.Hide();
 
         if (loopSource != null)
             loopSource.Stop();
@@ -84,7 +112,7 @@ public class PlayerGathering : MonoBehaviour
         {
             GameSoundSettings settings = GameSoundSettings.Load();
 
-            if (settings == null)
+            if (settings == null || settings.GatherLoop == null)
                 return;
 
             loopSource = gameObject.AddComponent<AudioSource>();
@@ -94,6 +122,7 @@ public class PlayerGathering : MonoBehaviour
             loopSource.outputAudioMixerGroup = settings.ObjectsOutput;
         }
 
-        loopSource.Play();
+        if (!loopSource.isPlaying)
+            loopSource.Play();
     }
 }

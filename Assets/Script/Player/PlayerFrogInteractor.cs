@@ -1,8 +1,12 @@
+
 using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-/// <summary>화면 가운데로 조준한 대상(개구리, 가마솥, 보관대, 떨어진 재료)을 사용한다.</summary>
+/// <summary>
+/// 화면 가운데로 조준한 대상(개구리, 가마솥, 보관대, 떨어진 재료)을 사용한다.
+/// 홀드 상호작용은 PlayerGathering이 처리한다.
+/// </summary>
 public class PlayerFrogInteractor : MonoBehaviour
 {
     [Header("Interaction")]
@@ -20,7 +24,6 @@ public class PlayerFrogInteractor : MonoBehaviour
     public FrogDialogueUI DialogueUI => dialogueUI;
     public CauldronCookingUI CookingUI { get; private set; }
 
-    /// <summary>E를 꾹 눌러 채집하는 중</summary>
     public bool IsGathering => gathering != null && gathering.IsGathering;
 
     public bool IsAimingStorage => target is StorageSlot slot && slot != null;
@@ -48,40 +51,101 @@ public class PlayerFrogInteractor : MonoBehaviour
     {
         target = UIFocus.BlocksInput ? null : FindTarget();
 
+        if (UIFocus.BlocksInput)
+        {
+            gathering.Cancel();
+            UpdatePrompt(null);
+            return;
+        }
+
         bool finished = gathering.Tick(target);
-        string prompt = IsGathering ? ((IHoldInteractable)target).HoldingPrompt : target?.GetPrompt();
 
-        if (dialogueUI != null)
-            dialogueUI.SetInteractionPrompt(IsGathering ? null : prompt); // 채집 중에는 막대 위의 글자가 대신한다.
+        string prompt = IsGathering && target is IHoldInteractable holdTarget
+            ? holdTarget.HoldingPrompt
+            : target?.GetPrompt();
 
+        UpdatePrompt(prompt);
         UpdateFocusSound(string.IsNullOrEmpty(prompt) ? null : target);
 
         if (target == null || Keyboard.current == null)
+        {
+            if (!IsGathering)
+                gathering.Cancel();
+
+            return;
+        }
+
+        // 채집이 완료된 경우 아이템 획득
+        if (finished)
+        {
+            target.Interact(this);
+            return;
+        }
+
+        // 이미 홀드 상호작용 중이면 다른 입력을 처리하지 않는다.
+        if (IsGathering)
             return;
 
-        if (finished)
-            target.Interact(this);
-        else if (Keyboard.current.eKey.wasPressedThisFrame)
+        // E키를 처음 누른 순간
+        if (Keyboard.current.eKey.wasPressedThisFrame)
+        {
+            Debug.Log($"[Interactor] E 입력 감지 / 대상: {target?.GetType().Name}");
+
             Use(target);
-        else if (target is StorageSlot slot)
+            return;
+        }
+
+        if (target is StorageSlot slot)
             HandleStorageInput(slot);
-        else if (target is Cauldron cauldron && cauldron.Storage != null &&
+        else if (target is Cauldron cauldron &&
+                 cauldron.Storage != null &&
                  Keyboard.current.fKey.wasPressedThisFrame)
             cauldron.Storage.MoveSelectedToCauldron();
     }
 
-    private void Use(IInteractable used)
+    private void Use(IInteractable interactable)
     {
-        if (!(used is IHoldInteractable hold) || hold.HoldTime <= 0f)
-            used.Interact(this);
-        else if (hold.CanStartHold(this))
-            gathering.Begin(hold);
+        Debug.Log($"[Interactor] Use 호출: {interactable?.GetType().Name}");
+
+        Debug.Log($"[Interactor] IHoldInteractable 구현 여부: {interactable is IHoldInteractable}");
+
+        if (interactable is IHoldInteractable holdTarget)
+        {
+            Debug.Log($"[Interactor] 홀드 시간: {holdTarget.HoldTime}");
+
+            if (holdTarget.HoldTime <= 0f)
+            {
+                Debug.Log("[Interactor] 일반 줍기 실행");
+                interactable.Interact(this);
+                return;
+            }
+
+            bool canStart = holdTarget.CanStartHold(this);
+
+            Debug.Log($"[Interactor] CanStartHold 결과: {canStart}");
+
+            if (canStart)
+            {
+                Debug.Log("[Interactor] Begin 호출 직전");
+                gathering.Begin(holdTarget);
+            }
+
+            return;
+        }
+
+        Debug.Log("[Interactor] 홀드 인터페이스가 없어 일반 상호작용 실행");
+        interactable.Interact(this);
     }
 
-    /// <summary>쓸 수 있는 대상을 새로 조준하면 소리를 낸다. 창을 닫고 같은 대상을 볼 때는 내지 않는다.</summary>
+    private void UpdatePrompt(string prompt)
+    {
+        if (dialogueUI != null)
+            dialogueUI.SetInteractionPrompt(prompt);
+    }
+
     private void UpdateFocusSound(IInteractable usable)
     {
-        if (UIFocus.BlocksInput || usable == focused)
+        if (usable == focused)
             return;
 
         focused = usable;
@@ -95,20 +159,33 @@ public class PlayerFrogInteractor : MonoBehaviour
         if (Keyboard.current.fKey.wasPressedThisFrame)
             slot.Storage.MoveSelectedToCauldron();
         else if (UIFocus.IsCursorHeld)
-            return; // Alt로 꺼낸 커서의 클릭은 화면 버튼에만 쓴다.
-        else if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
+            return;
+        else if (Mouse.current != null &&
+                 Mouse.current.leftButton.wasPressedThisFrame)
             slot.Storage.Withdraw(slot, Inventory);
-        else if (Mouse.current != null && Mouse.current.rightButton.wasPressedThisFrame)
+        else if (Mouse.current != null &&
+                 Mouse.current.rightButton.wasPressedThisFrame)
             slot.Storage.Select(slot);
     }
 
-    /// <summary>화면 가운데에서 가장 가까운 대상. 벽 등에 가려진 대상은 고르지 않는다.</summary>
+    /// <summary>
+    /// 화면 가운데에서 가장 가까운 대상.
+    /// 벽 등에 가려진 대상은 고르지 않는다.
+    /// </summary>
     public IInteractable FindTarget()
     {
+        if (playerCamera == null)
+            return null;
+
         Transform eye = playerCamera.transform;
 
-        int count = Physics.RaycastNonAlloc(eye.position, eye.forward, hits, interactionDistance,
-            Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide);
+        int count = Physics.RaycastNonAlloc(
+            eye.position,
+            eye.forward,
+            hits,
+            interactionDistance,
+            Physics.DefaultRaycastLayers,
+            QueryTriggerInteraction.Collide);
 
         Array.Sort(hits, 0, count, HitDistanceComparer.Instance);
 
@@ -131,9 +208,11 @@ public class PlayerFrogInteractor : MonoBehaviour
         return null;
     }
 
-    private class HitDistanceComparer : System.Collections.Generic.IComparer<RaycastHit>
+    private class HitDistanceComparer :
+        System.Collections.Generic.IComparer<RaycastHit>
     {
-        public static readonly HitDistanceComparer Instance = new HitDistanceComparer();
+        public static readonly HitDistanceComparer Instance =
+            new HitDistanceComparer();
 
         public int Compare(RaycastHit a, RaycastHit b)
         {
