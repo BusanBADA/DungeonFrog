@@ -53,6 +53,9 @@ MonoBehaviour:
   - name: BGM_JUDGE_ROLL
     guid: 9817101e8256443c9813329474ea9e05
     volume: 100
+  - name: BGM_JUDGE_ROLL
+    guid: 9817101e8256443c9813329474ea9e05
+    volume: 100
   - name: BGM_TITLE
     guid: d4b68e6f255030d42b122d4b6618a85d
     volume: 90
