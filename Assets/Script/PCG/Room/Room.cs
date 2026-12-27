@@ -16,8 +16,37 @@ public class Room : MonoBehaviour
     [SerializeField, Min(0)] private int minEnemyCount = 2;
     [SerializeField, Min(0)] private int maxEnemyCount = 5;
 
-    [Tooltip("미리 정해 둔 몬스터 생성 위치. 이 중에서 무작위로 고르며, 비어 있으면 방 안의 아무 곳에나 배치")]
+    [Tooltip("미리 정해 둔 몬스터 생성 위치")]
     [SerializeField] private Transform[] enemySpawnPoints;
+
+    [Header("World Item Spawn Settings")]
+    [SerializeField] private WorldItem worldItemPrefab;
+
+    [SerializeField]
+    private ItemType[] availableWorldItems =
+    {
+        ItemType.SubIngredient_A,
+        ItemType.SubIngredient_B,
+        ItemType.SubIngredient_C
+    };
+
+    [SerializeField, Min(0)]
+    private int minWorldItemCount = 1;
+
+    [SerializeField, Min(0)]
+    private int maxWorldItemCount = 3;
+
+    [SerializeField, Min(0.1f)]
+    private float minWorldItemSpacing = 1.5f;
+
+    [SerializeField, Min(0.1f)]
+    private float worldItemCheckRadius = 0.35f;
+
+    [SerializeField]
+    private float worldItemHeightOffset = 0.15f;
+
+    [SerializeField]
+    private bool spawnItemsInSafeRoom = false;
 
     [Header("Random Spawn Settings")]
     [SerializeField, Min(0f)] private float spawnMargin = 1.5f;
@@ -26,7 +55,7 @@ public class Room : MonoBehaviour
     [SerializeField, Min(0.1f)] private float spawnCheckRadius = 0.7f;
     [SerializeField, Min(1)] private int maxPositionAttempts = 30;
 
-    [Tooltip("몬스터가 겹치면 안 되는 벽과 장애물 레이어")]
+    [Tooltip("몬스터와 재료가 겹치면 안 되는 벽과 장애물 레이어")]
     [SerializeField] private LayerMask obstacleMask = ~0;
 
     [Header("Player Spawn")]
@@ -43,13 +72,17 @@ public class Room : MonoBehaviour
     private readonly List<Vector3> usedSpawnPositions =
         new List<Vector3>();
 
-    // 맵 생성기가 정해 준 몬스터 종류와 수. 정해 주지 않은 방은 enemyPrefabs에서 한 종류를 고른다.
+    private readonly List<Vector3> usedWorldItemPositions =
+        new List<Vector3>();
+
     private bool hasEnemyPlan;
     private EnemyBase plannedEnemy;
     private int plannedEnemyCount;
 
     private bool enemiesPrepared;
     private bool enemiesActivated;
+
+    private bool worldItemsPrepared;
 
     public RoomState State { get; private set; } =
         RoomState.NotEntered;
@@ -79,6 +112,8 @@ public class Room : MonoBehaviour
         if (!isSafeRoom)
             PrepareEnemies();
 
+        PrepareWorldItems();
+
         RefreshAllDoors();
     }
 
@@ -86,7 +121,6 @@ public class Room : MonoBehaviour
     // Enemy Preparation
     // =========================================================
 
-    /// <summary>이 방에 나올 몬스터를 정한다. count가 0이면 몬스터가 없는 일반 방이 된다.</summary>
     public void SetEnemyPlan(EnemyBase prefab, int count)
     {
         hasEnemyPlan = true;
@@ -104,7 +138,8 @@ public class Room : MonoBehaviour
         if (hasEnemyPlan && plannedEnemyCount == 0)
             return;
 
-        if (!hasEnemyPlan && (enemyPrefabs == null || enemyPrefabs.Length == 0))
+        if (!hasEnemyPlan &&
+            (enemyPrefabs == null || enemyPrefabs.Length == 0))
         {
             Debug.LogWarning(
                 $"[Room] {name}: Enemy Prefab이 설정되지 않았습니다."
@@ -129,24 +164,28 @@ public class Room : MonoBehaviour
             ? plannedEnemyCount
             : Random.Range(minCount, maxCount + 1);
 
-        // 한 방에는 한 종류만 나온다.
-        EnemyBase prefab = hasEnemyPlan ? plannedEnemy : GetRandomEnemyPrefab();
+        EnemyBase prefab = hasEnemyPlan
+            ? plannedEnemy
+            : GetRandomEnemyPrefab();
+
         List<Transform> freeSpawnPoints = GetSpawnPoints();
 
         Bounds bounds = roomBounds.GetWorldBounds();
 
+        usedSpawnPositions.Clear();
+
         Debug.Log(
             $"[Room] {name}: 적 {targetCount}마리 랜덤 배치 시작"
         );
-
-        usedSpawnPositions.Clear();
 
         for (int i = 0; i < targetCount; i++)
         {
             if (prefab == null)
                 break;
 
-            if (!TryTakeSpawnPoint(freeSpawnPoints, out Vector3 spawnPosition) &&
+            if (!TryTakeSpawnPoint(
+                    freeSpawnPoints,
+                    out Vector3 spawnPosition) &&
                 !TryFindSpawnPosition(bounds, out spawnPosition))
             {
                 Debug.LogWarning(
@@ -158,7 +197,11 @@ public class Room : MonoBehaviour
             EnemyBase enemy = Instantiate(
                 prefab,
                 spawnPosition,
-                Quaternion.Euler(0f, Random.Range(0f, 360f), 0f),
+                Quaternion.Euler(
+                    0f,
+                    Random.Range(0f, 360f),
+                    0f
+                ),
                 transform
             );
 
@@ -172,7 +215,6 @@ public class Room : MonoBehaviour
 
             usedSpawnPositions.Add(spawnPosition);
 
-            // 전투 시작 전까지 비활성화
             enemy.gameObject.SetActive(false);
         }
 
@@ -197,7 +239,9 @@ public class Room : MonoBehaviour
         return points;
     }
 
-    private static bool TryTakeSpawnPoint(List<Transform> points, out Vector3 position)
+    private static bool TryTakeSpawnPoint(
+        List<Transform> points,
+        out Vector3 position)
     {
         position = Vector3.zero;
 
@@ -206,7 +250,9 @@ public class Room : MonoBehaviour
 
         int index = Random.Range(0, points.Count);
         position = points[index].position;
+
         points.RemoveAt(index);
+
         return true;
     }
 
@@ -235,47 +281,15 @@ public class Room : MonoBehaviour
                 Random.Range(minZ, maxZ)
             );
 
-            // 플레이어 시작 위치와 일정 거리 유지
-            if (playerSpawnPoint != null)
-            {
-                Vector3 playerPosition = playerSpawnPoint.position;
-
-                Vector2 candidateXZ =
-                    new Vector2(candidate.x, candidate.z);
-
-                Vector2 playerXZ =
-                    new Vector2(playerPosition.x, playerPosition.z);
-
-                if (Vector2.Distance(candidateXZ, playerXZ)
-                    < playerSpawnClearance)
-                {
-                    continue;
-                }
-            }
-
-            // 이미 배치된 적과 거리 확인
-            bool overlapsEnemy = false;
-
-            foreach (Vector3 usedPosition in usedSpawnPositions)
-            {
-                Vector2 candidateXZ =
-                    new Vector2(candidate.x, candidate.z);
-
-                Vector2 usedXZ =
-                    new Vector2(usedPosition.x, usedPosition.z);
-
-                if (Vector2.Distance(candidateXZ, usedXZ)
-                    < minEnemySpacing)
-                {
-                    overlapsEnemy = true;
-                    break;
-                }
-            }
-
-            if (overlapsEnemy)
+            if (!IsFarFromPlayer(candidate))
                 continue;
 
-            // 벽과 장애물 충돌 확인
+            if (!IsFarFromPositions(
+                    candidate,
+                    usedSpawnPositions,
+                    minEnemySpacing))
+                continue;
+
             Vector3 checkPosition =
                 candidate + Vector3.up * (spawnCheckRadius + 0.05f);
 
@@ -313,6 +327,220 @@ public class Room : MonoBehaviour
         return validPrefabs[
             Random.Range(0, validPrefabs.Count)
         ];
+    }
+
+    // =========================================================
+    // World Item Preparation
+    // =========================================================
+
+    private void PrepareWorldItems()
+    {
+        if (worldItemsPrepared)
+            return;
+
+        worldItemsPrepared = true;
+
+        if (isSafeRoom && !spawnItemsInSafeRoom)
+            return;
+
+        if (worldItemPrefab == null)
+        {
+            Debug.LogWarning(
+                $"[Room] {name}: WorldItem Prefab이 설정되지 않았습니다."
+            );
+            return;
+        }
+
+        if (availableWorldItems == null ||
+            availableWorldItems.Length == 0)
+        {
+            Debug.LogWarning(
+                $"[Room] {name}: 생성 가능한 재료가 없습니다."
+            );
+            return;
+        }
+
+        List<ItemType> validItems = new List<ItemType>();
+
+        foreach (ItemType item in availableWorldItems)
+        {
+            if (item != ItemType.None)
+                validItems.Add(item);
+        }
+
+        if (validItems.Count == 0)
+        {
+            Debug.LogWarning(
+                $"[Room] {name}: 유효한 재료가 없습니다."
+            );
+            return;
+        }
+
+        RoomBounds roomBounds = GetComponent<RoomBounds>();
+
+        if (roomBounds == null)
+        {
+            Debug.LogWarning(
+                $"[Room] {name}: RoomBounds가 없어 재료를 생성할 수 없습니다."
+            );
+            return;
+        }
+
+        int minCount = Mathf.Max(0, minWorldItemCount);
+        int maxCount = Mathf.Max(minCount, maxWorldItemCount);
+
+        int targetCount = Random.Range(minCount, maxCount + 1);
+
+        Bounds bounds = roomBounds.GetWorldBounds();
+
+        usedWorldItemPositions.Clear();
+
+        Debug.Log(
+            $"[Room] {name}: 서브 재료 {targetCount}개 배치 시작"
+        );
+
+        for (int i = 0; i < targetCount; i++)
+        {
+            if (!TryFindWorldItemPosition(
+                    bounds,
+                    out Vector3 spawnPosition))
+            {
+                Debug.LogWarning(
+                    $"[Room] {name}: {i + 1}번째 재료의 배치 위치를 찾지 못했습니다."
+                );
+                break;
+            }
+
+            ItemType selectedItem =
+                validItems[Random.Range(0, validItems.Count)];
+
+            WorldItem worldItem = Instantiate(
+                worldItemPrefab,
+                spawnPosition,
+                Quaternion.Euler(
+                    0f,
+                    Random.Range(0f, 360f),
+                    0f
+                ),
+                transform
+            );
+
+            if (worldItem == null)
+                continue;
+
+            worldItem.Initialize(selectedItem, 1);
+
+            usedWorldItemPositions.Add(spawnPosition);
+
+            Debug.Log(
+                $"[Room] {name}: {ItemNames.Get(selectedItem)} 생성"
+            );
+        }
+
+        Debug.Log(
+            $"[Room] {name}: 서브 재료 배치 완료"
+        );
+    }
+
+    private bool TryFindWorldItemPosition(
+        Bounds bounds,
+        out Vector3 spawnPosition)
+    {
+        spawnPosition = Vector3.zero;
+
+        float minX = bounds.min.x + spawnMargin;
+        float maxX = bounds.max.x - spawnMargin;
+
+        float minZ = bounds.min.z + spawnMargin;
+        float maxZ = bounds.max.z - spawnMargin;
+
+        if (minX >= maxX || minZ >= maxZ)
+            return false;
+
+        float floorY = bounds.min.y;
+
+        for (int attempt = 0; attempt < maxPositionAttempts; attempt++)
+        {
+            Vector3 candidate = new Vector3(
+                Random.Range(minX, maxX),
+                floorY + worldItemHeightOffset,
+                Random.Range(minZ, maxZ)
+            );
+
+            if (!IsFarFromPlayer(candidate))
+                continue;
+
+            if (!IsFarFromPositions(
+                    candidate,
+                    usedWorldItemPositions,
+                    minWorldItemSpacing))
+                continue;
+
+            if (!IsFarFromPositions(
+                    candidate,
+                    usedSpawnPositions,
+                    minWorldItemSpacing))
+                continue;
+
+            Vector3 checkPosition =
+                candidate + Vector3.up * worldItemCheckRadius;
+
+            bool blocked = Physics.CheckSphere(
+                checkPosition,
+                worldItemCheckRadius,
+                obstacleMask,
+                QueryTriggerInteraction.Ignore
+            );
+
+            if (blocked)
+                continue;
+
+            spawnPosition = candidate;
+            return true;
+        }
+
+        return false;
+    }
+
+    private bool IsFarFromPlayer(Vector3 position)
+    {
+        if (playerSpawnPoint == null)
+            return true;
+
+        Vector2 positionXZ =
+            new Vector2(position.x, position.z);
+
+        Vector2 playerXZ =
+            new Vector2(
+                playerSpawnPoint.position.x,
+                playerSpawnPoint.position.z
+            );
+
+        return Vector2.Distance(positionXZ, playerXZ)
+            >= playerSpawnClearance;
+    }
+
+    private static bool IsFarFromPositions(
+        Vector3 position,
+        List<Vector3> otherPositions,
+        float minimumDistance)
+    {
+        Vector2 positionXZ =
+            new Vector2(position.x, position.z);
+
+        foreach (Vector3 otherPosition in otherPositions)
+        {
+            Vector2 otherXZ =
+                new Vector2(otherPosition.x, otherPosition.z);
+
+            if (Vector2.Distance(positionXZ, otherXZ)
+                < minimumDistance)
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     // =========================================================
@@ -406,7 +634,6 @@ public class Room : MonoBehaviour
     // Door Control
     // =========================================================
 
-
     public void RefreshAllDoors()
     {
         Debug.Log(
@@ -460,7 +687,6 @@ public class Room : MonoBehaviour
             }
         }
     }
-
 
     private bool IsConnectedDoor(RoomDoor door)
     {
@@ -526,9 +752,6 @@ public class Room : MonoBehaviour
 
     private void OnDrawGizmosSelected()
     {
-        if (usedSpawnPositions == null)
-            return;
-
         Gizmos.color = Color.yellow;
 
         foreach (Vector3 position in usedSpawnPositions)
@@ -536,6 +759,16 @@ public class Room : MonoBehaviour
             Gizmos.DrawWireSphere(
                 position,
                 minEnemySpacing * 0.5f
+            );
+        }
+
+        Gizmos.color = Color.cyan;
+
+        foreach (Vector3 position in usedWorldItemPositions)
+        {
+            Gizmos.DrawWireSphere(
+                position,
+                minWorldItemSpacing * 0.5f
             );
         }
     }

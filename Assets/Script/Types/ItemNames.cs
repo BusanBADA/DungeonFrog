@@ -16,17 +16,17 @@ public static class ItemNames
             case ItemType.SubIngredient_B: return "조개";
             case ItemType.SubIngredient_C: return "고추";
 
-            case ItemType.Dish_AA: return "달달한 버섯 양배추 크림스튜";
-            case ItemType.Dish_AB: return "짭짤한 조개 파스타";
-            case ItemType.Dish_AC: return "매콤한 고추 양배추 덮밥";
+            case ItemType.Dish_AA: return "달달한 채소";
+            case ItemType.Dish_AB: return "짭짤한 채소";
+            case ItemType.Dish_AC: return "매콤한 채소";
 
-            case ItemType.Dish_BA: return "달달한 버섯 생선 크림스튜";
-            case ItemType.Dish_BB: return "짭짤한 조개 생선 파스타";
-            case ItemType.Dish_BC: return "매콤한 고추 생선 덮밥";
+            case ItemType.Dish_BA: return "달달한 생선";
+            case ItemType.Dish_BB: return "짭짤한 생선";
+            case ItemType.Dish_BC: return "매콤한 생선";
 
-            case ItemType.Dish_CA: return "달달한 버섯 고기 크림스튜";
-            case ItemType.Dish_CB: return "짭짤한 조개 고기 파스타";
-            case ItemType.Dish_CC: return "매콤한 고추 고기 덮밥";
+            case ItemType.Dish_CA: return "달달한 고기";
+            case ItemType.Dish_CB: return "짭짤한 고기";
+            case ItemType.Dish_CC: return "매콤한 고기";
 
             case ItemType.Dish_Mixed: return "잡탕";
 

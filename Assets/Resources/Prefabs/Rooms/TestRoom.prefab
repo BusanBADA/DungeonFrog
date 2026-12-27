@@ -620,6 +620,14 @@ MonoBehaviour:
   - {fileID: 4830046147717777074}
   - {fileID: 9113177863753439312}
   - {fileID: 1421375392407494620}
+  worldItemPrefab: {fileID: 190405051630043562, guid: bd6fdc6f3a16ce34eb607b24a36be5f7, type: 3}
+  availableWorldItems: 040000000500000006000000
+  minWorldItemCount: 1
+  maxWorldItemCount: 3
+  minWorldItemSpacing: 1.5
+  worldItemCheckRadius: 0.35
+  worldItemHeightOffset: 0.15
+  spawnItemsInSafeRoom: 0
   spawnMargin: 1.5
   minEnemySpacing: 2
   playerSpawnClearance: 4
