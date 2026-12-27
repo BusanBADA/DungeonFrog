@@ -19,4 +19,5 @@ MonoBehaviour:
   albumOpen: {fileID: 8300000, guid: ccd4260aec18c6840a51deaf41e8a33c, type: 3}
   checklistTick: {fileID: 8300000, guid: 39942aff376607b49afc47b84876a830, type: 3}
   hover: {fileID: 8300000, guid: 8d641f76c8c8cb9040351039d3ee58c1, type: 3}
+  timerWarn: {fileID: 8300000, guid: f173939273304ed49a6b2dcc2211f8d8, type: 3}
   output: {fileID: 7911381822465820980, guid: 602ffcfbb930b5e4999dec9860f6c0ee, type: 2}

@@ -11,6 +11,9 @@ public class AreaTitleSettings : ScriptableObject
     [SerializeField] private Color safeColor = new Color32(0xF2, 0xD3, 0x9B, 0xFF);
     [SerializeField] private string dungeonText = "위험 지역: 던전 입장";
     [SerializeField] private Color dungeonColor = new Color32(0xE1, 0x6A, 0x35, 0xFF);
+    [Tooltip("스테이지가 시작될 때 지역 문구 위에 함께 뜬다. {0}은 스테이지 번호")]
+    [SerializeField] private string stageText = "스테이지 {0}";
+    [SerializeField] private Color stageColor = Color.white;
 
     [Header("시간(초)")]
     [Tooltip("서서히 나타나는 시간")]
@@ -21,6 +24,10 @@ public class AreaTitleSettings : ScriptableObject
     [SerializeField, Min(0.01f)] private float fadeOutTime = 1f;
 
     public float TotalTime => fadeInTime + holdTime + fadeOutTime;
+
+    public Color StageColor => stageColor;
+
+    public string GetStageText(int stage) => string.Format(stageText, stage);
 
     public string GetText(bool isSafe) => isSafe ? safeText : dungeonText;
 

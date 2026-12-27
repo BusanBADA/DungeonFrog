@@ -2833,6 +2833,7 @@ MonoBehaviour:
   - {fileID: 1985028696720773864, guid: 1602208aeea25b94aa281c43e35170f0, type: 3}
   stageNumber: 1
   fixedRoomPrefab: {fileID: 1985028696720773864, guid: 19c4937b573b2c44e922127ccc2fa84a, type: 3}
+  fixedRoomPrefabs: []
   wolfPrefab: {fileID: 4213165853398410095, guid: 2ad88c133ad288c418b182308a5b496c, type: 3}
   mermanPrefab: {fileID: 7863093444475442896, guid: 117fc37bc9ac12048bcb70c8b1e1afde, type: 3}
   treantPrefab: {fileID: 1449657478673283264, guid: f46d9f2a54a05a445bfcffc4040f7f0b, type: 3}
@@ -7501,7 +7502,6 @@ MonoBehaviour:
     amountText: {fileID: 923573230}
     selectionHighlight: {fileID: 891701396}
   itemDisplays: []
-  selectedSlotIndex: 0
 --- !u!1 &1824725041
 GameObject:
   m_ObjectHideFlags: 0

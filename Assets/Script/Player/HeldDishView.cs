@@ -8,7 +8,7 @@ using UnityEngine.UI;
 public class HeldDishView : MonoBehaviour
 {
     [Tooltip("화면 오른쪽 아래 모서리에서 그림 가운데까지의 위치 (1920x1080 기준)")]
-    [SerializeField] private Vector2 position = new Vector2(-430f, 190f);
+    [SerializeField] private Vector2 position = new Vector2(-250f, 340f);
     [SerializeField, Min(1f)] private float size = 460f;
     [SerializeField] private float tilt = 6f;
 

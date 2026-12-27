@@ -22,6 +22,7 @@ public class GameOverUI : MonoBehaviour
     [SerializeField, Min(0f)] private float contentDelay = 1.5f;
 
     private PlayerHealth health;
+    private bool isEaten;
 
     public bool IsOpen { get; private set; }
 
@@ -52,6 +53,13 @@ public class GameOverUI : MonoBehaviour
             Time.timeScale = 1f;
     }
 
+    /// <summary>심사에서 떨어져 잡아먹히는 장면을 이미 봤을 때. 삼키는 소리를 다시 내지 않고 바로 이어진다.</summary>
+    public void OpenAfterEaten()
+    {
+        isEaten = true;
+        Open();
+    }
+
     public void Open()
     {
         if (IsOpen)
@@ -79,9 +87,12 @@ public class GameOverUI : MonoBehaviour
         }
 
         panel.alpha = 1f;
-        GameSoundPlayer.Play(GameSound.SageEat);
 
-        yield return new WaitForSecondsRealtime(contentDelay);
+        if (!isEaten)
+        {
+            GameSoundPlayer.Play(GameSound.SageEat);
+            yield return new WaitForSecondsRealtime(contentDelay);
+        }
 
         GameSoundPlayer.Play(GameSound.FailJingle);
         content.SetActive(true);

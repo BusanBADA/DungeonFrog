@@ -7,6 +7,7 @@ using UnityEngine.UI;
 /// <summary>
 /// 요리를 바친 뒤 현자를 정면 아래에서 올려다보는 화면. 요리를 받아 쩝쩝 먹는 동안 보여 준다.
 /// 이어지는 대사를 넘길 때마다 얼굴로 한 단계씩 다가간다(CloseIn).
+/// 떨어지면 플레이어의 눈으로 바뀌어, 들어 올려졌다가 현자의 입으로 빨려 들어간다(EatPlayer).
 /// 카메라를 따로 만들어 이 화면에만 그리므로 플레이어의 시점은 바뀌지 않는다.
 /// 카메라 위치는 현자의 크기를 기준으로 정해서 방이나 현자의 크기가 바뀌어도 맞는다.
 /// </summary>
@@ -54,6 +55,31 @@ public class SageEatView : MonoBehaviour
     [Tooltip("몸이 부푸는 정도")]
     [SerializeField, Range(0f, 0.3f)] private float rageSwell = 0.08f;
 
+    // 한 프레임에 빨려 들어가는 최대 시간(초)
+    private const float MaxSuckStep = 0.05f;
+
+    [Header("플레이어를 잡아먹기")]
+    [Tooltip("입의 높이. 0은 현자의 맨 아래, 1은 맨 위")]
+    [SerializeField, Range(0f, 1f)] private float mouthHeight = 0.555f;
+    [Tooltip("현자 한가운데에서 입까지의 거리. 현자 너비의 절반이 1이다.")]
+    [SerializeField, Min(0f)] private float mouthDistance = 0.8f;
+    [Tooltip("들어 올려졌을 때 현자 한가운데에서 플레이어까지의 거리. 현자 너비의 절반이 1이다.")]
+    [SerializeField, Min(1f)] private float liftDistance = 1.9f;
+    [Tooltip("들어 올려졌을 때 플레이어의 눈이 입보다 높은 정도(m)")]
+    [SerializeField] private float liftHeight = 1.1f;
+    [Tooltip("현자가 화를 낸 뒤 들어 올려지기 전까지의 시간(초)")]
+    [SerializeField, Min(0f)] private float liftDelay = 0.3f;
+    [Tooltip("위로 스윽 들어 올려지는 시간(초)")]
+    [SerializeField, Min(0.01f)] private float liftTime = 1.6f;
+    [Tooltip("공중에 떠 있는 시간(초)")]
+    [SerializeField, Min(0f)] private float hoverTime = 0.35f;
+    [Tooltip("입으로 훅 빨려 들어가는 시간(초)")]
+    [SerializeField, Min(0.01f)] private float suckTime = 0.45f;
+    [Tooltip("입에 닿는 순간의 시야각. 줄일수록 입이 더 빨리 화면을 채운다.")]
+    [SerializeField, Range(20f, 100f)] private float suckFieldOfView = 45f;
+    [Tooltip("화면이 까매진 뒤 꿀꺽 삼키는 소리가 끝날 때까지 기다리는 시간(초)")]
+    [SerializeField, Min(0f)] private float swallowTime = 1.9f;
+
     private Camera view;
     private RenderTexture picture;
 
@@ -66,6 +92,15 @@ public class SageEatView : MonoBehaviour
     private float closeElapsed;
     private Vector3 shake;
 
+    private Vector3 bodyCenter;
+    private Vector3 bodyFront;
+    private Vector3 mouth;
+    private float bodyRadius;
+    private Transform eye; // 플레이어의 눈으로 보는 동안에만 있다.
+    private Quaternion eyeRotation;
+    private float eyeFieldOfView;
+    private bool isSwallowed;
+
     private void OnDestroy()
     {
         Release();
@@ -75,6 +110,13 @@ public class SageEatView : MonoBehaviour
     {
         if (view == null)
             return;
+
+        if (eye != null)
+        {
+            view.fieldOfView = eyeFieldOfView;
+            view.transform.SetPositionAndRotation(eye.position + shake, eyeRotation);
+            return;
+        }
 
         closeElapsed += Time.unscaledDeltaTime;
         float progress = closeTime > 0f ? Mathf.Clamp01(closeElapsed / closeTime) : 1f;
@@ -151,10 +193,85 @@ public class SageEatView : MonoBehaviour
         shake = Vector3.zero;
     }
 
-    /// <summary>결과 글자가 잘 보이게 어둡게 한다. 현자는 뒤에 그대로 보인다.</summary>
+    /// <summary>
+    /// 플레이어를 들어 올렸다가 입으로 빨아들이고, 까만 화면에서 꿀꺽 소리가 끝날 때까지 기다린다.
+    /// 플레이어는 위치만 옮기고, 화면이 까매지면 제자리로 돌려놓는다. 게임 시간이 멈춰 있어도 진행된다.
+    /// </summary>
+    public IEnumerator EatPlayer()
+    {
+        PlayerController player = FindFirstObjectByType<PlayerController>();
+        CharacterController body = player.GetComponent<CharacterController>();
+        Camera playerCamera = player.GetComponentInChildren<Camera>();
+        Vector3 home = player.transform.position;
+
+        // 켜 두면 옮긴 위치를 되돌리거나 벽에 걸린다.
+        player.enabled = false;
+        body.enabled = false;
+
+        eye = playerCamera.transform;
+        Vector3 toBody = home - eye.position;
+        Vector3 start = eye.position;
+        Quaternion startRotation = eye.rotation;
+        eyeRotation = startRotation;
+        eyeFieldOfView = playerCamera.fieldOfView;
+
+        yield return new WaitForSecondsRealtime(liftDelay);
+
+        // 현자의 옆에 서 있었어도 몸을 뚫지 않게, 현자를 중심으로 돌면서 얼굴 앞으로 간다.
+        Vector3 fromCenter = Vector3.ProjectOnPlane(start - bodyCenter, Vector3.up);
+        float startAngle = Vector3.SignedAngle(bodyFront, fromCenter, Vector3.up);
+
+        for (float time = 0f; time < liftTime; time += Time.unscaledDeltaTime)
+        {
+            float progress = Mathf.SmoothStep(0f, 1f, time / liftTime);
+            Vector3 direction = Quaternion.AngleAxis(startAngle * (1f - progress), Vector3.up) * bodyFront;
+            Vector3 place = bodyCenter +
+                direction * Mathf.Lerp(fromCenter.magnitude, bodyRadius * liftDistance, progress);
+            place.y = Mathf.Lerp(start.y, mouth.y + liftHeight, progress);
+
+            player.transform.position = place + toBody;
+            eyeRotation = Quaternion.Slerp(startRotation, Quaternion.LookRotation(mouth - place), progress);
+            yield return null;
+        }
+
+        Vector3 lifted = bodyCenter + bodyFront * (bodyRadius * liftDistance);
+        lifted.y = mouth.y + liftHeight;
+        player.transform.position = lifted + toBody;
+        eyeRotation = Quaternion.LookRotation(mouth - lifted);
+
+        yield return new WaitForSecondsRealtime(hoverTime);
+
+        float startFieldOfView = eyeFieldOfView;
+
+        // 점점 빨라지다가 입에 닿는 순간 화면이 까매진다. 잠깐 버벅여도 이 장면을 건너뛰지 않게 한다.
+        for (float time = 0f; time < suckTime; time += Mathf.Min(Time.unscaledDeltaTime, MaxSuckStep))
+        {
+            float progress = Mathf.Pow(time / suckTime, 3f);
+            player.transform.position = Vector3.Lerp(lifted, mouth, progress) + toBody;
+            eyeFieldOfView = Mathf.Lerp(startFieldOfView, suckFieldOfView, progress);
+            screen.color = Color.Lerp(Color.white, Color.black, Mathf.InverseLerp(0.8f, 1f, progress));
+            yield return null;
+        }
+
+        isSwallowed = true;
+        screen.texture = null;
+        screen.color = Color.black;
+        eye = null;
+        Release();
+
+        player.transform.position = home;
+        body.enabled = true;
+        player.enabled = true;
+
+        GameSoundPlayer.Play(GameSound.SageEat);
+        yield return new WaitForSecondsRealtime(swallowTime);
+    }
+
+    /// <summary>결과 글자가 잘 보이게 어둡게 한다. 현자는 뒤에 그대로 보인다. 잡아먹힌 뒤에는 까만 화면 그대로다.</summary>
     public void Dim()
     {
-        screen.color = dimColor;
+        if (!isSwallowed)
+            screen.color = dimColor;
     }
 
     public void Hide()
@@ -199,6 +316,7 @@ public class SageEatView : MonoBehaviour
         view.targetTexture = picture;
         Place(frog);
         closeness = 0f;
+        isSwallowed = false;
         shake = Vector3.zero;
         CloseIn(0f, 0f);
         LateUpdate();
@@ -223,6 +341,12 @@ public class SageEatView : MonoBehaviour
         Vector3 closePlace = body.center + front * (radius * closeDistance);
         closePlace.y = Mathf.Lerp(body.min.y, body.max.y, closeHeight);
         closePose = LookAt(closePlace, body, closeLookHeight);
+
+        bodyCenter = body.center;
+        bodyFront = front;
+        bodyRadius = radius;
+        mouth = body.center + front * (radius * mouthDistance);
+        mouth.y = Mathf.Lerp(body.min.y, body.max.y, mouthHeight);
     }
 
     private static Pose LookAt(Vector3 place, Bounds body, float height)

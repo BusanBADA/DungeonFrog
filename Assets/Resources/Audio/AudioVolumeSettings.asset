@@ -43,19 +43,22 @@ MonoBehaviour:
     volume: 100
   - name: BGM_DUNGEON
     guid: 2ad7dd4fdf1188d4d9aa8418e00ecde4
-    volume: 100
+    volume: 80
   - name: BGM_HUB
     guid: 587b56035b48974448f682fe2f325743
     volume: 100
   - name: BGM_JUDGE
     guid: 403c6535ff2cabb4e86b4a31960fdae0
+    volume: 90
+  - name: BGM_JUDGE_ROLL
+    guid: 9817101e8256443c9813329474ea9e05
     volume: 100
   - name: BGM_JUDGE_ROLL
     guid: 9817101e8256443c9813329474ea9e05
     volume: 100
   - name: BGM_TITLE
     guid: d4b68e6f255030d42b122d4b6618a85d
-    volume: 100
+    volume: 90
   - name: JGL_CLEAR
     guid: a19703f2771f7c94eb525d1c3dce6900
     volume: 100
@@ -151,7 +154,7 @@ MonoBehaviour:
     volume: 100
   - name: SFX_PICKUP
     guid: 4da8321fac65d8d489da5792a1890ddc
-    volume: 100
+    volume: 90
   - name: SFX_PLAYER_HURT_FIST
     guid: 75d721d2dc734bb4fa5fe6d6d6b6611c
     volume: 100
@@ -193,7 +196,7 @@ MonoBehaviour:
     volume: 100
   - name: SFX_ALBUM_OPEN
     guid: ccd4260aec18c6840a51deaf41e8a33c
-    volume: 100
+    volume: 80
   - name: SFX_CHECKLIST_TICK
     guid: 39942aff376607b49afc47b84876a830
     volume: 100

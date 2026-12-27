@@ -74,9 +74,14 @@ public class SageScoldUI : MonoBehaviour
         yield return ShowLine(true, verdict, isAngry ? angryColor : normalColor, letterInterval,
             isPraise ? praiseTime : 0f);
 
+        gameObject.SetActive(false);
+
+        // 떨어졌으면 음악 없이 얼굴이 꽉 찬 채로 잡아먹는 장면(SageEatView.EatPlayer)이 이어진다.
+        if (isAngry)
+            yield break;
+
         BackgroundSoundPlayer.ResumeRoomMusic();
         eatView.CloseIn(0f, closeEndTime);
-        gameObject.SetActive(false);
     }
 
     // 해설은 이름 없이 보여 주어 현자의 말과 구분한다. 글자가 다 나와도 minTime이 지나야 넘길 수 있다.

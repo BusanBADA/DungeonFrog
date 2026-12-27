@@ -13,6 +13,8 @@ public class GameHUD : MonoBehaviour
 
     private float hideMessageTime;
 
+    public static bool IsShowingMessage => instance != null && instance.messageText.text.Length > 0;
+
     private void Awake()
     {
         instance = this;
@@ -26,6 +28,17 @@ public class GameHUD : MonoBehaviour
     {
         if (messageText.text.Length > 0 && Time.time >= hideMessageTime)
             messageText.text = "";
+    }
+
+    /// <summary>떠 있는 문구 글자의 위쪽 끝 (월드 좌표)</summary>
+    public static float MessageTop =>
+        instance.messageText.transform.TransformPoint(instance.messageText.textBounds.max).y;
+
+    /// <summary>문구의 가운데를 옮긴다. 인벤토리 크기에 맞춰 InventoryUI가 부른다.</summary>
+    public static void PlaceMessage(Vector3 center)
+    {
+        if (instance != null)
+            instance.messageText.rectTransform.position = center;
     }
 
     public static void ShowMessage(string message)

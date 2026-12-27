@@ -16,6 +16,8 @@ MonoBehaviour:
   safeColor: {r: 0.9490196, g: 0.827451, b: 0.60784316, a: 1}
   dungeonText: "\uC704\uD5D8 \uC9C0\uC5ED: \uB358\uC804 \uC785\uC7A5"
   dungeonColor: {r: 0.88235295, g: 0.41568628, b: 0.20784314, a: 1}
+  stageText: "\uC2A4\uD14C\uC774\uC9C0 {0}"
+  stageColor: {r: 1, g: 1, b: 1, a: 1}
   fadeInTime: 0.3
   holdTime: 1.5
   fadeOutTime: 1

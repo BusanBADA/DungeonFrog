@@ -10,6 +10,7 @@ public enum UISoundType
     AlbumOpen,  // 도감 열기
     ChecklistTick, // 미션 한 줄을 끝냈을 때
     Hover,      // 누를 수 있는 버튼에 마우스를 올렸을 때
+    TimerWarn,  // 던전의 남은 시간이 60초, 10초가 되었을 때
 }
 
 /// <summary>
@@ -40,6 +41,9 @@ public class UISoundSettings : ScriptableObject
     [Header("버튼에 마우스를 올렸을 때")]
     [SerializeField] private AudioClip hover;
 
+    [Header("남은 시간 경고 (StageTimerSettings에 적은 때)")]
+    [SerializeField] private AudioClip timerWarn;
+
     [Header("볼륨 그룹 (GameAudioMixer의 SFX_UI)")]
     [SerializeField] private AudioMixerGroup output;
 
@@ -55,6 +59,7 @@ public class UISoundSettings : ScriptableObject
             case UISoundType.AlbumOpen: return albumOpen;
             case UISoundType.ChecklistTick: return checklistTick;
             case UISoundType.Hover: return hover;
+            case UISoundType.TimerWarn: return timerWarn;
             default: return click;
         }
     }

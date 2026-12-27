@@ -4,6 +4,7 @@ using UnityEngine.SceneManagement;
 
 /// <summary>
 /// 안전 구역이나 던전에 들어가면 화면 중앙에 잠깐 떴다가 서서히 사라지는 문구.
+/// 스테이지가 시작될 때는 그 위에 몇 스테이지인지도 함께 띄운다.
 /// 게임이 시작될 때 자동으로 만들어지므로 씬에 직접 넣지 않는다.
 /// 지역은 배경음악과 같은 기준(BackgroundSoundPlayer)으로 나누고, 문구와 시간은 AreaTitleSettings에 있다.
 /// </summary>
@@ -14,6 +15,7 @@ public class AreaTitleUI : MonoBehaviour
     [SerializeField] private AreaTitleSettings settings;
     [SerializeField] private CanvasGroup group;
     [SerializeField] private TMP_Text text;
+    [SerializeField] private TMP_Text stageText;
 
     private bool? shownArea;   // 마지막으로 문구를 띄운 지역
     private bool? currentArea; // 플레이어가 지금 있는 지역
@@ -85,6 +87,11 @@ public class AreaTitleUI : MonoBehaviour
         // 마지막으로 띄운 곳과 다른 지역에 있을 때만 새로 띄운다.
         if (currentArea == shownArea || !currentArea.HasValue)
             return;
+
+        // 씬이 열린 뒤 처음 뜨는 문구일 때만 스테이지 번호를 붙인다.
+        stageText.enabled = !shownArea.HasValue;
+        stageText.text = settings.GetStageText(SaveSystem.CurrentStage);
+        stageText.color = settings.StageColor;
 
         shownArea = currentArea;
         text.text = settings.GetText(currentArea.Value);

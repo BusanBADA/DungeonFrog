@@ -156,6 +156,7 @@ GameObject:
   - component: {fileID: 4471926038157720613}
   - component: {fileID: 7723293521927352050}
   - component: {fileID: 3108846205517739461}
+  - component: {fileID: 5290174836610482937}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -351,7 +352,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ba53327b6731014e981d81064a97316, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HeldDishView
-  position: {x: -430, y: 190}
+  position: {x: -250, y: 340}
   size: 460
   tilt: 6
   walkSway: 14
@@ -371,4 +372,21 @@ MonoBehaviour:
   eatTime: 3
   mainHeal: 40
   subHeal: 20
+  spiceSprintSeconds:
+  - 5
+  - 7
+  - 10
   moveSpeedRate: 0.5
+--- !u!114 &5290174836610482937
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8231928864577757394}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c25109c6ea3b3c04caeca9ffda2c74ec, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerStatusEffects
+  sprintSpeedRate: 2

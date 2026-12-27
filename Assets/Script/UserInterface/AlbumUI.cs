@@ -250,7 +250,7 @@ public class AlbumUI : MenuWindow
     private static string DescribeDish(AlbumData.Dish dish)
     {
         if (dish.main == ItemType.None)
-            return "필요한 재료\n서로 다른 재료를 섞어 조리";
+            return "필요한 재료\n조합법에 없는 재료로 조리";
 
         return $"필요한 재료\n{ItemNames.Get(dish.main)}\n{ItemNames.Get(dish.sub)}";
     }

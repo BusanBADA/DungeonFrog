@@ -88,7 +88,7 @@ public class DishRecipes : ScriptableObject
     }
 
     /// <summary>
-    /// 만든 요리의 이름. 목록에 없는 조합은 "달달한 고기"처럼 맛과 메인으로 부른다.
+    /// 만든 요리의 이름. 목록에 없는 조합은 모두 잡탕이다 (CookingRecipeDatabase.Cook).
     /// 향신료를 넣었으면 뒤에 등급을 (하), (중), (상)으로 붙인다. 잡탕에는 붙이지 않는다.
     /// </summary>
     public static string GetName(ItemType dish, IReadOnlyList<ItemType> ingredients)
@@ -100,7 +100,7 @@ public class DishRecipes : ScriptableObject
 
     /// <summary>
     /// 만든 요리의 그림. 요리 그림을 화면에 보여 주는 곳은 모두 이 함수를 쓴다.
-    /// 전용 그림이 없는 조합은 도감의 그릇 그림과 그 위에 겹칠 토핑을 돌려준다.
+    /// 아직 전용 그림이 없는 요리와 잡탕은 도감의 그릇 그림과 그 위에 겹칠 토핑을 돌려준다.
     /// </summary>
     public static Sprite GetPicture(ItemType dish, IReadOnlyList<ItemType> ingredients, out Sprite topping)
     {
