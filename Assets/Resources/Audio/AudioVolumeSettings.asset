@@ -50,6 +50,9 @@ MonoBehaviour:
   - name: BGM_JUDGE
     guid: 403c6535ff2cabb4e86b4a31960fdae0
     volume: 100
+  - name: BGM_JUDGE_ROLL
+    guid: 9817101e8256443c9813329474ea9e05
+    volume: 100
   - name: BGM_TITLE
     guid: d4b68e6f255030d42b122d4b6618a85d
     volume: 100
@@ -67,6 +70,9 @@ MonoBehaviour:
     volume: 100
   - name: JGL_STAGE_CLEAR
     guid: d6e772c7508afe44fa4a2a8cf85af2ca
+    volume: 100
+  - name: JGL_TARAN
+    guid: 986e313d28a348918e425b4ae079bbd8
     volume: 100
   - name: SFX_ATTACK
     guid: b00eb94392e0f68459252370fd3c771c
@@ -253,6 +259,9 @@ MonoBehaviour:
     volume: 100
   - name: SFX_SAGE_NEUTRAL
     guid: 54cf9b69375e50e4d9fbc2c02e590e3c
+    volume: 100
+  - name: SFX_SAGE_SNORE
+    guid: 2c001340410e4afe9264550af0cd6ef2
     volume: 100
   - name: SFX_SAGE_SPEAK
     guid: 05dfcb72c8de0ee4a979daa4ed956724
