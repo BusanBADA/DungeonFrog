@@ -154,7 +154,7 @@ public class PlayerEating : MonoBehaviour
 
     private void ShowProgress()
     {
-        GatherProgressUI.Show(Mathf.Clamp01(elapsed / eatTime), "먹는 중...");
+        GatherProgressUI.Show(Mathf.Clamp01(elapsed / eatTime));
     }
 
     private void PlayLoop()
