@@ -15,12 +15,19 @@ public class FrogDialogueUI : MonoBehaviour
     [SerializeField] private TMP_Text nameText;
     [SerializeField] private TMP_Text dialogueText;
     [SerializeField] private Button confirmButton;
-    [Tooltip("대화창을 위로 올리는 높이. 흰 인벤토리 칸과 겹치면 주문 대사가 보이지 않는다.")]
-    [SerializeField] private float raiseHeight = 110f;
+
+    // 1920x1080 화면에서의 크기. 창과 이름표는 그림(UI_DIALOG)의 원래 크기 그대로 쓴다.
+    private static readonly Vector2 ReferenceScreen = new Vector2(1920f, 1080f);
+    private const float BottomMargin = 51f;
 
     private Frog currentFrog;
+    private Canvas canvas;
+    private Vector2 promptPosition;
 
     public bool IsDialogueOpen => currentFrog != null;
+
+    /// <summary>대화창이 떠 있는지. 큰 대화창과 겹치는 인벤토리와 미션 창은 이 동안 숨는다.</summary>
+    public static bool IsShowing { get; private set; }
 
     private void Awake()
     {
@@ -42,10 +49,14 @@ public class FrogDialogueUI : MonoBehaviour
         if (interactionPrompt != null)
             interactionPrompt.SetActive(false);
 
+        if (interactionPromptText != null)
+            promptPosition = interactionPromptText.rectTransform.anchoredPosition;
+
         if (dialoguePanel != null)
         {
-            ((RectTransform)dialoguePanel.transform).anchoredPosition += Vector2.up * raiseHeight;
+            canvas = dialoguePanel.GetComponentInParent<Canvas>(true).rootCanvas;
             ApplySprites();
+            FitToScreen();
             dialoguePanel.SetActive(false);
         }
 
@@ -65,8 +76,7 @@ public class FrogDialogueUI : MonoBehaviour
             return;
 
         RectTransform panel = (RectTransform)dialoguePanel.transform;
-        panel.sizeDelta = new Vector2(760f, 240f);
-        panel.anchoredPosition += Vector2.up * 20f;
+        panel.sizeDelta = sprites.dialogPanel.rect.size;
         UISprites.Apply(dialoguePanel.GetComponent<Image>(), sprites.dialogPanel);
 
         RectTransform tab = (RectTransform)new GameObject("NameTab", typeof(RectTransform), typeof(Image)).transform;
@@ -74,8 +84,8 @@ public class FrogDialogueUI : MonoBehaviour
         tab.SetAsFirstSibling();
         tab.anchorMin = tab.anchorMax = new Vector2(0f, 1f);
         tab.pivot = Vector2.zero;
-        tab.anchoredPosition = new Vector2(16f, -3f);
-        tab.sizeDelta = new Vector2(210f, 210f * sprites.dialogName.rect.height / sprites.dialogName.rect.width);
+        tab.anchoredPosition = new Vector2(28f, 0f);
+        tab.sizeDelta = sprites.dialogName.rect.size;
 
         Image tabImage = tab.GetComponent<Image>();
         UISprites.Apply(tabImage, sprites.dialogName);
@@ -89,9 +99,9 @@ public class FrogDialogueUI : MonoBehaviour
             rect.anchorMax = Vector2.one;
             rect.pivot = new Vector2(0.5f, 0.5f);
             rect.offsetMin = Vector2.zero;
-            rect.offsetMax = new Vector2(0f, -12f);
+            rect.offsetMax = new Vector2(0f, -22f);
             nameText.alignment = TextAlignmentOptions.Center;
-            nameText.fontSize = 30f;
+            nameText.fontSize = 48f;
         }
 
         if (dialogueText != null)
@@ -99,21 +109,51 @@ public class FrogDialogueUI : MonoBehaviour
             RectTransform rect = dialogueText.rectTransform;
             rect.anchorMin = Vector2.zero;
             rect.anchorMax = Vector2.one;
-            rect.offsetMin = new Vector2(52f, 44f);
-            rect.offsetMax = new Vector2(-52f, -44f);
+            rect.offsetMin = new Vector2(76f, 116f);
+            rect.offsetMax = new Vector2(-76f, -60f);
+            dialogueText.enableAutoSizing = true; // 긴 주문도 버튼 위까지만 내려오게 한다.
+            dialogueText.fontSizeMin = 26f;
+            dialogueText.fontSizeMax = 42f;
         }
 
         if (confirmButton != null)
-            ((RectTransform)confirmButton.transform).anchoredPosition = new Vector2(-52f, 46f);
+        {
+            RectTransform rect = (RectTransform)confirmButton.transform;
+            rect.anchoredPosition = new Vector2(-64f, 54f);
+            rect.sizeDelta = new Vector2(240f, 56f);
+
+            TMP_Text label = confirmButton.GetComponentInChildren<TMP_Text>(true);
+
+            if (label != null)
+                label.fontSize = 36f;
+        }
+    }
+
+    // 이 캔버스는 해상도가 바뀌어도 크기를 조절하지 않으므로, 다른 화면과 같은 비율로 직접 맞춘다.
+    private void FitToScreen()
+    {
+        Vector2 screen = canvas.pixelRect.size;
+
+        if (screen.x <= 0f || screen.y <= 0f)
+            return;
+
+        float scale = Mathf.Sqrt(screen.x / ReferenceScreen.x * (screen.y / ReferenceScreen.y)) / canvas.scaleFactor;
+        RectTransform panel = (RectTransform)dialoguePanel.transform;
+        panel.localScale = new Vector3(scale, scale, 1f);
+        panel.anchoredPosition = new Vector2(0f, BottomMargin * scale);
     }
 
     private void OnDestroy()
     {
+        IsShowing = false;
         UIFocus.Close(this);
     }
 
     private void Update()
     {
+        if (IsDialogueOpen)
+            FitToScreen();
+
         if (IsDialogueOpen &&
             UIFocus.IsTop(this) &&
             Keyboard.current != null &&
@@ -121,6 +161,25 @@ public class FrogDialogueUI : MonoBehaviour
         {
             Close();
         }
+    }
+
+    // 작은 화면에서 보관대의 세 줄 안내가 인벤토리 위의 획득 문구와 겹치면, 겹치는 만큼 위로 올린다.
+    private void LateUpdate()
+    {
+        if (interactionPromptText == null || !interactionPromptText.isActiveAndEnabled)
+            return;
+
+        RectTransform rect = interactionPromptText.rectTransform;
+        rect.anchoredPosition = promptPosition;
+
+        if (!GameHUD.IsShowingMessage)
+            return;
+
+        float bottom = rect.TransformPoint(interactionPromptText.textBounds.min).y;
+        float overlap = (GameHUD.MessageTop - bottom) / rect.lossyScale.y;
+
+        if (overlap > 0f)
+            rect.anchoredPosition = promptPosition + Vector2.up * (overlap + 4f);
     }
 
     public void SetInteractionPrompt(string message)
@@ -149,6 +208,8 @@ public class FrogDialogueUI : MonoBehaviour
             return;
 
         currentFrog = frog;
+        IsShowing = true;
+        FitToScreen();
 
         if (interactionPrompt != null)
             interactionPrompt.SetActive(false);
@@ -182,6 +243,7 @@ public class FrogDialogueUI : MonoBehaviour
     public void Close()
     {
         currentFrog = null;
+        IsShowing = false;
 
         if (dialoguePanel != null)
             dialoguePanel.SetActive(false);

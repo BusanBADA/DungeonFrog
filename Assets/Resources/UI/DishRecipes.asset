@@ -33,35 +33,35 @@ MonoBehaviour:
     mainCount: 1
     sub: 6
     subCount: 1
-    image: {fileID: 0}
+    image: {fileID: 21300000, guid: 0bfb6c2fa15b42db9a18a721d34c32f8, type: 3}
   - displayName: "\uACE0\uCD94\uC7A1\uCC44"
     note: "\uCCAD\uCD08\uC721\uC0AC"
     main: 3
     mainCount: 1
     sub: 6
     subCount: 3
-    image: {fileID: 0}
+    image: {fileID: 21300000, guid: 54cda278b0c04891abac876aa70634b8, type: 3}
   - displayName: "\uBE44\uD504 \uC2A4\uD2B8\uB85C\uAC00\uB178\uD504"
     note: 
     main: 3
     mainCount: 2
     sub: 4
     subCount: 2
-    image: {fileID: 0}
+    image: {fileID: 21300000, guid: 8e62b8cc6aca4efe91a274e00724dce2, type: 3}
   - displayName: "\uB3FC\uC9C0\uACE0\uAE30 \uC870\uAC1C \uCE74\uD0C0\uD50C\uB77C\uB098"
     note: 
     main: 3
     mainCount: 2
     sub: 5
     subCount: 3
-    image: {fileID: 0}
+    image: {fileID: 21300000, guid: 54132661b2e24c2d9130a966cc7df353, type: 3}
   - displayName: "\uCE60\uB9AC \uCF58 \uCE74\uB974\uB124"
     note: 
     main: 3
     mainCount: 3
     sub: 6
     subCount: 2
-    image: {fileID: 0}
+    image: {fileID: 21300000, guid: 78a63f74731d4685bad9eb9ecad56d35, type: 3}
   - displayName: "\uC2A4\uBAA8\uD06C \uBE14\uB799\uD398\uD37C \uD3EC\uB974\uCF00\uD0C0"
     note: "\uD1B5\uB3FC\uC9C0 \uB864 \uAD6C\uC774"
     main: 3
@@ -96,14 +96,14 @@ MonoBehaviour:
     mainCount: 2
     sub: 4
     subCount: 1
-    image: {fileID: 0}
+    image: {fileID: 21300000, guid: e8850d551d104e0496ba207cabb2c6d9, type: 3}
   - displayName: "\uC544\uCFE0\uC544 \uD30C\uCC28"
     note: 
     main: 2
     mainCount: 2
     sub: 5
     subCount: 2
-    image: {fileID: 0}
+    image: {fileID: 21300000, guid: 02f26868ee98489badc8d1ffaabd3702, type: 3}
   - displayName: "\uC911\uAD6D\uC2DD \uB46C\uC790\uC624 \uC704\uD130\uC6B0"
     note: "\uB2E4\uC9C4 \uACE0\uCD94 \uB4EC\uBFCD \uC0DD\uC120\uCC1C"
     main: 2
@@ -117,14 +117,14 @@ MonoBehaviour:
     mainCount: 3
     sub: 5
     subCount: 1
-    image: {fileID: 0}
+    image: {fileID: 21300000, guid: 631230bd7ee7448fb36897eb259510f0, type: 3}
   - displayName: "\uC138\uBE44\uCCB4"
     note: 
     main: 2
     mainCount: 3
     sub: 6
     subCount: 1
-    image: {fileID: 0}
+    image: {fileID: 21300000, guid: 950b391ed2bf40398325ef15a7c95f0a, type: 3}
   - displayName: "\uBA38\uC26C\uB8F8 \uD0C0\uCF54"
     note: 
     main: 1

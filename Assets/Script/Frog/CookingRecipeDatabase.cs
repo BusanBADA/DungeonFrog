@@ -51,10 +51,10 @@ public static class CookingRecipeDatabase
     }
 
     /// <summary>
-    /// 메인과 서브가 각각 1개 이상인 재료로 만들어지는 요리. 같은 재료를 여러 개 넣는 것은 괜찮고,
-    /// 메인이나 서브 중 하나라도 서로 다른 재료를 섞으면 잡탕이 된다.
+    /// 메인과 서브가 각각 1개 이상인 재료로 만들어지는 요리. 종류와 개수가 조합법 목록(DishRecipes)에
+    /// 있는 것과 정확히 같아야 그 요리가 되고, 나머지는 모두 잡탕이 된다. 향신료는 따지지 않는다.
     /// </summary>
-    public static ItemType Cook(IEnumerable<ItemType> ingredients)
+    public static ItemType Cook(IReadOnlyList<ItemType> ingredients)
     {
         ItemType main = ItemType.None;
         ItemType sub = ItemType.None;
@@ -77,7 +77,10 @@ public static class CookingRecipeDatabase
             }
         }
 
-        return TryGetDish(main, sub, out ItemType dish) ? dish : ItemType.None;
+        if (!TryGetDish(main, sub, out ItemType dish))
+            return ItemType.None;
+
+        return DishRecipes.Find(dish, ingredients) != null ? dish : ItemType.Dish_Mixed;
     }
 
     public static bool IsMainIngredient(ItemType item)

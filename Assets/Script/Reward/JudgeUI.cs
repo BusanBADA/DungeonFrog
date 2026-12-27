@@ -7,6 +7,7 @@ using UnityEngine.UI;
 
 /// <summary>
 /// 요리를 바친 뒤의 화면 (기획서 1.6의 10~12): 시식, 점수, 보상 3개 중 하나 고르기, 다음 스테이지로 가기.
+/// 떨어지면 점수 대신 잡아먹히는 장면이 나오고, 결과창에는 실패했다는 것만 나온다.
 /// 심사 기준은 JudgeSettings, 보상 목록은 RewardTable에 있다. 열려 있는 동안 게임 시간이 멈춘다.
 /// </summary>
 public class JudgeUI : MonoBehaviour
@@ -42,6 +43,8 @@ public class JudgeUI : MonoBehaviour
     [SerializeField] private TMP_Text resultButtonText;
     [SerializeField] private Color passColor = Color.green;
     [SerializeField] private Color failColor = Color.red;
+    [Tooltip("실패했을 때의 설명. 정답이나 틀린 이유를 짐작할 내용은 쓰지 않는다.")]
+    [SerializeField] private string failMessage = "현자가 당신을 꿀꺽 삼켜 버렸습니다.";
 
     [Header("보상")]
     [SerializeField] private GameObject rewardPanel;
@@ -131,6 +134,9 @@ public class JudgeUI : MonoBehaviour
         yield return scoldUI.Play(frog, lines, lines.PickVerdict(result), GetVoice(result), !passed,
             result.IsPerfect);
 
+        if (!passed)
+            yield return eatView.EatPlayer();
+
         eatView.Dim();
         ShowResult(result, frog, dish);
 
@@ -142,8 +148,17 @@ public class JudgeUI : MonoBehaviour
 
     private void ShowResult(JudgeResult result, Frog frog, ItemType dish)
     {
-        resultTitle.text = result.isMixed ? "잡탕 - 실격" : result.passed ? "통과!" : "실패";
+        resultTitle.text = result.passed ? "통과!" : "실패";
         resultTitle.color = result.passed ? passColor : failColor;
+
+        // 바친 요리의 이름은 재료 수만 틀렸을 때 정답과 같고, 점수는 틀린 이유를 짐작하게 하므로 보여 주지 않는다.
+        if (!result.passed)
+        {
+            resultText.text = failMessage;
+            resultButtonText.text = "확인";
+            ShowOnly(resultPanel);
+            return;
+        }
 
         // 주문한 요리와 재료, 항목별 점수는 정답을 알려 주므로 완벽하게 맞췄을 때만 보여 준다.
         string dishes = result.IsPerfect
@@ -153,19 +168,15 @@ public class JudgeUI : MonoBehaviour
             : $"바친 요리: {DishRecipes.GetName(dish, cauldron.DishIngredients)}\n\n";
 
         string scores = !result.IsPerfect
-            ? result.isMixed ? "" : $"합계  {result.total}점"
+            ? $"합계  {result.total}점"
             : $"재료 종류  {result.kindScore} / {settings.MaxKindScore}\n" +
               $"재료 수  {result.countScore} / {settings.MaxCountScore}\n" +
               $"특정 조건  {result.conditionScore} / {settings.MaxConditionScore}\n\n" +
               $"합계  {result.total}점";
 
         resultText.text = dishes + scores + DescribeSpice(result);
-        resultButtonText.text = !result.passed ? "확인" : IsLastStage ? "메인메뉴로" : "보상 고르기";
+        resultButtonText.text = IsLastStage ? "메인메뉴로" : "보상 고르기";
         ShowOnly(resultPanel);
-
-        if (!result.passed)
-            return;
-
         GameSoundPlayer.Play(GameSound.StageClear);
 
         if (IsLastStage)
@@ -177,7 +188,7 @@ public class JudgeUI : MonoBehaviour
     {
         int needed = settings.GetMinSpiceGrade(SaveSystem.CurrentStage);
 
-        if (result.isMixed || needed == 0)
+        if (needed == 0)
             return "";
 
         string used = result.spiceGrade > 0 ? ItemNames.Get(SpiceItems.FromGrade(result.spiceGrade)) : "향신료 없음";
@@ -209,7 +220,7 @@ public class JudgeUI : MonoBehaviour
     {
         if (!passed)
         {
-            FindFirstObjectByType<GameOverUI>().Open();
+            FindFirstObjectByType<GameOverUI>().OpenAfterEaten();
             Close();
         }
         else if (IsLastStage)

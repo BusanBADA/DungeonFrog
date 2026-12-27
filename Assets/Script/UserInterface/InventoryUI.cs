@@ -39,15 +39,24 @@ public class InventoryUI : MonoBehaviour
     private InventorySlotUI[] slots =
         new InventorySlotUI[5];
 
+    [Tooltip("인벤토리 줄의 크기. 1이면 너비 500이고, 칸과 그림과 글자가 함께 커진다.")]
+    [SerializeField, Min(0.1f)] private float panelScale = 2f;
+
     [Header("Item Display Data")]
     [SerializeField] private ItemDisplayData[] itemDisplays;
 
     private const string EatPromptText = "우클릭을 눌러 섭취";
 
+    // 작은 화면에서는 이 비율을 넘지 않게 줄인다.
+    private const float MaxScreenWidth = 0.9f;
+    private const float MaxScreenHeight = 0.3f;
+    private const float EatPromptGap = 8f;
+
     private static readonly Color NameColor = new Color(1f, 0.96f, 0.88f);
     private static readonly Color SelectedNameColor = new Color(0.24f, 0.12f, 0.1f);
 
     private bool isSubscribed;
+    private CanvasGroup panelGroup;
     private Image rowImage;
     private Sprite[] rows;
     private GameObject emptyRow;
@@ -71,6 +80,7 @@ public class InventoryUI : MonoBehaviour
                 PlaceName(slot.nameText);
         }
 
+        panelGroup = slots[0].button.transform.parent.parent.gameObject.AddComponent<CanvasGroup>();
         BuildRow();
         BuildEatPrompt();
     }
@@ -158,7 +168,6 @@ public class InventoryUI : MonoBehaviour
         rect.SetParent(panel, false);
         rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 1f);
         rect.pivot = new Vector2(0.5f, 0f);
-        rect.anchoredPosition = new Vector2(0f, 10f);
         rect.sizeDelta = new Vector2(500f, 36f);
 
         eatPrompt.font = slots[0].nameText.font;
@@ -167,6 +176,30 @@ public class InventoryUI : MonoBehaviour
         eatPrompt.raycastTarget = false;
         eatPrompt.text = EatPromptText;
         eatPrompt.enabled = false;
+    }
+
+    // 줄 전체를 키우고, 바로 위에 뜨는 안내 글자는 원래 크기로 둔다.
+    private void FitToScreen()
+    {
+        RectTransform panel = (RectTransform)panelGroup.transform;
+        Vector2 screen = ((RectTransform)panel.parent).rect.size;
+
+        if (screen.x <= 0f || screen.y <= 0f)
+            return;
+
+        float scale = Mathf.Min(
+            panelScale,
+            screen.x * MaxScreenWidth / panel.rect.width,
+            screen.y * MaxScreenHeight / panel.rect.height);
+
+        panel.localScale = new Vector3(scale, scale, 1f);
+
+        RectTransform prompt = eatPrompt.rectTransform;
+        prompt.localScale = new Vector3(1f / scale, 1f / scale, 1f);
+        prompt.anchoredPosition = new Vector2(0f, EatPromptGap / scale);
+
+        // 획득과 섭취 문구도 같은 자리에 띄운다. 그동안 섭취 안내는 숨긴다.
+        GameHUD.PlaceMessage(prompt.TransformPoint(prompt.rect.center));
     }
 
     // 칸 테두리 안쪽에 그림과 이름을 위아래로 넣는다.
@@ -211,7 +244,9 @@ public class InventoryUI : MonoBehaviour
 
     private void LateUpdate()
     {
-        eatPrompt.enabled = eating != null && eating.ShowsPrompt;
+        panelGroup.alpha = FrogDialogueUI.IsShowing ? 0f : 1f; // 큰 대화창과 겹친다.
+        eatPrompt.enabled = eating != null && eating.ShowsPrompt && !GameHUD.IsShowingMessage;
+        FitToScreen();
     }
 
     private void OnDisable()

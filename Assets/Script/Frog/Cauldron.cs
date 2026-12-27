@@ -88,17 +88,17 @@ public class Cauldron : MonoBehaviour, IInteractable
             player.CookingUI.Open(this);
     }
 
-    /// <summary>재료를 넣을 수 없는 이유. 넣을 수 있으면 null. 향신료는 요리마다 1개만 넣는다.</summary>
+    /// <summary>
+    /// 재료를 넣을 수 없는 이유. 넣을 수 있으면 null.
+    /// 향신료는 여러 개 넣을 수 있고, 가장 높은 등급이 요리의 등급이 된다.
+    /// </summary>
     public string GetRefusal(ItemType item)
     {
-        bool isSpice = SpiceItems.IsSpice(item);
+        bool canCook = SpiceItems.IsSpice(item) ||
+            CookingRecipeDatabase.IsMainIngredient(item) ||
+            CookingRecipeDatabase.IsSubIngredient(item);
 
-        if (IsCooking || !isSpice &&
-            !CookingRecipeDatabase.IsMainIngredient(item) &&
-            !CookingRecipeDatabase.IsSubIngredient(item))
-            return "지금은 가마솥에 넣을 수 없습니다.";
-
-        return isSpice && contents.Exists(SpiceItems.IsSpice) ? "향신료는 1개만 넣을 수 있습니다." : null;
+        return IsCooking || !canCook ? "지금은 가마솥에 넣을 수 없습니다." : null;
     }
 
     /// <summary>재료를 넣는다. visual을 주면 그 모양이 가마솥으로 날아 들어간 뒤 소리가 난다.</summary>

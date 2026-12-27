@@ -28,6 +28,7 @@ public class MissionUI : MonoBehaviour
     private Cauldron cauldron;
     private Frog frog;
     private JudgeSettings judge;
+    private CanvasGroup group;
 
     private bool hasTalked;
     private bool hasServed;
@@ -39,6 +40,12 @@ public class MissionUI : MonoBehaviour
     private void Awake()
     {
         judge = JudgeSettings.Load();
+        group = gameObject.AddComponent<CanvasGroup>();
+    }
+
+    private void LateUpdate()
+    {
+        group.alpha = FrogDialogueUI.IsShowing ? 0f : 1f; // 큰 대화창과 겹친다.
     }
 
     private void OnDestroy()
