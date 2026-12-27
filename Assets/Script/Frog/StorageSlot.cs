@@ -12,8 +12,12 @@ public class StorageSlot : MonoBehaviour, IInteractable
     [SerializeField] private GameObject selectedMark;
 
     public Storage Storage => storage;
-    public GameObject ItemVisual => itemVisual;
+
+    /// <summary>지금 보이는 재료의 모양. 가마솥에 던질 때 쓴다.</summary>
+    public GameObject ItemVisual => pouch != null ? pouch.gameObject : itemVisual;
     public ItemType Item { get; private set; } = ItemType.None;
+
+    private SpicePouch pouch;
 
     private void Awake()
     {
@@ -24,7 +28,13 @@ public class StorageSlot : MonoBehaviour, IInteractable
     public void SetItem(ItemType item)
     {
         Item = item;
-        itemVisual.SetActive(item != ItemType.None);
+        bool isSpice = SpiceItems.IsSpice(item);
+        itemVisual.SetActive(item != ItemType.None && !isSpice);
+
+        if (pouch != null)
+            Destroy(pouch.gameObject);
+
+        pouch = isSpice ? SpicePouch.Create(item, transform, itemVisual.transform.position) : null;
         label.text = item == ItemType.None ? "" : ItemNames.Get(item);
     }
 

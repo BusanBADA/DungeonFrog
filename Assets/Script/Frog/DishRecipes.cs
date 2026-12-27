@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.UI;
 
 /// <summary>
 /// 이름이 정해진 요리의 조합법 목록. 내용은 Assets/Resources/UI/DishRecipes 에서 고친다.
@@ -86,11 +87,15 @@ public class DishRecipes : ScriptableObject
             recipe.mainCount == mainCount && recipe.subCount == subCount);
     }
 
-    /// <summary>만든 요리의 이름. 목록에 없는 조합은 "달달한 고기"처럼 맛과 메인으로 부른다.</summary>
+    /// <summary>
+    /// 만든 요리의 이름. 목록에 없는 조합은 "달달한 고기"처럼 맛과 메인으로 부른다.
+    /// 향신료를 넣었으면 뒤에 등급을 (하), (중), (상)으로 붙인다. 잡탕에는 붙이지 않는다.
+    /// </summary>
     public static string GetName(ItemType dish, IReadOnlyList<ItemType> ingredients)
     {
         Recipe recipe = Find(dish, ingredients);
-        return recipe != null ? recipe.displayName : ItemNames.Get(dish);
+        string name = recipe != null ? recipe.displayName : ItemNames.Get(dish);
+        return dish == ItemType.Dish_Mixed ? name : name + SpiceItems.GetDishSuffix(ingredients);
     }
 
     /// <summary>
@@ -112,5 +117,18 @@ public class DishRecipes : ScriptableObject
 
         topping = entry.topping;
         return entry.icon;
+    }
+
+    /// <summary>만든 요리의 그림을 넣는다. 토핑은 그릇 위에 겹치고, 없는 그림은 숨긴다.</summary>
+    public static void ShowPicture(ItemType dish, IReadOnlyList<ItemType> ingredients, Image plate, Image topping)
+    {
+        SetSprite(plate, GetPicture(dish, ingredients, out Sprite toppingSprite));
+        SetSprite(topping, toppingSprite);
+    }
+
+    private static void SetSprite(Image image, Sprite sprite)
+    {
+        image.sprite = sprite;
+        image.enabled = sprite != null;
     }
 }

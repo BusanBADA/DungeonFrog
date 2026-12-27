@@ -1,6 +1,6 @@
 src/ 의 소리는 모두 CC0 1.0 (저작자 표시 없이 상업용 사용 가능)이라고 배포처에 표기된 것이다.
 - 대부분(현자·개구리 목소리의 개구리 울음과 트림, 징글의 트럼펫 포함): npm 패키지 game-sound-effects 0.2.6 (Kenney.nl, OpenGameArt, FSD50K/Freesound의 CC0 소리 모음)
 - foley-wood-slide.wav: npm 패키지 sfx-brain-kit 1.0.1 (SFX Kit by Wyzowl)
-- ATTACK_A/B/C.wav: 이 프로젝트에서 직접 합성
+- ATTACK_A/B/C.wav, SFX_SAGE_MUNCH.wav(쩝쩝 먹는 소리): 이 프로젝트에서 직접 합성
 - 징글의 피치카토, 목관, 종, 팀파니, 심벌즈: 이 프로젝트에서 직접 합성 (make_sfx.py)
 다시 만들기: python3 make_sfx.py A   (B=둠 느낌 강하게, C=실사 위주)

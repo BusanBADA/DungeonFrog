@@ -17,7 +17,7 @@ public class AlbumData : ScriptableObject
     {
         [Tooltip("저장에 쓰는 도감 키. 바꾸면 이미 해금한 기록과 이어지지 않는다.")]
         public string key;
-        [Tooltip("게임에서 쓰는 재료. 향신료는 아직 없어 None")]
+        [Tooltip("게임에서 쓰는 재료")]
         public ItemType item;
         public string displayName;
         public string category;
@@ -78,11 +78,21 @@ public class AlbumData : ScriptableObject
         return data != null ? Array.Find(data.ingredients, entry => entry.item == item)?.icon : null;
     }
 
+    /// <summary>재료를 처음 보았을 때 부른다. 이미 해금했으면 아무 일도 하지 않는다.</summary>
+    public static void UnlockIngredient(ItemType item)
+    {
+        AlbumData data = Load();
+        Unlock(data != null ? Array.Find(data.ingredients, entry => entry.item == item)?.key : null);
+    }
+
     /// <summary>음식을 처음 만들었을 때 부른다. 이미 해금했으면 아무 일도 하지 않는다.</summary>
     public static void UnlockDish(ItemType item, IReadOnlyList<ItemType> ingredients)
     {
-        string key = DishRecipes.Find(item, ingredients)?.Key ?? FindDish(item)?.key;
+        Unlock(DishRecipes.Find(item, ingredients)?.Key ?? FindDish(item)?.key);
+    }
 
+    private static void Unlock(string key)
+    {
         if (key == null || IsUnlocked(key))
             return;
 

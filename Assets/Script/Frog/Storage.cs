@@ -109,7 +109,7 @@ public class Storage : MonoBehaviour
 
         if (cauldron == null || !cauldron.AddIngredient(selected.Item, selected.ItemVisual))
         {
-            Deny("지금은 가마솥에 넣을 수 없습니다.");
+            Deny(cauldron != null ? cauldron.GetRefusal(selected.Item) : "가마솥이 없습니다.");
             return;
         }
 

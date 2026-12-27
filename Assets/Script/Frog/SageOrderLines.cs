@@ -15,13 +15,21 @@ public class SageOrderLines : ScriptableObject
         public ItemType item;
         [Tooltip("메인은 재료 이름, 서브는 맛")]
         public string word;
-        [Tooltip("word 대신 쓰는 은어")]
-        public string[] nicknames;
+
+        [Header("word 대신 쓰는 은어 (스테이지가 오를수록 어렵게)")]
+        public string[] stage1Nicknames;
+        public string[] stage2Nicknames;
+        public string[] stage3Nicknames;
 
         [Header("개수를 나타내는 수식어")]
         public string[] one;
         public string[] two;
         public string[] three;
+
+        public string[] GetNicknames(int stage)
+        {
+            return stage <= 1 ? stage1Nicknames : stage == 2 ? stage2Nicknames : stage3Nicknames;
+        }
 
         public string[] GetModifiers(int count)
         {
@@ -42,8 +50,8 @@ public class SageOrderLines : ScriptableObject
     [SerializeField] private Ingredient[] mains;
     [SerializeField] private Ingredient[] subs;
 
-    /// <summary>주문한 재료와 개수에 맞는 대사를 무작위로 만든다.</summary>
-    public string Compose(ItemType main, int mainCount, ItemType sub, int subCount)
+    /// <summary>주문한 재료와 개수에 맞는 대사를 무작위로 만든다. 은어의 난이도는 스테이지를 따른다.</summary>
+    public string Compose(ItemType main, int mainCount, ItemType sub, int subCount, int stage)
     {
         Ingredient mainWords = Find(mains, main);
         Ingredient subWords = Find(subs, sub);
@@ -55,11 +63,11 @@ public class SageOrderLines : ScriptableObject
         }
 
         string subject = UnityEngine.Random.value < mainNicknameChance
-            ? PickRandom(mainWords.nicknames)
+            ? PickRandom(mainWords.GetNicknames(stage))
             : mainWords.word;
 
         string taste = UnityEngine.Random.value < subNicknameChance
-            ? string.Format(nicknameTaste, PickRandom(subWords.nicknames))
+            ? string.Format(nicknameTaste, PickRandom(subWords.GetNicknames(stage)))
             : subWords.word;
 
         return string.Format(sentence, AddSubjectParticle(subject),

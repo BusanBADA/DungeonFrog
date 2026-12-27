@@ -21,6 +21,8 @@ public class PlayerCombat : MonoBehaviour
 
     private PlayerStamina stamina;
     private PlayerFrogInteractor interactor;
+    private HeldDishView heldDish;
+    private PlayerEating eating;
     private Weapon staff;
     private float nextAttackTime;
 
@@ -30,6 +32,8 @@ public class PlayerCombat : MonoBehaviour
     {
         stamina = GetComponent<PlayerStamina>();
         interactor = GetComponent<PlayerFrogInteractor>();
+        heldDish = GetComponent<HeldDishView>();
+        eating = GetComponent<PlayerEating>();
         staff = Resources.Load<Weapon>("Weapons/BoneStaff");
     }
 
@@ -43,6 +47,9 @@ public class PlayerCombat : MonoBehaviour
 
         // 채집하는 동안에는 빈손이다.
         if (interactor != null && interactor.IsGathering)
+            return;
+
+        if (eating != null && eating.IsEating)
             return;
 
         if (Keyboard.current != null && Keyboard.current.qKey.wasPressedThisFrame)
@@ -85,6 +92,12 @@ public class PlayerCombat : MonoBehaviour
     {
         if (used == null || Time.time < nextAttackTime)
             return false;
+
+        if (heldDish != null && heldDish.IsHolding)
+        {
+            GameHUD.ShowMessage("요리를 들고 있어 공격할 수 없습니다. 가마솥에 내려놓을 수 있습니다.");
+            return false;
+        }
 
         if (stamina != null && !stamina.TryUse(used.StaminaCost))
             return false;

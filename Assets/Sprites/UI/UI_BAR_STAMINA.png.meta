@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 9f5f45fba90039441affc47bc6e53ff8
+guid: ddfef84598a7d0949a061f4634d8f637
 TextureImporter:
   internalIDToNameTable: []
   externalObjects: {}
@@ -43,7 +43,7 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 1
+  spriteMode: 2
   spriteExtrude: 1
   spriteMeshType: 1
   alignment: 0
@@ -95,12 +95,78 @@ TextureImporter:
     forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
-    sprites: []
+    sprites:
+    - serializedVersion: 2
+      name: UI_BAR_STAMINA_FRAME
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 129
+        width: 555
+        height: 90
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2f2c836088bd5cb80800000000000000
+      internalID: -8375046554759150862
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_BAR_STAMINA_FILL
+      rect:
+        serializedVersion: 2
+        x: 8
+        y: 69
+        width: 535
+        height: 48
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bb60b659123ae8e00800000000000000
+      internalID: 1048955127859971771
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_BAR_STAMINA_BACK
+      rect:
+        serializedVersion: 2
+        x: 12
+        y: 0
+        width: 531
+        height: 51
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6edcaea871698f610800000000000000
+      internalID: 1655237890917715430
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 5e97eb03825dee720800000000000000
+    spriteID: 
     internalID: 0
     vertices: []
     indices: 
@@ -109,7 +175,10 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      UI_BAR_STAMINA_BACK: 1655237890917715430
+      UI_BAR_STAMINA_FILL: 1048955127859971771
+      UI_BAR_STAMINA_FRAME: -8375046554759150862
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

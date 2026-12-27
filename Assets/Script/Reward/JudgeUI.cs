@@ -23,6 +23,7 @@ public class JudgeUI : MonoBehaviour
     }
 
     private const float FindInterval = 0.2f;
+    private const float ResultButtonDelay = 0.4f;
 
     [SerializeField] private JudgeSettings settings;
     [SerializeField] private string titleSceneName = "MainMenu";
@@ -30,7 +31,8 @@ public class JudgeUI : MonoBehaviour
 
     [Header("시식")]
     [SerializeField] private GameObject tastePanel;
-    [SerializeField, Min(0f)] private float tasteTime = 2.5f;
+    [SerializeField] private SageEatView eatView;
+    [SerializeField] private SageScoldUI scoldUI;
 
     [Header("점수")]
     [SerializeField] private GameObject resultPanel;
@@ -115,16 +117,26 @@ public class JudgeUI : MonoBehaviour
         Frog frog = FindFirstObjectByType<Frog>();
         PlayerHealth health = FindFirstObjectByType<PlayerHealth>();
 
-        // 향신료는 아직 게임에 없으므로 등급은 항상 0이다.
         JudgeResult result = settings.Judge(frog.RequestedDish, frog.RequestedMainCount, frog.RequestedSubCount,
-            dish, cauldron.DishIngredients, SaveSystem.CurrentStage, 0, health != null && health.HasBeenHurt);
+            dish, cauldron.DishIngredients, SaveSystem.CurrentStage,
+            SpiceItems.FindGrade(cauldron.DishIngredients), health != null && health.HasBeenHurt);
 
         ShowOnly(tastePanel);
         GameSoundPlayer.Play(GameSound.SageTaste);
-        yield return new WaitForSecondsRealtime(tasteTime);
-
+        yield return eatView.Play(frog, dish, cauldron.DishIngredients);
         passed = result.passed;
+
+        // 통과했는지는 결과창에서 알게 되도록, 침묵과 한마디는 항상 나온다.
+        ShowOnly(null);
+        yield return scoldUI.Play(frog, lines, lines.PickVerdict(result), GetVoice(result), !passed);
+
+        eatView.Dim();
         ShowResult(result, frog, dish);
+
+        // 대사를 넘기던 클릭이 결과창의 버튼까지 누르지 않게 잠깐 막는다.
+        resultButton.enabled = false;
+        yield return new WaitForSecondsRealtime(ResultButtonDelay);
+        resultButton.enabled = true;
     }
 
     private void ShowResult(JudgeResult result, Frog frog, ItemType dish)
@@ -132,29 +144,23 @@ public class JudgeUI : MonoBehaviour
         resultTitle.text = result.isMixed ? "잡탕 - 실격" : result.passed ? "통과!" : "실패";
         resultTitle.color = result.passed ? passColor : failColor;
 
-        string dishes =
-            $"현자의 주문: {frog.RequestedDishName}" +
-            $" (메인 {frog.RequestedMainCount}, 서브 {frog.RequestedSubCount})\n" +
-            $"바친 요리: {DishRecipes.GetName(dish, cauldron.DishIngredients)} ({Cauldron.Describe(cauldron.DishIngredients)})\n\n";
+        // 주문한 요리와 재료, 항목별 점수는 정답을 알려 주므로 완벽하게 맞췄을 때만 보여 준다.
+        string dishes = result.IsPerfect
+            ? $"현자의 주문: {frog.RequestedDishName}\n" +
+              $"조합법: {DescribeRecipe(frog)}\n" +
+              $"넣은 재료: {Cauldron.Describe(cauldron.DishIngredients)}\n\n"
+            : $"바친 요리: {DishRecipes.GetName(dish, cauldron.DishIngredients)}\n\n";
 
-        string scores = result.isMixed
-            ? ""
-            : $"재료 종류  {result.kindScore} / 40\n" +
-              $"재료 수  {result.countScore} / 35\n" +
-              $"향신료 등급  {result.spiceScore} / 15\n" +
-              $"특정 조건  {result.conditionScore} / 10\n\n" +
+        string scores = !result.IsPerfect
+            ? result.isMixed ? "" : $"합계  {result.total}점"
+            : $"재료 종류  {result.kindScore} / {settings.MaxKindScore}\n" +
+              $"재료 수  {result.countScore} / {settings.MaxCountScore}\n" +
+              $"특정 조건  {result.conditionScore} / {settings.MaxConditionScore}\n\n" +
               $"합계  {result.total}점";
 
-        string comment = GetComment(result);
-
-        if (comment != null)
-            scores += (scores.Length > 0 ? "\n\n" : "") + comment;
-
-        resultText.text = dishes + scores;
+        resultText.text = dishes + scores + DescribeSpice(result);
         resultButtonText.text = !result.passed ? "확인" : IsLastStage ? "메인메뉴로" : "보상 고르기";
         ShowOnly(resultPanel);
-
-        GameSoundPlayer.Play(GetReaction(result));
 
         if (!result.passed)
             return;
@@ -165,42 +171,37 @@ public class JudgeUI : MonoBehaviour
             PlayerProfile.RecordEnding("ALB_END_CLEAR");
     }
 
-    private static bool IsLastStage => SaveSystem.CurrentStage >= SaveSystem.StageCount;
-
-    /// <summary>
-    /// 점수 아래에 나오는 말. 주문한 재료를 넣었지만 수가 어긋났으면 통과했어도 현자가 탓한다.
-    /// 메인과 서브가 모두 어긋났으면 한 줄씩 나온다.
-    /// </summary>
-    private string GetComment(JudgeResult result)
+    /// <summary>향신료가 통과 조건인 스테이지에서 넣은 향신료와 조건을 알려 준다. 조건이 없으면 빈 글자.</summary>
+    private string DescribeSpice(JudgeResult result)
     {
-        if (result.isMixed)
-            return "메인과 서브는 각각 한 종류만 넣어보세요.";
+        int needed = settings.GetMinSpiceGrade(SaveSystem.CurrentStage);
 
-        if (!result.isTasteRight)
-            return "현자가 주문한 요리가 아닙니다.";
+        if (result.isMixed || needed == 0)
+            return "";
 
-        if (!result.isSpiceEnough)
-            return result.spiceGrade == 1 ? lines.PickLowSpiceLine() : "더 좋은 향신료가 필요합니다.";
-
-        string mainLine = lines.PickCountLine(result.main, result.mainDifference);
-        string subLine = lines.PickCountLine(result.sub, result.subDifference);
-
-        return mainLine != null && subLine != null ? $"{mainLine}\n{subLine}" : mainLine ?? subLine;
+        string used = result.spiceGrade > 0 ? ItemNames.Get(SpiceItems.FromGrade(result.spiceGrade)) : "향신료 없음";
+        string color = ColorUtility.ToHtmlStringRGB(result.isSpiceEnough ? passColor : failColor);
+        return $"\n<color=#{color}>{used}</color> ({ItemNames.Get(SpiceItems.FromGrade(needed))} 이상이어야 통과)";
     }
 
-    // 점수에 따른 현자의 목소리 (기획서 4.4, 5.2)
-    private static GameSound GetReaction(JudgeResult result)
+    private static string DescribeRecipe(Frog frog)
+    {
+        CookingRecipeDatabase.TryGetIngredients(frog.RequestedDish, out ItemType main, out ItemType sub);
+        return $"{ItemNames.Get(main)} {frog.RequestedMainCount}, {ItemNames.Get(sub)} {frog.RequestedSubCount}";
+    }
+
+    private static bool IsLastStage => SaveSystem.CurrentStage >= SaveSystem.StageCount;
+
+    // 떨어지면 점수와 관계없이 화를 내고, 통과했어도 완벽하지 않으면 투덜댄다. 잡탕은 전용 목소리를 쓴다 (기획서 5.5).
+    private static GameSound GetVoice(JudgeResult result)
     {
         if (result.isMixed)
             return GameSound.SageMixed;
 
-        if (result.passed)
-            return result.total >= 90 ? GameSound.SageDelight : GameSound.SageApprove;
+        if (!result.passed)
+            return GameSound.SageAngry;
 
-        if (result.total >= 60)
-            return GameSound.SageNeutral;
-
-        return result.total >= 40 ? GameSound.SageDisgust : GameSound.SageAngry;
+        return result.IsPerfect ? GameSound.SageDelight : GameSound.SageDisgust;
     }
 
     private void LeaveResult()
@@ -291,10 +292,11 @@ public class JudgeUI : MonoBehaviour
     }
 
     // 실패하면 GameOverUI가 이어서 시간을 멈춰 두므로 여기에서 시간을 다시 흐르게 하지 않는다.
+    // 창을 닫은 뒤에는 항상 씬을 새로 여므로, 그때까지 현자를 올려다보는 화면을 뒤에 남겨 둔다.
     private void Close()
     {
         IsOpen = false;
-        panel.SetActive(false);
+        ShowOnly(null);
         UIFocus.Close(this);
     }
 

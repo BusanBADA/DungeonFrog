@@ -18,6 +18,9 @@ public class RoomPlacementGenerator : MonoBehaviour
     [Tooltip("스테이지 1의 3×3 고정 맵에 쓰는 방. 네 변의 가운데에 소켓이 있는 정사각형이어야 한다.")]
     [SerializeField] private Room fixedRoomPrefab;
 
+    [Tooltip("스테이지 1의 칸마다 쓰는 방. 순서는 C1, C2, C3, B1, B2, B3, A1, A2, A3. 비워 둔 칸은 위의 방을 쓴다.")]
+    [SerializeField] private Room[] fixedRoomPrefabs;
+
     [Header("Enemies")]
     [SerializeField] private EnemyBase wolfPrefab;
     [SerializeField] private EnemyBase mermanPrefab;
@@ -112,6 +115,7 @@ public class RoomPlacementGenerator : MonoBehaviour
         }
 
         PlanWorldItems();
+        SpiceBoxPlacer.Place(spawnedRooms, stageNumber, random);
 
         // 모든 방의 소켓 소유자 등록이 끝난 후 문 상태 갱신
         foreach (Room room in spawnedRooms)
@@ -325,7 +329,7 @@ public class RoomPlacementGenerator : MonoBehaviour
 
         RoomSocket hubSocket = startRoom.Sockets[0];
 
-        Room entry = Instantiate(fixedRoomPrefab, generatedRoot);
+        Room entry = Instantiate(GetFixedRoomPrefab(0, 1), generatedRoot);
         RoomSocket entrySocket = entry.Sockets[0];
         AlignSockets(entry.transform, entrySocket, hubSocket);
 
@@ -343,7 +347,7 @@ public class RoomPlacementGenerator : MonoBehaviour
                 Room room = isEntry
                     ? entry
                     : Instantiate(
-                        fixedRoomPrefab,
+                        GetFixedRoomPrefab(row, column),
                         entry.transform.position +
                         (up * row + right * (column - 1)) * roomSize,
                         entry.transform.rotation,
@@ -361,6 +365,17 @@ public class RoomPlacementGenerator : MonoBehaviour
 
         ConnectTouchingSockets();
         return true;
+    }
+
+    private Room GetFixedRoomPrefab(int row, int column)
+    {
+        int index = row * 3 + column;
+
+        return fixedRoomPrefabs != null &&
+               index < fixedRoomPrefabs.Length &&
+               fixedRoomPrefabs[index] != null
+            ? fixedRoomPrefabs[index]
+            : fixedRoomPrefab;
     }
 
     private EnemyBase GetFixedEnemy(string roomName)

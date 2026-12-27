@@ -42,17 +42,20 @@ public class InventoryUI : MonoBehaviour
     [Header("Item Display Data")]
     [SerializeField] private ItemDisplayData[] itemDisplays;
 
-    [Header("Selection")]
-    [SerializeField] private int selectedSlotIndex = 0;
+    private const string EatPromptText = "우클릭을 눌러 섭취";
+
+    private static readonly Color NameColor = new Color(1f, 0.96f, 0.88f);
+    private static readonly Color SelectedNameColor = new Color(0.24f, 0.12f, 0.1f);
 
     private bool isSubscribed;
+    private Image rowImage;
+    private Sprite[] rows;
+    private GameObject emptyRow;
+    private PlayerEating eating;
+    private TMP_Text eatPrompt;
 
     private void Awake()
     {
-        selectedSlotIndex = Mathf.Clamp(
-            selectedSlotIndex, 0, PlayerInventory.MaxSlots - 1
-        );
-
         // 마우스 버튼 클릭 기능 제거
         foreach (InventorySlotUI slot in slots)
         {
@@ -63,15 +66,125 @@ public class InventoryUI : MonoBehaviour
 
             if (slot != null && slot.iconImage != null)
                 PlaceIcon(slot.iconImage);
+
+            if (slot != null && slot.nameText != null)
+                PlaceName(slot.nameText);
         }
+
+        BuildRow();
+        BuildEatPrompt();
     }
 
-    // 칸 아래쪽의 이름을 가리지 않게 그림을 줄여 위로 올린다.
+    // 칸 다섯 개를 한 장으로 그린 그림을 뒤에 깔고, 씬에 있던 흰 칸은 숨긴다.
+    private void BuildRow()
+    {
+        UISprites sprites = UISprites.Load();
+
+        if (sprites == null)
+            return;
+
+        rows = sprites.inventoryRows;
+
+        foreach (InventorySlotUI slot in slots)
+        {
+            if (slot == null || slot.button == null)
+                continue;
+
+            slot.button.image.enabled = false;
+
+            Transform background = slot.button.transform.Find("BackGround");
+
+            if (background != null)
+                background.gameObject.SetActive(false);
+
+            if (slot.selectionHighlight != null)
+                slot.selectionHighlight.SetActive(false);
+        }
+
+        RectTransform container = (RectTransform)slots[0].button.transform.parent;
+        rowImage = container.parent.GetComponent<Image>();
+        UISprites.Apply(rowImage, rows[0]);
+
+        RectTransform panel = rowImage.rectTransform;
+        Rect size = rows[0].rect;
+        panel.sizeDelta = new Vector2(panel.sizeDelta.x, panel.sizeDelta.x * size.height / size.width);
+        panel.anchoredPosition += Vector2.up * 10f;
+
+        BuildEmptyRow(panel);
+    }
+
+    // 고른 칸이 없는 줄은 그림에 없으므로, 고르지 않은 칸만 보이게 두 줄을 잘라 이어 붙인다.
+    private void BuildEmptyRow(RectTransform panel)
+    {
+        const float Cut = 0.785f; // 네 번째 칸과 다섯 번째 칸의 경계
+
+        emptyRow = new GameObject("EmptyRow", typeof(RectTransform));
+        RectTransform holder = (RectTransform)emptyRow.transform;
+        holder.SetParent(panel, false);
+        holder.SetAsFirstSibling();
+        Stretch(holder, 0f, 1f);
+
+        AddRowPart(holder, rows[PlayerInventory.MaxSlots - 1], 0f, Cut);
+        AddRowPart(holder, rows[0], Cut, 1f);
+    }
+
+    private static void AddRowPart(RectTransform parent, Sprite row, float from, float to)
+    {
+        Rect area = row.rect;
+        area.xMin = row.rect.xMin + Mathf.Round(row.rect.width * from);
+        area.xMax = row.rect.xMin + Mathf.Round(row.rect.width * to);
+
+        Image part = new GameObject(row.name, typeof(RectTransform)).AddComponent<Image>();
+        part.rectTransform.SetParent(parent, false);
+        Stretch(part.rectTransform, from, to);
+        part.sprite = Sprite.Create(row.texture, area, new Vector2(0.5f, 0.5f), row.pixelsPerUnit);
+        part.raycastTarget = false;
+    }
+
+    private static void Stretch(RectTransform rect, float from, float to)
+    {
+        rect.anchorMin = new Vector2(from, 0f);
+        rect.anchorMax = new Vector2(to, 1f);
+        rect.offsetMin = rect.offsetMax = Vector2.zero;
+    }
+
+    // 먹을 수 있는 재료를 고르면 인벤토리 바로 위에 뜨는 안내
+    private void BuildEatPrompt()
+    {
+        Transform panel = slots[0].button.transform.parent.parent;
+
+        eatPrompt = new GameObject("EatPrompt", typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
+        RectTransform rect = eatPrompt.rectTransform;
+        rect.SetParent(panel, false);
+        rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 1f);
+        rect.pivot = new Vector2(0.5f, 0f);
+        rect.anchoredPosition = new Vector2(0f, 10f);
+        rect.sizeDelta = new Vector2(500f, 36f);
+
+        eatPrompt.font = slots[0].nameText.font;
+        eatPrompt.fontSize = 28f;
+        eatPrompt.alignment = TextAlignmentOptions.Center;
+        eatPrompt.raycastTarget = false;
+        eatPrompt.text = EatPromptText;
+        eatPrompt.enabled = false;
+    }
+
+    // 칸 테두리 안쪽에 그림과 이름을 위아래로 넣는다.
     private static void PlaceIcon(Image icon)
     {
-        icon.rectTransform.sizeDelta = new Vector2(70f, 70f);
-        icon.rectTransform.anchoredPosition = new Vector2(0f, 13f);
+        icon.rectTransform.sizeDelta = new Vector2(54f, 54f);
+        icon.rectTransform.anchoredPosition = new Vector2(0f, 9f);
         icon.preserveAspect = true;
+    }
+
+    private static void PlaceName(TMP_Text text)
+    {
+        text.rectTransform.sizeDelta = new Vector2(70f, 18f);
+        text.rectTransform.anchoredPosition = new Vector2(0f, 14f);
+        text.enableAutoSizing = true;
+        text.fontSizeMin = 8f;
+        text.fontSizeMax = 16f;
+        text.textWrappingMode = TextWrappingModes.NoWrap;
     }
 
     private void OnEnable()
@@ -96,6 +209,11 @@ public class InventoryUI : MonoBehaviour
         HandleMouseWheel();
     }
 
+    private void LateUpdate()
+    {
+        eatPrompt.enabled = eating != null && eating.ShowsPrompt;
+    }
+
     private void OnDisable()
     {
         if (isSubscribed && inventory != null)
@@ -115,6 +233,7 @@ public class InventoryUI : MonoBehaviour
 
         inventory = found;
         playerTransform = found.transform;
+        eating = found.GetComponent<PlayerEating>();
 
         BindInventory();
 
@@ -137,21 +256,21 @@ public class InventoryUI : MonoBehaviour
         if (Keyboard.current == null)
             return;
 
-        // 숫자키 1~5로 슬롯 선택
+        // 숫자키 1~5로 슬롯 선택, 고른 칸의 숫자를 다시 누르면 선택 해제
         if (Keyboard.current.digit1Key.wasPressedThisFrame)
-            SelectSlot(0);
+            ToggleSlot(0);
 
         else if (Keyboard.current.digit2Key.wasPressedThisFrame)
-            SelectSlot(1);
+            ToggleSlot(1);
 
         else if (Keyboard.current.digit3Key.wasPressedThisFrame)
-            SelectSlot(2);
+            ToggleSlot(2);
 
         else if (Keyboard.current.digit4Key.wasPressedThisFrame)
-            SelectSlot(3);
+            ToggleSlot(3);
 
         else if (Keyboard.current.digit5Key.wasPressedThisFrame)
-            SelectSlot(4);
+            ToggleSlot(4);
 
         // G키로 아이템 버리기
         if (Keyboard.current.gKey.wasPressedThisFrame)
@@ -161,7 +280,7 @@ public class InventoryUI : MonoBehaviour
     // 휠을 내리면 다음 칸, 올리면 이전 칸
     private void HandleMouseWheel()
     {
-        if (Mouse.current == null)
+        if (Mouse.current == null || inventory == null)
             return;
 
         float scroll = Mouse.current.scroll.ReadValue().y;
@@ -169,18 +288,25 @@ public class InventoryUI : MonoBehaviour
         if (scroll == 0f)
             return;
 
-        int step = scroll < 0f ? 1 : PlayerInventory.MaxSlots - 1;
-        SelectSlot((selectedSlotIndex + step) % PlayerInventory.MaxSlots);
+        int last = PlayerInventory.MaxSlots - 1;
+        int index = inventory.SelectedIndex;
+
+        if (scroll < 0f)
+            SelectSlot(index >= last ? 0 : index + 1);
+        else
+            SelectSlot(index <= 0 ? last : index - 1);
+    }
+
+    private void ToggleSlot(int index)
+    {
+        if (inventory != null)
+            SelectSlot(index == inventory.SelectedIndex ? -1 : index);
     }
 
     private void SelectSlot(int index)
     {
-        if (index != selectedSlotIndex)
-            UISoundPlayer.Play(UISoundType.Focus);
-
-        selectedSlotIndex = index;
-
-        RefreshUI();
+        UISoundPlayer.Play(UISoundType.Focus);
+        inventory.Select(index); // OnInventoryChanged로 화면도 바뀐다.
     }
 
     private void DropSelectedItem()
@@ -196,7 +322,13 @@ public class InventoryUI : MonoBehaviour
             return;
         }
 
-        ItemType item = inventory.RemoveAt(selectedSlotIndex);
+        if (inventory.SelectedIndex < 0)
+        {
+            GameHUD.ShowMessage("숫자키로 버릴 재료를 먼저 고르세요.");
+            return;
+        }
+
+        ItemType item = inventory.RemoveAt(inventory.SelectedIndex);
 
         if (item == ItemType.None)
             return;
@@ -244,12 +376,27 @@ public class InventoryUI : MonoBehaviour
             else
                 SetOccupiedSlot(slot, item);
 
-            if (slot.selectionHighlight != null)
+            if (rowImage != null)
+            {
+                if (slot.nameText != null)
+                    slot.nameText.color = i == inventory.SelectedIndex ? SelectedNameColor : NameColor;
+            }
+            else if (slot.selectionHighlight != null)
             {
                 slot.selectionHighlight.SetActive(
-                    i == selectedSlotIndex
+                    i == inventory.SelectedIndex
                 );
             }
+        }
+
+        if (rowImage != null)
+        {
+            bool hasSelection = inventory.SelectedIndex >= 0;
+            rowImage.enabled = hasSelection;
+            emptyRow.SetActive(!hasSelection);
+
+            if (hasSelection)
+                rowImage.sprite = rows[inventory.SelectedIndex];
         }
     }
 

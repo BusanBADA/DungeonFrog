@@ -52,7 +52,7 @@ public class PlayerFrogInteractor : MonoBehaviour
         string prompt = IsGathering ? ((IHoldInteractable)target).HoldingPrompt : target?.GetPrompt();
 
         if (dialogueUI != null)
-            dialogueUI.SetInteractionPrompt(prompt);
+            dialogueUI.SetInteractionPrompt(IsGathering ? null : prompt); // 채집 중에는 막대 위의 글자가 대신한다.
 
         UpdateFocusSound(string.IsNullOrEmpty(prompt) ? null : target);
 

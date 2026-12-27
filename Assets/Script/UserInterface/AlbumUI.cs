@@ -238,7 +238,10 @@ public class AlbumUI : MenuWindow
     private static string DescribeRecipe(DishRecipes.Recipe recipe)
     {
         string note = string.IsNullOrEmpty(recipe.note) ? "" : $"{recipe.note}\n";
-        string spice = recipe.Stage == 1 ? "향신료 1개 (없어도 됨)" : "향신료 1개";
+        int spiceGrade = JudgeSettings.Load().GetMinSpiceGrade(recipe.Stage);
+        string spice = spiceGrade == 0
+            ? "향신료 1개 (없어도 됨)"
+            : $"{ItemNames.Get(SpiceItems.FromGrade(spiceGrade))} 이상 1개";
 
         return $"{note}필요한 재료\n{ItemNames.Get(recipe.main)} {recipe.mainCount}개\n" +
             $"{ItemNames.Get(recipe.sub)} {recipe.subCount}개\n{spice}";

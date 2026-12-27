@@ -42,6 +42,8 @@ public enum GameSound
     StageClear,
     RewardAppear,
     RewardPick,
+    SageMunch,
+    ChestOpen,
 }
 
 /// <summary>
@@ -61,6 +63,8 @@ public class GameSoundSettings : ScriptableObject
     [SerializeField] private AudioClip itemDrop;
     [Tooltip("채집하는 동안 반복")]
     [SerializeField] private AudioClip gatherLoop;
+    [Tooltip("재료를 먹는 동안 반복")]
+    [SerializeField] private AudioClip eatLoop;
 
     [Header("플레이어 피격")]
     [Tooltip("늑대")]
@@ -80,6 +84,8 @@ public class GameSoundSettings : ScriptableObject
 
     [Header("심사, 보상")]
     [SerializeField] private AudioClip sageTaste;
+    [Tooltip("바친 요리를 쩝쩝 먹는 소리. 길이를 바꾸면 InGameMenuUI 프리팹의 SageEatView도 맞춘다.")]
+    [SerializeField] private AudioClip sageMunch;
     [Tooltip("90점 이상으로 통과")]
     [SerializeField] private AudioClip sageDelight;
     [Tooltip("통과")]
@@ -112,6 +118,9 @@ public class GameSoundSettings : ScriptableObject
     [SerializeField] private AudioClip cookDone;
     [SerializeField] private AudioClip serve;
 
+    [Header("향신료 상자")]
+    [SerializeField] private AudioClip chestOpen;
+
     [Header("안전 구역과 던전 사이를 드나들 때")]
     [SerializeField] private AudioClip gate;
 
@@ -136,6 +145,7 @@ public class GameSoundSettings : ScriptableObject
 
     public AudioClip CookBoil => cookBoil;
     public AudioClip GatherLoop => gatherLoop;
+    public AudioClip EatLoop => eatLoop;
 
     public string TitleSceneName => titleSceneName;
     public AudioClip TitleMusic => titleMusic;
@@ -190,6 +200,8 @@ public class GameSoundSettings : ScriptableObject
             case GameSound.StageClear: return stageClear;
             case GameSound.RewardAppear: return rewardAppear;
             case GameSound.RewardPick: return rewardPick;
+            case GameSound.SageMunch: return sageMunch;
+            case GameSound.ChestOpen: return chestOpen;
             default: return null;
         }
     }

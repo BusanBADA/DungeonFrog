@@ -19,6 +19,7 @@ MonoBehaviour:
   pickup: {fileID: 8300000, guid: 4da8321fac65d8d489da5792a1890ddc, type: 3}
   itemDrop: {fileID: 8300000, guid: 71e991457a8d915478bd864dd8df21ee, type: 3}
   gatherLoop: {fileID: 8300000, guid: 528cfa7ff9d49e84c8a44b907b54a66d, type: 3}
+  eatLoop: {fileID: 8300000, guid: a160abf0eaed47a4fbae5669d4d1256f, type: 3}
   hurtScratch: {fileID: 8300000, guid: 233aa9e9a48c65d45b88a8d7dd00d8d7, type: 3}
   hurtHarpoon: {fileID: 8300000, guid: 3832801a21ff0b74490317c344df9fb0, type: 3}
   hurtFist: {fileID: 8300000, guid: 75d721d2dc734bb4fa5fe6d6d6b6611c, type: 3}
@@ -29,6 +30,7 @@ MonoBehaviour:
   sageEat: {fileID: 8300000, guid: 77c09fb0361d85e468f5002d68863553, type: 3}
   failJingle: {fileID: 8300000, guid: 3bccbcb56cd1b994aabc3b20b1dc3c80, type: 3}
   sageTaste: {fileID: 8300000, guid: 4f0a69f9740e12c4b992805e2b828fb1, type: 3}
+  sageMunch: {fileID: 8300000, guid: 4df71a070cda4c2a8e1cad6ccd93bc27, type: 3}
   sageDelight: {fileID: 8300000, guid: 09be1359f6248924191305ea2dc57eb4, type: 3}
   sageApprove: {fileID: 8300000, guid: 56c1851c2c416e04e9eae7ce3e4d63e8, type: 3}
   sageNeutral: {fileID: 8300000, guid: 54cf9b69375e50e4d9fbc2c02e590e3c, type: 3}
@@ -49,6 +51,7 @@ MonoBehaviour:
   cookBoil: {fileID: 8300000, guid: 077bc9c9269ae9745bc4cf66927c7e33, type: 3}
   cookDone: {fileID: 8300000, guid: 711e3c0a349d3784e9b2fc259b832fb5, type: 3}
   serve: {fileID: 8300000, guid: ae1e7fd0107530d47a272cf2ce4eeff4, type: 3}
+  chestOpen: {fileID: 8300000, guid: 728bc1ae530464b46b29aef9c5eb119e, type: 3}
   gate: {fileID: 8300000, guid: cdf614c21dc43f54c8b5c0a3b06d283c, type: 3}
   sageSpeak: {fileID: 8300000, guid: 05dfcb72c8de0ee4a979daa4ed956724, type: 3}
   titleSceneName: MainMenu

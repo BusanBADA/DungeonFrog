@@ -59,10 +59,20 @@ public class WorldItem : MonoBehaviour, IHoldInteractable
         if (visual != null)
             Destroy(visual);
 
+        bool isSpice = SpiceItems.IsSpice(itemType);
         GameObject prefab = FindVisualPrefab();
 
         if (TryGetComponent(out MeshRenderer placeholder))
-            placeholder.enabled = prefab == null;
+            placeholder.enabled = prefab == null && !isSpice;
+
+        if (isSpice)
+        {
+            // 향신료는 모델 대신 플레이어를 향하는 2D 주머니로 보인다.
+            Vector3 center = FindFloorPoint() + Vector3.up * (SpicePouch.Size * 0.5f);
+            visual = SpicePouch.Create(itemType, transform, center).gameObject;
+            FitPickupRange();
+            return;
+        }
 
         if (prefab == null)
             return;

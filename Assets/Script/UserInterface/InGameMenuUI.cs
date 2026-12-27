@@ -44,6 +44,14 @@ public class InGameMenuUI : MonoBehaviour
             Instantiate(prefab);
     }
 
+    /// <summary>타이틀에서도 같은 설정, 도감 창을 쓰도록 프리팹에서 두 창만 떼어 만든다.</summary>
+    public static void CreateWindows(Transform parent, out OptionsUI options, out AlbumUI album)
+    {
+        InGameMenuUI prefab = Resources.Load<InGameMenuUI>(PrefabPath);
+        options = Instantiate(prefab.options, parent);
+        album = Instantiate(prefab.album, parent);
+    }
+
     private void Awake()
     {
         settingsButton.onClick.AddListener(options.Open);

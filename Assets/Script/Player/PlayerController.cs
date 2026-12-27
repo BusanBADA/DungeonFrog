@@ -26,6 +26,7 @@ public class PlayerController : MonoBehaviour
 
     private CharacterController controller;
     private PlayerStamina stamina;
+    private PlayerEating eating;
 
     private Vector3 velocity;
     private float pitch;
@@ -44,6 +45,7 @@ public class PlayerController : MonoBehaviour
     {
         controller = GetComponent<CharacterController>();
         stamina = GetComponent<PlayerStamina>();
+        eating = GetComponent<PlayerEating>();
     }
 
     private void Start()
@@ -116,6 +118,10 @@ public class PlayerController : MonoBehaviour
 
         bool isSprinting = UpdateSprint(sprint, input != Vector2.zero);
         float speed = (isSprinting ? sprintSpeed : walkSpeed) + PlayerRewards.Get(PlayerRewards.FeatherCharm);
+
+        if (eating != null)
+            speed *= eating.MoveSpeedRate;
+
         Vector3 previousPosition = transform.position;
 
         Vector3 move =

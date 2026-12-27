@@ -1,10 +1,11 @@
 using System;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-/// <summary>세이브 파일 3개 중 하나를 고르는 임시 화면 (기획서 1.6의 UI_FILE_SELECT)</summary>
+/// <summary>세이브 파일 3개 중 하나를 고르는 팝업 (기획서 1.6의 UI_FILE_SELECT)</summary>
 public class FileSelectUI : MonoBehaviour
 {
     [Serializable]
@@ -62,6 +63,8 @@ public class FileSelectUI : MonoBehaviour
 
     private void Open()
     {
+        // Play 버튼이 선택된 색으로 남지 않게 한다.
+        EventSystem.current.SetSelectedGameObject(null);
         Refresh();
         deletePanel.SetActive(false);
         panel.SetActive(true);
@@ -107,10 +110,14 @@ public class FileSelectUI : MonoBehaviour
 
     private void Select(int slot)
     {
-        if (SaveSystem.Select(slot))
-            LoadingScreen.Load(gameSceneName);
-        else
+        if (!SaveSystem.Select(slot))
+        {
             Refresh();
+            return;
+        }
+
+        UIFocus.Reset();
+        LoadingScreen.Load(gameSceneName);
     }
 
     private void AskDelete(int slot)

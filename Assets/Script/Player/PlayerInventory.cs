@@ -10,6 +10,12 @@ public class PlayerInventory : MonoBehaviour
 
     public event Action OnInventoryChanged;
 
+    /// <summary>고른 칸(0부터). 아무 칸도 고르지 않았으면 -1.</summary>
+    public int SelectedIndex { get; private set; } = -1;
+
+    /// <summary>고른 칸의 재료. 고르지 않았거나 빈 칸이면 None.</summary>
+    public ItemType SelectedItem => GetItemAt(SelectedIndex);
+
     public bool IsFull => Array.IndexOf(slots, ItemType.None) < 0;
 
     /// <summary>빈 칸 중 가장 왼쪽에 1개를 담는다. 빈 칸이 없으면 false.</summary>
@@ -26,6 +32,13 @@ public class PlayerInventory : MonoBehaviour
         slots[index] = itemType;
         OnInventoryChanged?.Invoke();
         return true;
+    }
+
+    /// <summary>칸을 고른다. -1을 넘기면 고른 것을 푼다.</summary>
+    public void Select(int index)
+    {
+        SelectedIndex = index >= 0 && index < MaxSlots ? index : -1;
+        OnInventoryChanged?.Invoke();
     }
 
     /// <summary>칸에 있는 재료. 비어 있으면 None.</summary>

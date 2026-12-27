@@ -167,6 +167,9 @@ MonoBehaviour:
   - name: SFX_SAGE_EAT
     guid: 77c09fb0361d85e468f5002d68863553
     volume: 100
+  - name: SFX_SAGE_MUNCH
+    guid: 4df71a070cda4c2a8e1cad6ccd93bc27
+    volume: 100
   - name: SFX_SAGE_TASTE
     guid: 4f0a69f9740e12c4b992805e2b828fb1
     volume: 100

@@ -14,10 +14,12 @@ public struct JudgeResult
     public int subDifference;
     public int kindScore;
     public int countScore;
-    public int spiceScore;
     public int conditionScore;
     public int total;
     public bool passed;
+
+    // 주문한 재료와 수를 모두 정확히 맞췄는가. 통과했어도 아닐 수 있다.
+    public bool IsPerfect => passed && isTasteRight && isSpiceEnough && mainDifference == 0 && subDifference == 0;
 }
 
 /// <summary>
@@ -33,19 +35,25 @@ public class JudgeSettings : ScriptableObject
     [Tooltip("메인과 서브 중 맞은 것이 0개, 1개, 2개일 때")]
     [SerializeField] private int[] kindScores = { 20, 30, 40 };
     [Tooltip("맞춘 정도가 필요한 수의 1/3 이하, 2/3 이하, 그보다 많지만 어긋남, 정확히 맞음")]
-    [SerializeField] private int[] countScores = { 10, 15, 25, 35 };
-    [Tooltip("향신료 없음, 하급, 중급, 고급")]
-    [SerializeField] private int[] spiceScores = { 0, 11, 14, 15 };
+    [SerializeField] private int[] countScores = { 5, 15, 35, 50 };
     [Tooltip("한 번도 맞지 않았을 때")]
-    [SerializeField] private int noDamageScore = 5;
+    [SerializeField] private int noDamageScore = 10;
 
     [Header("통과")]
     [Tooltip("이 점수보다 낮으면 무조건 실패")]
     [SerializeField] private int passScore = 60;
-    [Tooltip("스테이지별 향신료 기준을 쓸지. 아직 향신료를 얻을 수 없어 꺼 두었고, 향신료가 생기면 켠다.")]
-    [SerializeField] private bool useSpiceRule;
-    [Tooltip("스테이지 1, 2, 3에서 통과에 필요한 향신료 등급 (0은 없어도 됨)")]
+    [Tooltip("스테이지 1, 2, 3에서 통과에 필요한 향신료 등급 (0은 없어도 됨). 향신료는 점수에 들어가지 않는다.")]
     [SerializeField] private int[] minSpiceGrades = { 0, 1, 2 };
+
+    public int MaxKindScore => kindScores[kindScores.Length - 1];
+    public int MaxCountScore => countScores[countScores.Length - 1];
+    public int MaxConditionScore => noDamageScore;
+
+    /// <summary>이 스테이지를 통과하는 데 필요한 향신료 등급. 0이면 없어도 된다.</summary>
+    public int GetMinSpiceGrade(int stage)
+    {
+        return Pick(minSpiceGrades, stage);
+    }
 
     public static JudgeSettings Load()
     {
@@ -94,7 +102,7 @@ public class JudgeSettings : ScriptableObject
         JudgeResult result = new JudgeResult
         {
             isTasteRight = matches == 2,
-            isSpiceEnough = !useSpiceRule || spiceGrade >= Pick(minSpiceGrades, stage),
+            isSpiceEnough = spiceGrade >= GetMinSpiceGrade(stage),
             spiceGrade = spiceGrade,
             main = main,
             sub = sub,
@@ -102,11 +110,10 @@ public class JudgeSettings : ScriptableObject
             subDifference = subDifference,
             kindScore = kindScores[matches],
             countScore = GetCountScore(matched, needed),
-            spiceScore = spiceScores[spiceGrade],
             conditionScore = wasHurt ? 0 : noDamageScore,
         };
 
-        result.total = result.kindScore + result.countScore + result.spiceScore + result.conditionScore;
+        result.total = result.kindScore + result.countScore + result.conditionScore;
         result.passed = result.isTasteRight && result.isSpiceEnough && result.total >= passScore;
         return result;
     }

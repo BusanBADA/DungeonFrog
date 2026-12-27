@@ -14,8 +14,10 @@ public class MissionTexts : ScriptableObject
     public string mainIngredient;
     [Tooltip("{0} 모은 수, {1} 필요 수량")]
     public string subIngredient;
-    [Tooltip("{0} 모은 수, {1} 필요 수량. 향신료는 아직 게임에 없어 항상 0이다.")]
+    [Tooltip("{0} 모은 수, {1} 필요 수량. 향신료가 없어도 통과하는 스테이지에서 쓴다.")]
     public string spice;
+    [Tooltip("{0} 모은 수, {1} 필요 수량, {2} 통과에 필요한 가장 낮은 향신료")]
+    public string requiredSpice;
     public string fillCauldron;
     public string cook;
     public string serve;

@@ -27,6 +27,7 @@ public class MissionUI : MonoBehaviour
     private Storage storage;
     private Cauldron cauldron;
     private Frog frog;
+    private JudgeSettings judge;
 
     private bool hasTalked;
     private bool hasServed;
@@ -34,6 +35,11 @@ public class MissionUI : MonoBehaviour
     private int doneSteps = -1;
     private bool foundCurrent;
     private float nextCheckTime;
+
+    private void Awake()
+    {
+        judge = JudgeSettings.Load();
+    }
 
     private void OnDestroy()
     {
@@ -135,13 +141,18 @@ public class MissionUI : MonoBehaviour
         int neededMain = frog != null ? frog.RequestedMainCount : stage;
         int neededSub = frog != null ? frog.RequestedSubCount : stage;
 
+        int neededSpice = judge != null ? judge.GetMinSpiceGrade(stage) : 0;
+
         bool isCooked = hasServed || cauldron != null && cauldron.Dish != ItemType.None;
         bool isFilled = isCooked || cauldron != null &&
-            (cauldron.IsCooking || CountInCauldron(true) >= neededMain && CountInCauldron(false) >= neededSub);
+            (cauldron.IsCooking || CountInCauldron(true) >= neededMain && CountInCauldron(false) >= neededSub &&
+                SpiceItems.FindGrade(cauldron.Contents) >= neededSpice);
 
         // 요리에 쓴 재료도 모은 것으로 센다.
         int mainCount = isFilled ? neededMain : Mathf.Min(neededMain, GetHighestCount(true));
         int subCount = isFilled ? neededSub : Mathf.Min(neededSub, GetHighestCount(false));
+
+        bool hasSpice = FindSpiceGrade(isCooked) >= Mathf.Max(1, neededSpice);
 
         builder.Clear();
         builder.AppendFormat(texts.request, neededMain, neededSub).Append('\n');
@@ -152,7 +163,7 @@ public class MissionUI : MonoBehaviour
         done += AddStep(texts.talk, hasTalked);
         done += AddStep(string.Format(texts.mainIngredient, mainCount, neededMain), mainCount >= neededMain);
         done += AddStep(string.Format(texts.subIngredient, subCount, neededSub), subCount >= neededSub);
-        AddLine("○ ", string.Format(texts.spice, 0, 1), null);
+        done += AddSpiceStep(neededSpice, hasSpice);
         done += AddStep(texts.fillCauldron, isFilled);
         done += AddStep(texts.cook, isCooked);
         done += AddStep(texts.serve, hasServed);
@@ -181,6 +192,31 @@ public class MissionUI : MonoBehaviour
         AddLine(foundCurrent ? "○ " : "→ ", text, foundCurrent ? (Color?)null : currentColor);
         foundCurrent = true;
         return 0;
+    }
+
+    /// <summary>향신료 찾기 한 줄. 통과에 필요 없는 스테이지에서는 지금 할 일로 강조하지 않는다.</summary>
+    private int AddSpiceStep(int neededGrade, bool isDone)
+    {
+        int count = isDone ? 1 : 0;
+
+        if (neededGrade > 0)
+        {
+            string lowest = ItemNames.Get(SpiceItems.FromGrade(neededGrade));
+            return AddStep(string.Format(texts.requiredSpice, count, 1, lowest), isDone);
+        }
+
+        AddLine(isDone ? "● " : "○ ", string.Format(texts.spice, count, 1), isDone ? doneColor : (Color?)null);
+        return count;
+    }
+
+    /// <summary>가지고 있거나 지금 만드는 요리에 넣은 향신료 중 가장 높은 등급. 없으면 0.</summary>
+    private int FindSpiceGrade(bool isCooked)
+    {
+        int grade = SpiceItems.FindGrade(counts.Keys);
+
+        return cauldron != null && (isCooked || cauldron.IsCooking)
+            ? Mathf.Max(grade, SpiceItems.FindGrade(cauldron.DishIngredients))
+            : grade;
     }
 
     private void AddLine(string mark, string text, Color? color)

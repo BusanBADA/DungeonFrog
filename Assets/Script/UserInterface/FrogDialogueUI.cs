@@ -45,6 +45,7 @@ public class FrogDialogueUI : MonoBehaviour
         if (dialoguePanel != null)
         {
             ((RectTransform)dialoguePanel.transform).anchoredPosition += Vector2.up * raiseHeight;
+            ApplySprites();
             dialoguePanel.SetActive(false);
         }
 
@@ -53,6 +54,57 @@ public class FrogDialogueUI : MonoBehaviour
             confirmButton.onClick.RemoveListener(Confirm);
             confirmButton.onClick.AddListener(Confirm);
         }
+    }
+
+    // 이름표는 대화창 위에 붙이고, 글자는 테두리 안쪽으로 옮긴다.
+    private void ApplySprites()
+    {
+        UISprites sprites = UISprites.Load();
+
+        if (sprites == null)
+            return;
+
+        RectTransform panel = (RectTransform)dialoguePanel.transform;
+        panel.sizeDelta = new Vector2(760f, 240f);
+        panel.anchoredPosition += Vector2.up * 20f;
+        UISprites.Apply(dialoguePanel.GetComponent<Image>(), sprites.dialogPanel);
+
+        RectTransform tab = (RectTransform)new GameObject("NameTab", typeof(RectTransform), typeof(Image)).transform;
+        tab.SetParent(panel, false);
+        tab.SetAsFirstSibling();
+        tab.anchorMin = tab.anchorMax = new Vector2(0f, 1f);
+        tab.pivot = Vector2.zero;
+        tab.anchoredPosition = new Vector2(16f, -3f);
+        tab.sizeDelta = new Vector2(210f, 210f * sprites.dialogName.rect.height / sprites.dialogName.rect.width);
+
+        Image tabImage = tab.GetComponent<Image>();
+        UISprites.Apply(tabImage, sprites.dialogName);
+        tabImage.raycastTarget = false;
+
+        if (nameText != null)
+        {
+            RectTransform rect = nameText.rectTransform;
+            rect.SetParent(tab, false);
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = new Vector2(0f, -12f);
+            nameText.alignment = TextAlignmentOptions.Center;
+            nameText.fontSize = 30f;
+        }
+
+        if (dialogueText != null)
+        {
+            RectTransform rect = dialogueText.rectTransform;
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = new Vector2(52f, 44f);
+            rect.offsetMax = new Vector2(-52f, -44f);
+        }
+
+        if (confirmButton != null)
+            ((RectTransform)confirmButton.transform).anchoredPosition = new Vector2(-52f, 46f);
     }
 
     private void OnDestroy()

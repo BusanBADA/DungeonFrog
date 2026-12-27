@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: a444c4d6038a9294cabae2f176844556
+guid: ec407448ceaa6864597948aea1e02bc7
 TextureImporter:
   internalIDToNameTable: []
   externalObjects: {}
@@ -43,7 +43,7 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 1
+  spriteMode: 2
   spriteExtrude: 1
   spriteMeshType: 1
   alignment: 0
@@ -95,12 +95,78 @@ TextureImporter:
     forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
-    sprites: []
+    sprites:
+    - serializedVersion: 2
+      name: UI_BAR_HP_FRAME
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 125
+        width: 694
+        height: 90
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7ebaf51b1f41db1e0800000000000000
+      internalID: -2180563616281941017
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_BAR_HP_FILL
+      rect:
+        serializedVersion: 2
+        x: 13
+        y: 65
+        width: 670
+        height: 46
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 48c8c2b64850a0af0800000000000000
+      internalID: -429524748168557436
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_BAR_HP_BACK
+      rect:
+        serializedVersion: 2
+        x: 12
+        y: 0
+        width: 670
+        height: 50
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fd8b5e81dee80ef20800000000000000
+      internalID: 3449914463541901535
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 5e97eb03825dee720800000000000000
+    spriteID: 
     internalID: 0
     vertices: []
     indices: 
@@ -109,7 +175,10 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      UI_BAR_HP_BACK: 3449914463541901535
+      UI_BAR_HP_FILL: -429524748168557436
+      UI_BAR_HP_FRAME: -2180563616281941017
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

@@ -13,9 +13,7 @@ MonoBehaviour:
   m_Name: JudgeSettings
   m_EditorClassIdentifier: Assembly-CSharp::JudgeSettings
   kindScores: 140000001e00000028000000
-  countScores: 0a0000000f0000001900000023000000
-  spiceScores: 000000000b0000000e0000000f000000
-  noDamageScore: 5
+  countScores: 050000000f0000002300000032000000
+  noDamageScore: 10
   passScore: 60
-  useSpiceRule: 0
   minSpiceGrades: 000000000100000002000000

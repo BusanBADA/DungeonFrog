@@ -154,6 +154,8 @@ GameObject:
   - component: {fileID: 3348746460277075583}
   - component: {fileID: 6264403253111021924}
   - component: {fileID: 4471926038157720613}
+  - component: {fileID: 7723293521927352050}
+  - component: {fileID: 3108846205517739461}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -337,3 +339,36 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
   max: 100
   invincibleTime: 0.5
+--- !u!114 &7723293521927352050
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8231928864577757394}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0ba53327b6731014e981d81064a97316, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HeldDishView
+  position: {x: -430, y: 190}
+  size: 460
+  tilt: 6
+  walkSway: 14
+  swayPerMeter: 1.6
+--- !u!114 &3108846205517739461
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8231928864577757394}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d1c7a0e4b9f4e6c8a23f1b7d0c96e54, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerEating
+  eatTime: 3
+  mainHeal: 40
+  subHeal: 20
+  moveSpeedRate: 0.5

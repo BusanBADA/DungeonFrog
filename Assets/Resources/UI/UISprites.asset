@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd5986d5fd6f1bb41a9c581d8ddc72b6, type: 3}
+  m_Name: UISprites
+  m_EditorClassIdentifier: Assembly-CSharp::UISprites
+  inventoryRows:
+  - {fileID: 8719384263992706098, guid: deb3a861dcfdf5842ad814e96e608670, type: 3}
+  - {fileID: 7113861325943432667, guid: deb3a861dcfdf5842ad814e96e608670, type: 3}
+  - {fileID: -5548886069805858018, guid: deb3a861dcfdf5842ad814e96e608670, type: 3}
+  - {fileID: -5684919024362480411, guid: deb3a861dcfdf5842ad814e96e608670, type: 3}
+  - {fileID: 9155339863469673497, guid: deb3a861dcfdf5842ad814e96e608670, type: 3}
+  dialogPanel: {fileID: 3070741209277301638, guid: ca9a7ae01ca643d409dadbcc5dee376e, type: 3}
+  dialogName: {fileID: -5693495991801818882, guid: ca9a7ae01ca643d409dadbcc5dee376e, type: 3}
+  confirmPanel: {fileID: -769250130576755393, guid: 9b5f49b3ab46c8146bbe066bb4e77fd7, type: 3}
+  confirmYes: {fileID: 8254652014340893458, guid: 9b5f49b3ab46c8146bbe066bb4e77fd7, type: 3}
+  confirmNo: {fileID: 1673385352879430981, guid: 9b5f49b3ab46c8146bbe066bb4e77fd7, type: 3}
+  dishCard: {fileID: 7145746254623977917, guid: ffc571b75cf8069488743b49f23810fe, type: 3}

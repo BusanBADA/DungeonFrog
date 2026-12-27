@@ -68,32 +68,32 @@ MonoBehaviour:
     unlockedFromStart: 1
     icon: {fileID: 21300000, guid: d073efc98bbb8de41af3fd2fdd66dd5d, type: 3}
   - key: ALB_ING_SPICE_1
-    item: 0
+    item: 17
     displayName: "\uD558\uAE09 \uD5A5\uC2E0\uB8CC"
     category: "\uD5A5\uC2E0\uB8CC (\uB4F1\uAE09 \uD558)"
     taste: "\uC5C6\uC74C"
     source: "\uD558\uAE09 \uD5A5\uC2E0\uB8CC \uC0C1\uC790"
     effect: 
     unlockedFromStart: 0
-    icon: {fileID: 21300000, guid: c8168f524f9bb6441921c37820b72434, type: 3}
+    icon: {fileID: 21300000, guid: 24b24273d9ef46359ccc34aa94262436, type: 3}
   - key: ALB_ING_SPICE_2
-    item: 0
+    item: 18
     displayName: "\uC911\uAE09 \uD5A5\uC2E0\uB8CC"
     category: "\uD5A5\uC2E0\uB8CC (\uB4F1\uAE09 \uC911)"
     taste: "\uC5C6\uC74C"
     source: "\uC911\uAE09 \uD5A5\uC2E0\uB8CC \uC0C1\uC790"
     effect: 
     unlockedFromStart: 0
-    icon: {fileID: 21300000, guid: c8168f524f9bb6441921c37820b72434, type: 3}
+    icon: {fileID: 21300000, guid: 01b8509e21e542d5b030889dad67244a, type: 3}
   - key: ALB_ING_SPICE_3
-    item: 0
+    item: 19
     displayName: "\uACE0\uAE09 \uD5A5\uC2E0\uB8CC"
     category: "\uD5A5\uC2E0\uB8CC (\uB4F1\uAE09 \uC0C1)"
     taste: "\uC5C6\uC74C"
     source: "\uACE0\uAE09 \uD5A5\uC2E0\uB8CC \uC0C1\uC790"
     effect: 
     unlockedFromStart: 0
-    icon: {fileID: 21300000, guid: c8168f524f9bb6441921c37820b72434, type: 3}
+    icon: {fileID: 21300000, guid: b0ac19009123466db1bfcb543dcb8f4e, type: 3}
   dishes:
   - key: ALB_DISH_MEAT_MUSHROOM
     item: 13

@@ -26,5 +26,10 @@ public enum ItemType
     Dish_CC,
 
     // 한 범주에 서로 다른 재료를 섞은 요리
-    Dish_Mixed
+    Dish_Mixed,
+
+    // 향신료 (하급, 중급, 고급). 저장된 번호가 밀리지 않게 새 항목은 맨 뒤에 붙인다.
+    Spice_1,
+    Spice_2,
+    Spice_3
 }

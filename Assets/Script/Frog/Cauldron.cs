@@ -5,7 +5,7 @@ using UnityEngine;
 
 /// <summary>
 /// 보관대에서 옮긴 재료로 요리한다. 넣은 재료는 다시 꺼낼 수 없다.
-/// 완성된 요리는 인벤토리가 아니라 가마솥의 요리 칸 1개에 들어간다.
+/// 완성된 요리는 인벤토리가 아니라 가마솥의 요리 칸 1개에 들어가며, 손에 들고 현자에게 가져가 바친다.
 /// </summary>
 public class Cauldron : MonoBehaviour, IInteractable
 {
@@ -27,6 +27,9 @@ public class Cauldron : MonoBehaviour, IInteractable
 
     /// <summary>완성된 요리. 없으면 None.</summary>
     public ItemType Dish { get; private set; } = ItemType.None;
+
+    /// <summary>완성된 요리를 플레이어가 손에 들고 있는지. 요리는 바칠 때까지 Dish에 남아 있다.</summary>
+    public bool IsDishHeld { get; private set; }
 
     /// <summary>지금 요리에 넣은 재료. 조리를 시작할 때 정해지고 다음 조리까지 남는다.</summary>
     public IReadOnlyList<ItemType> DishIngredients => dishIngredients;
@@ -56,6 +59,9 @@ public class Cauldron : MonoBehaviour, IInteractable
         if (IsCooking)
             return null;
 
+        if (IsDishHeld)
+            return "E - 요리 내려놓기";
+
         if (Dish != ItemType.None)
             return "E - 완성된 요리 보기";
 
@@ -71,16 +77,34 @@ public class Cauldron : MonoBehaviour, IInteractable
 
     public void Interact(PlayerFrogInteractor player)
     {
+        if (IsDishHeld)
+        {
+            IsDishHeld = false;
+            GameSoundPlayer.PlayAt(GameSound.Serve, transform.position);
+            return;
+        }
+
         if (player.CookingUI != null)
             player.CookingUI.Open(this);
+    }
+
+    /// <summary>재료를 넣을 수 없는 이유. 넣을 수 있으면 null. 향신료는 요리마다 1개만 넣는다.</summary>
+    public string GetRefusal(ItemType item)
+    {
+        bool isSpice = SpiceItems.IsSpice(item);
+
+        if (IsCooking || !isSpice &&
+            !CookingRecipeDatabase.IsMainIngredient(item) &&
+            !CookingRecipeDatabase.IsSubIngredient(item))
+            return "지금은 가마솥에 넣을 수 없습니다.";
+
+        return isSpice && contents.Exists(SpiceItems.IsSpice) ? "향신료는 1개만 넣을 수 있습니다." : null;
     }
 
     /// <summary>재료를 넣는다. visual을 주면 그 모양이 가마솥으로 날아 들어간 뒤 소리가 난다.</summary>
     public bool AddIngredient(ItemType item, GameObject visual = null)
     {
-        if (IsCooking ||
-            !CookingRecipeDatabase.IsMainIngredient(item) &&
-            !CookingRecipeDatabase.IsSubIngredient(item))
+        if (GetRefusal(item) != null)
             return false;
 
         contents.Add(item);
@@ -170,16 +194,28 @@ public class Cauldron : MonoBehaviour, IInteractable
         boilSource.Play();
     }
 
-    /// <summary>완성된 요리를 현자에게 바친다.</summary>
+    /// <summary>완성된 요리를 손에 든다. 그림은 HeldDishView가 보여 준다.</summary>
+    public bool TakeDish()
+    {
+        if (Dish == ItemType.None || IsDishHeld)
+            return false;
+
+        IsDishHeld = true;
+        GameSoundPlayer.Play(GameSound.StorageTake);
+        return true;
+    }
+
+    /// <summary>손에 든 요리를 현자에게 바친다.</summary>
     public bool ServeDish()
     {
-        if (Dish == ItemType.None)
+        if (!IsDishHeld)
             return false;
 
         ItemType served = Dish;
         Dish = ItemType.None;
+        IsDishHeld = false;
 
-        GameSoundPlayer.PlayAt(GameSound.Serve, transform.position);
+        GameSoundPlayer.Play(GameSound.Serve);
 
         Debug.Log($"[Cauldron] 현자에게 바친 요리: {DishRecipes.GetName(served, dishIngredients)}");
         OnDishServed?.Invoke(served);

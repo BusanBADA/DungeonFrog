@@ -30,6 +30,10 @@ public static class ItemNames
 
             case ItemType.Dish_Mixed: return "잡탕";
 
+            case ItemType.Spice_1: return "하급 향신료";
+            case ItemType.Spice_2: return "중급 향신료";
+            case ItemType.Spice_3: return "고급 향신료";
+
             default: return item.ToString();
         }
     }
