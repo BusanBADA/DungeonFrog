@@ -2171,6 +2171,7 @@ MonoBehaviour:
   - {fileID: 82944225607459473}
   - {fileID: 8412311824562255593}
   cauldron: {fileID: 0}
+  worldItemPrefab: {fileID: 190405051630043562, guid: bd6fdc6f3a16ce34eb607b24a36be5f7, type: 3}
 --- !u!1 &7813620244582722494
 GameObject:
   m_ObjectHideFlags: 0

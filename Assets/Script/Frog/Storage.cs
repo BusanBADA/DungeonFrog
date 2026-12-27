@@ -9,11 +9,19 @@ public class Storage : MonoBehaviour
     [Tooltip("왼쪽부터 순서대로")]
     [SerializeField] private StorageSlot[] slots;
     [SerializeField] private Cauldron cauldron;
+    [Tooltip("재료별 3D 모델 목록을 가진 프리팹")]
+    [SerializeField] private WorldItem worldItemPrefab;
 
     private StorageSlot selected;
 
     public StorageSlot[] Slots => slots;
     public StorageSlot Selected => selected;
+
+    /// <summary>재료의 3D 모델 프리팹. 없으면 null.</summary>
+    public GameObject FindModel(ItemType item)
+    {
+        return worldItemPrefab != null ? worldItemPrefab.FindModel(item) : null;
+    }
 
     private void Start()
     {

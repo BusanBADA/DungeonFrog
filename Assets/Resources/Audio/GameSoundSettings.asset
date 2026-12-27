@@ -37,6 +37,8 @@ MonoBehaviour:
   sageDisgust: {fileID: 8300000, guid: 30029c8307066f943bf4938013075dd5, type: 3}
   sageAngry: {fileID: 8300000, guid: 5a261958842122b47aac8e01de94819a, type: 3}
   sageMixed: {fileID: 8300000, guid: 0c327b2cbe6710841aac8c839382f81b, type: 3}
+  sagePraise: {fileID: 8300000, guid: 986e313d28a348918e425b4ae079bbd8, type: 3}
+  judgeRollMusic: {fileID: 8300000, guid: 9817101e8256443c9813329474ea9e05, type: 3}
   stageClear: {fileID: 8300000, guid: d6e772c7508afe44fa4a2a8cf85af2ca, type: 3}
   rewardAppear: {fileID: 8300000, guid: ee567741496aa4647a5320784b7964f5, type: 3}
   rewardPick: {fileID: 8300000, guid: 81cd31f9ffa04ef44ad6d067474c5c82, type: 3}
@@ -44,6 +46,8 @@ MonoBehaviour:
   deathWolf: {fileID: 8300000, guid: 8f1b35b50fdd2904fa0f72f8c10b7d0f, type: 3}
   deathMerman: {fileID: 8300000, guid: 42a5e8551bade50429f5d74e43ad5c79, type: 3}
   deathTreant: {fileID: 8300000, guid: 4afb11e2277bfa04e95a699a2f84cf71, type: 3}
+  sageSnore: {fileID: 8300000, guid: 2c001340410e4afe9264550af0cd6ef2, type: 3}
+  stageStairs: {fileID: 8300000, guid: edac300d37c4d2046982905561b98200, type: 3}
   storagePut: {fileID: 8300000, guid: 9f5b49a8ef0a41e469b70bed89f19a86, type: 3}
   storageTake: {fileID: 8300000, guid: 495633bcbc69b9141934537f8053172b, type: 3}
   cookAdd: {fileID: 8300000, guid: b515d6f00f7222e46b5ee4f427204d04, type: 3}

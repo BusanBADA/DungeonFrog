@@ -9,6 +9,9 @@ public class LoadingSettings : ScriptableObject
     [Tooltip("준비가 빨리 끝나도 로딩 화면을 보여 주는 최소 시간(초). 준비가 더 오래 걸리면 끝날 때까지 기다린다.")]
     [SerializeField, Min(0f)] private float minTime = 2.5f;
 
+    [Tooltip("다음 스테이지로 갈 때 플레이어가 계단을 다 올라가는 최소 시간(초)")]
+    [SerializeField, Min(0f)] private float climbTime = 4f;
+
     [Tooltip("로딩 화면이 나타나고 사라지는 데 걸리는 시간(초)")]
     [SerializeField, Min(0.01f)] private float fadeTime = 0.4f;
 
@@ -21,6 +24,7 @@ public class LoadingSettings : ScriptableObject
     private int lastTip = -1;
 
     public float MinTime => minTime;
+    public float ClimbTime => climbTime;
     public float FadeTime => fadeTime;
     public float MaxWaitTime => maxWaitTime;
 

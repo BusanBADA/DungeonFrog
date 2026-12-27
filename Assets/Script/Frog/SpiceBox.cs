@@ -33,7 +33,7 @@ public class SpiceBox : MonoBehaviour, IInteractable
 
     private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
 
-    private SpicePouch pouch;
+    private ItemPicture pouch;
     private bool isMoving;
 
     public ItemType Spice => spice;
@@ -96,7 +96,8 @@ public class SpiceBox : MonoBehaviour, IInteractable
         openModel.SetActive(true);
         GameSoundPlayer.PlayAt(GameSound.ChestOpen, transform.position);
 
-        pouch = SpicePouch.Create(spice, transform, transform.position + Vector3.up * pouchStartHeight);
+        pouch = ItemPicture.Create(spice, transform, transform.position + Vector3.up * pouchStartHeight,
+            ItemPicture.SpiceSize);
         AlbumData.UnlockIngredient(spice);
 
         for (float elapsed = 0f; elapsed < riseTime; elapsed += Time.deltaTime)

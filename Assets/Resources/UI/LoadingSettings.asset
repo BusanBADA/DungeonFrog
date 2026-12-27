@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: LoadingSettings
   m_EditorClassIdentifier: Assembly-CSharp::LoadingSettings
   minTime: 2.5
+  climbTime: 4
   fadeTime: 0.4
   maxWaitTime: 15
   tips:

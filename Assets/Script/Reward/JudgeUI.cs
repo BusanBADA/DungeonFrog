@@ -128,7 +128,8 @@ public class JudgeUI : MonoBehaviour
 
         // 통과했는지는 결과창에서 알게 되도록, 침묵과 한마디는 항상 나온다.
         ShowOnly(null);
-        yield return scoldUI.Play(frog, lines, lines.PickVerdict(result), GetVoice(result), !passed);
+        yield return scoldUI.Play(frog, lines, lines.PickVerdict(result), GetVoice(result), !passed,
+            result.IsPerfect);
 
         eatView.Dim();
         ShowResult(result, frog, dish);
@@ -278,6 +279,7 @@ public class JudgeUI : MonoBehaviour
             ? "저장하지 못했습니다. 게임을 끄면 이번 보상이 사라집니다."
             : $"{offered[index].displayName}: 바로 적용되었습니다.";
 
+        nextButton.interactable = true;
         nextButton.gameObject.SetActive(true);
         GameSoundPlayer.Play(GameSound.RewardPick);
     }
@@ -285,10 +287,15 @@ public class JudgeUI : MonoBehaviour
     // 씬을 새로 열어 HP, 스태미나, 몬스터를 처음 상태로 돌리고 인벤토리, 보관대, 가마솥을 비운다 (기획서 2.2).
     private void GoToNextStage()
     {
-        // 보상 화면은 로딩 화면에 덮인 뒤 씬과 함께 없어진다.
-        IsOpen = false;
-        UIFocus.Reset();
-        LoadingScreen.Load(SceneManager.GetActiveScene().name);
+        nextButton.interactable = false;
+
+        // 보상 화면은 애니메이션과 로딩 화면에 덮인 뒤 씬과 함께 없어진다.
+        NextStageCutscene.Play(() =>
+        {
+            IsOpen = false;
+            UIFocus.Reset();
+            LoadingScreen.Load(SceneManager.GetActiveScene().name, true);
+        });
     }
 
     // 실패하면 GameOverUI가 이어서 시간을 멈춰 두므로 여기에서 시간을 다시 흐르게 하지 않는다.

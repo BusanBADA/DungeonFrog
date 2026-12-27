@@ -9,6 +9,7 @@ using UnityEngine.UI;
 /// 게임을 시작하거나 다음 스테이지로 갈 때의 로딩 화면 (기획서 1.6의 UI_LOADING).
 /// LoadingScreen.Load(씬 이름)을 부르면 화면을 덮고, 맵과 플레이어가 준비된 뒤에 걷힌다.
 /// 덮여 있는 동안 게임 시간과 조작이 멈춘다. 시간과 도움말은 LoadingSettings,
+/// 다음 스테이지로 갈 때는 가마솥 대신 플레이어가 계단을 올라가는 장면을 보여 준다.
 /// 모양은 Assets/Resources/Prefabs/UI/LoadingScreen 프리팹에서 바꾼다.
 /// </summary>
 public class LoadingScreen : MonoBehaviour
@@ -34,11 +35,26 @@ public class LoadingScreen : MonoBehaviour
     [SerializeField, Min(0.1f)] private float steamTime = 2.4f;
     [SerializeField, Range(0f, 1f)] private float steamAlpha = 0.35f;
 
+    [Header("계단 올라가기 (다음 스테이지로 갈 때)")]
+    [Tooltip("평소에 보이는 가마솥 그림")]
+    [SerializeField] private GameObject potArt;
+    [SerializeField] private GameObject climbArt;
+    [SerializeField] private Image climber;
+    [Tooltip("계단 두 칸을 올라가는 그림들. 순서대로 반복한다.")]
+    [SerializeField] private Sprite[] climbSprites;
+    [Tooltip("올라가는 계단 수")]
+    [SerializeField, Min(1)] private int stairCount = 11;
+    [Tooltip("계단 한 칸의 너비와 높이. UI_LOADING_STAIRS 그림에 맞춘다.")]
+    [SerializeField] private Vector2 stairSize = new Vector2(90f, 42f);
+
     private static LoadingScreen instance;
 
     private Vector2[] steamPositions;
     private float shownProgress;
     private bool isCovering;
+    private bool isClimbing;
+    private Vector2 climbStart;
+    private int climbFrame;
 
     /// <summary>화면이 덮여 있는 동안 true. 걷히기 시작하면 false.</summary>
     public static bool IsLoading => instance != null && instance.isCovering;
@@ -46,8 +62,11 @@ public class LoadingScreen : MonoBehaviour
     /// <summary>걷히는 동안까지 포함해 화면에 조금이라도 보이면 true.</summary>
     public static bool IsVisible => instance != null;
 
-    /// <summary>로딩 화면을 띄우고 씬을 연다. 이미 로딩 중이면 아무 일도 하지 않는다.</summary>
-    public static void Load(string sceneName)
+    /// <summary>
+    /// 로딩 화면을 띄우고 씬을 연다. 이미 로딩 중이면 아무 일도 하지 않는다.
+    /// climbStairs가 true면 플레이어가 위층으로 올라가는 장면을 보여 준다.
+    /// </summary>
+    public static void Load(string sceneName, bool climbStairs = false)
     {
         if (IsLoading)
             return;
@@ -68,12 +87,16 @@ public class LoadingScreen : MonoBehaviour
         instance = Instantiate(prefab);
         DontDestroyOnLoad(instance.gameObject);
         instance.isCovering = true;
+        instance.isClimbing = climbStairs;
+        instance.potArt.SetActive(!climbStairs);
+        instance.climbArt.SetActive(climbStairs);
         instance.StartCoroutine(instance.LoadRoutine(sceneName));
     }
 
     private void Awake()
     {
         steamPositions = System.Array.ConvertAll(steams, steam => steam.rectTransform.anchoredPosition);
+        climbStart = climber.rectTransform.anchoredPosition;
         group.alpha = 0f;
         SetBar(0f);
         Animate();
@@ -168,18 +191,42 @@ public class LoadingScreen : MonoBehaviour
     // 막대는 실제 진행과 최소 시간 중 느린 쪽을 따라가므로 준비가 끝나기 전에 다 차지 않는다.
     private void UpdateBar(float progress, float startTime)
     {
-        float timeProgress = settings.MinTime > 0f
-            ? (Time.realtimeSinceStartup - startTime) / settings.MinTime
-            : 1f;
+        float minTime = isClimbing ? settings.ClimbTime : settings.MinTime;
+        float timeProgress = minTime > 0f ? (Time.realtimeSinceStartup - startTime) / minTime : 1f;
+
+        // 맵을 만드느라 멈춘 뒤에 플레이어가 계단을 뛰어오르지 않게, 올라갈 때는 천천히 따라잡는다.
+        float speed = isClimbing && minTime > 0f ? 1.3f / minTime : 2f;
 
         float target = Mathf.Clamp01(Mathf.Min(progress, timeProgress));
-        SetBar(Mathf.MoveTowards(shownProgress, target, SmoothDeltaTime * 2f));
+        SetBar(Mathf.MoveTowards(shownProgress, target, SmoothDeltaTime * speed));
     }
 
     private void SetBar(float progress)
     {
         shownProgress = progress;
         barFill.anchorMax = new Vector2(progress, 1f);
+
+        if (isClimbing)
+            Climb(progress);
+    }
+
+    // 디딘 발이 미끄러지지 않게 그림이 바뀔 때만 그만큼 옮긴다.
+    private void Climb(float progress)
+    {
+        int framesPerStair = climbSprites.Length / 2;
+        int lastFrame = stairCount * framesPerStair;
+        int frame = Mathf.FloorToInt(progress * lastFrame);
+
+        climber.sprite = climbSprites[frame % climbSprites.Length];
+        climber.rectTransform.anchoredPosition = climbStart + stairSize * ((float)frame / framesPerStair);
+
+        // 마지막 칸에서는 문의 빛 속으로 사라진다.
+        climber.color = new Color(1f, 1f, 1f, Mathf.Clamp01((lastFrame - frame) / (float)framesPerStair));
+
+        if (frame / framesPerStair != climbFrame / framesPerStair)
+            GameSoundPlayer.Play(GameSound.Footstep);
+
+        climbFrame = frame;
     }
 
     private void Animate()

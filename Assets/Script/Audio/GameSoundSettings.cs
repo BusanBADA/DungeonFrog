@@ -44,6 +44,9 @@ public enum GameSound
     RewardPick,
     SageMunch,
     ChestOpen,
+    SagePraise,
+    SageSnore,
+    StageStairs,
 }
 
 /// <summary>
@@ -98,6 +101,10 @@ public class GameSoundSettings : ScriptableObject
     [SerializeField] private AudioClip sageAngry;
     [Tooltip("잡탕")]
     [SerializeField] private AudioClip sageMixed;
+    [Tooltip("완벽한 요리를 칭찬하는 한마디가 나올 때의 트럼펫")]
+    [SerializeField] private AudioClip sagePraise;
+    [Tooltip("침묵이 끝나고 한마디가 나올 때까지 반복하는 드럼롤 음악")]
+    [SerializeField] private AudioClip judgeRollMusic;
     [SerializeField] private AudioClip stageClear;
     [SerializeField] private AudioClip rewardAppear;
     [SerializeField] private AudioClip rewardPick;
@@ -107,6 +114,12 @@ public class GameSoundSettings : ScriptableObject
     [SerializeField] private AudioClip deathWolf;
     [SerializeField] private AudioClip deathMerman;
     [SerializeField] private AudioClip deathTreant;
+
+    [Header("다음 스테이지로 가는 애니메이션")]
+    [Tooltip("현자가 드러누워 자는 소리")]
+    [SerializeField] private AudioClip sageSnore;
+    [Tooltip("숨어 있던 위층 계단이 드러나는 소리")]
+    [SerializeField] private AudioClip stageStairs;
 
     [Header("보관대, 가마솥")]
     [SerializeField] private AudioClip storagePut;
@@ -150,6 +163,7 @@ public class GameSoundSettings : ScriptableObject
     public string TitleSceneName => titleSceneName;
     public AudioClip TitleMusic => titleMusic;
     public AudioClip HubMusic => hubMusic;
+    public AudioClip JudgeRollMusic => judgeRollMusic;
     public AudioClip DungeonMusic => dungeonMusic;
     public AudioClip HubAmbience => hubAmbience;
     public AudioClip DungeonAmbience => dungeonAmbience;
@@ -202,13 +216,16 @@ public class GameSoundSettings : ScriptableObject
             case GameSound.RewardPick: return rewardPick;
             case GameSound.SageMunch: return sageMunch;
             case GameSound.ChestOpen: return chestOpen;
+            case GameSound.SagePraise: return sagePraise;
+            case GameSound.SageSnore: return sageSnore;
+            case GameSound.StageStairs: return stageStairs;
             default: return null;
         }
     }
 
     public AudioMixerGroup GetOutput(GameSound sound)
     {
-        bool isVoice = sound == GameSound.SageSpeak ||
+        bool isVoice = sound == GameSound.SageSpeak || sound == GameSound.SageSnore ||
             sound >= GameSound.GroanA && sound <= GameSound.GroanD ||
             sound >= GameSound.SageDelight && sound <= GameSound.SageMixed;
         return isVoice ? voiceOutput : objectsOutput;

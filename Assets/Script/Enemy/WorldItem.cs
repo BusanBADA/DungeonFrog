@@ -19,8 +19,10 @@ public class WorldItem : MonoBehaviour, IHoldInteractable
     }
 
     [Header("Visual")]
-    [Tooltip("재료별로 보여 줄 모델. 없는 재료는 기본 모양(공)으로 보인다.")]
+    [Tooltip("재료별로 보여 줄 3D 모델. 없는 재료는 2D 그림으로 보인다. 보관대도 이 목록을 쓴다.")]
     [SerializeField] private ItemVisual[] visuals;
+    [Tooltip("2D 그림으로 보이는 재료의 높이(m)")]
+    [SerializeField, Min(0.1f)] private float pictureSize = 0.6f;
 
     private GameObject visual;
     private bool alreadyGathered;
@@ -57,26 +59,26 @@ public class WorldItem : MonoBehaviour, IHoldInteractable
         if (visual != null)
             Destroy(visual);
 
-        bool isSpice = SpiceItems.IsSpice(itemType);
-        GameObject prefab = FindVisualPrefab();
+        visual = CreateVisual(FindFloorPoint());
 
+        // 모델도 그림도 없으면 기본 모양(공)으로 보인다.
         if (TryGetComponent(out MeshRenderer placeholder))
-            placeholder.enabled = prefab == null && !isSpice;
+            placeholder.enabled = visual == null;
 
-        if (isSpice)
-        {
-            // 향신료는 모델 대신 플레이어를 향하는 2D 주머니로 보인다.
-            Vector3 center = FindFloorPoint() + Vector3.up * (SpicePouch.Size * 0.5f);
-            visual = SpicePouch.Create(itemType, transform, center).gameObject;
+        if (visual != null)
             FitPickupRange();
-            return;
-        }
+    }
 
-        if (prefab == null)
-            return;
+    private GameObject CreateVisual(Vector3 floor)
+    {
+        GameObject model = FindModel(itemType);
 
-        visual = Instantiate(prefab, FindFloorPoint(), transform.rotation, transform);
-        FitPickupRange();
+        if (model != null)
+            return Instantiate(model, floor, transform.rotation, transform);
+
+        float size = SpiceItems.IsSpice(itemType) ? ItemPicture.SpiceSize : pictureSize;
+        ItemPicture picture = ItemPicture.Create(itemType, transform, floor + Vector3.up * (size * 0.5f), size);
+        return picture != null ? picture.gameObject : null;
     }
 
     /// <summary>모델의 어느 부분을 조준해도 주울 수 있게 한다. 원래 범위보다 좁히지는 않는다.</summary>
@@ -94,13 +96,14 @@ public class WorldItem : MonoBehaviour, IHoldInteractable
         range.radius = Mathf.Max(range.radius, extents.x, extents.y, extents.z);
     }
 
-    private GameObject FindVisualPrefab()
+    /// <summary>재료의 3D 모델 프리팹. 없으면 null.</summary>
+    public GameObject FindModel(ItemType item)
     {
         if (visuals != null)
         {
             foreach (ItemVisual entry in visuals)
             {
-                if (entry.item == itemType)
+                if (entry.item == item)
                     return entry.prefab;
             }
         }

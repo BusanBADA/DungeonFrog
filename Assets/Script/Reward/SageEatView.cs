@@ -6,6 +6,7 @@ using UnityEngine.UI;
 
 /// <summary>
 /// 요리를 바친 뒤 현자를 정면 아래에서 올려다보는 화면. 요리를 받아 쩝쩝 먹는 동안 보여 준다.
+/// 이어지는 대사를 넘길 때마다 얼굴로 한 단계씩 다가간다(CloseIn).
 /// 카메라를 따로 만들어 이 화면에만 그리므로 플레이어의 시점은 바뀌지 않는다.
 /// 카메라 위치는 현자의 크기를 기준으로 정해서 방이나 현자의 크기가 바뀌어도 맞는다.
 /// </summary>
@@ -24,6 +25,15 @@ public class SageEatView : MonoBehaviour
     [Tooltip("바라보는 곳의 높이. 0은 현자의 맨 아래, 1은 맨 위")]
     [SerializeField, Range(0f, 1f)] private float lookHeight = 0.62f;
     [SerializeField, Range(20f, 100f)] private float fieldOfView = 75f;
+    [Header("얼굴 클로즈업")]
+    [Tooltip("다 다가갔을 때 현자 한가운데에서 카메라까지의 거리. 현자 너비의 절반이 1이다.")]
+    [SerializeField, Min(0.5f)] private float closeDistance = 1.35f;
+    [Tooltip("다 다가갔을 때 카메라의 높이. 0은 현자의 맨 아래, 1은 맨 위")]
+    [SerializeField, Range(0f, 1f)] private float closeHeight = 0.5f;
+    [Tooltip("다 다가갔을 때 바라보는 곳의 높이. 낮출수록 얼굴이 자막 위로 올라간다.")]
+    [SerializeField, Range(0f, 1f)] private float closeLookHeight = 0.525f;
+    [SerializeField, Range(20f, 100f)] private float closeFieldOfView = 32f;
+
     [Tooltip("결과와 보상 창이 뜬 동안 화면을 어둡게 하는 색")]
     [SerializeField] private Color dimColor = new Color(0.4f, 0.4f, 0.4f);
 
@@ -47,9 +57,42 @@ public class SageEatView : MonoBehaviour
     private Camera view;
     private RenderTexture picture;
 
+    private Pose widePose;
+    private Pose closePose;
+    private float closeness; // 0 온몸, 1 얼굴
+    private float closeFrom;
+    private float closeTo;
+    private float closeTime;
+    private float closeElapsed;
+    private Vector3 shake;
+
     private void OnDestroy()
     {
         Release();
+    }
+
+    private void LateUpdate()
+    {
+        if (view == null)
+            return;
+
+        closeElapsed += Time.unscaledDeltaTime;
+        float progress = closeTime > 0f ? Mathf.Clamp01(closeElapsed / closeTime) : 1f;
+        closeness = Mathf.Lerp(closeFrom, closeTo, Mathf.SmoothStep(0f, 1f, progress));
+
+        view.fieldOfView = Mathf.Lerp(fieldOfView, closeFieldOfView, closeness);
+        view.transform.SetPositionAndRotation(
+            Vector3.Lerp(widePose.position, closePose.position, closeness) + shake,
+            Quaternion.Slerp(widePose.rotation, closePose.rotation, closeness));
+    }
+
+    /// <summary>time초 동안 얼굴로 다가간다. amount는 0이면 처음 화면, 1이면 얼굴이 꽉 차는 화면.</summary>
+    public void CloseIn(float amount, float time)
+    {
+        closeFrom = closeness;
+        closeTo = amount;
+        closeTime = time;
+        closeElapsed = 0f;
     }
 
     /// <summary>요리를 받아 다 먹을 때까지 기다린다. 게임 시간이 멈춰 있어도 진행된다.</summary>
@@ -94,20 +137,18 @@ public class SageEatView : MonoBehaviour
 
     private IEnumerator RageRoutine(Transform body)
     {
-        Transform eye = view.transform;
         Vector3 bodyScale = body.localScale;
-        Vector3 eyePosition = eye.position;
 
         for (float time = 0f; time < rageTime; time += Time.unscaledDeltaTime)
         {
             float strength = 1f - time / rageTime;
             body.localScale = bodyScale * (1f + rageSwell * Mathf.Sin(Mathf.PI * time / rageTime));
-            eye.position = eyePosition + Random.insideUnitSphere * (rageShake * strength);
+            shake = Random.insideUnitSphere * (rageShake * strength);
             yield return null;
         }
 
         body.localScale = bodyScale;
-        eye.position = eyePosition;
+        shake = Vector3.zero;
     }
 
     /// <summary>결과 글자가 잘 보이게 어둡게 한다. 현자는 뒤에 그대로 보인다.</summary>
@@ -156,14 +197,18 @@ public class SageEatView : MonoBehaviour
 
         picture = new RenderTexture(Screen.width, Screen.height, 24);
         view.targetTexture = picture;
-        Place(view.transform, frog);
+        Place(frog);
+        closeness = 0f;
+        shake = Vector3.zero;
+        CloseIn(0f, 0f);
+        LateUpdate();
 
         screen.texture = picture;
         screen.color = Color.white;
         gameObject.SetActive(true);
     }
 
-    private void Place(Transform eye, Frog frog)
+    private void Place(Frog frog)
     {
         Bounds body = frog.GetComponentInChildren<Renderer>().bounds;
         Vector3 front = frog.Front;
@@ -173,8 +218,17 @@ public class SageEatView : MonoBehaviour
         // 현자의 발밑 받침대나 바닥보다 아래로 내려가지 않게 한다.
         place.y = GetFloorHeight(place, body, frog) + height;
 
-        eye.position = place;
-        eye.LookAt(new Vector3(body.center.x, Mathf.Lerp(body.min.y, body.max.y, lookHeight), body.center.z));
+        widePose = LookAt(place, body, lookHeight);
+
+        Vector3 closePlace = body.center + front * (radius * closeDistance);
+        closePlace.y = Mathf.Lerp(body.min.y, body.max.y, closeHeight);
+        closePose = LookAt(closePlace, body, closeLookHeight);
+    }
+
+    private static Pose LookAt(Vector3 place, Bounds body, float height)
+    {
+        Vector3 target = new Vector3(body.center.x, Mathf.Lerp(body.min.y, body.max.y, height), body.center.z);
+        return new Pose(place, Quaternion.LookRotation(target - place));
     }
 
     private static float GetFloorHeight(Vector3 place, Bounds body, Frog frog)

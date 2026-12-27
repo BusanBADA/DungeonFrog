@@ -18,6 +18,9 @@ public class BackgroundSoundPlayer : MonoBehaviour
     // 씬을 여느라 화면이 멈추면 줄어들던 소리도 멈춰 길게 남으므로, 로딩 화면이 다 덮이기 전에 끈다.
     private const float LoadingFadeTime = 0.3f;
 
+    // 드럼롤은 대사에 맞춰 바로 시작하고 바로 멎어야 한다.
+    private const float JudgeFadeTime = 0.15f;
+
     /// <summary>씬이 열려 처음 자리를 잡았을 때와 안전 구역과 던전 사이를 넘었을 때 부른다. 안전 구역이면 true.</summary>
     public static event Action<bool> AreaEntered;
 
@@ -30,6 +33,7 @@ public class BackgroundSoundPlayer : MonoBehaviour
     private PlayerController player;
     private Room currentRoom;
     private float nextCheckTime;
+    private bool isJudging;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Create()
@@ -47,6 +51,11 @@ public class BackgroundSoundPlayer : MonoBehaviour
         created.settings = settings;
         created.music = new LoopChannel(holder, settings.MusicOutput);
         created.ambience = new LoopChannel(holder, settings.AmbienceOutput);
+
+        // 드럼롤이 늦게 시작하지 않게 미리 읽는다.
+        if (settings.JudgeRollMusic != null)
+            settings.JudgeRollMusic.LoadAudioData();
+
         created.HandleSceneLoaded(SceneManager.GetActiveScene(), LoadSceneMode.Single);
     }
 
@@ -58,6 +67,35 @@ public class BackgroundSoundPlayer : MonoBehaviour
 
         instance.music.SetClip(null);
         instance.ambience.SetClip(null);
+    }
+
+    /// <summary>방 음악을 멈추고 심사 드럼롤을 반복한다.</summary>
+    public static void PlayJudgeRoll()
+    {
+        if (instance == null)
+            return;
+
+        instance.isJudging = true;
+        instance.music.SetClip(instance.settings.JudgeRollMusic);
+    }
+
+    /// <summary>드럼롤을 뚝 멈춘다. ResumeRoomMusic을 부를 때까지 음악 없이 조용하다.</summary>
+    public static void StopJudgeRoll()
+    {
+        if (instance != null)
+            instance.music.SetClip(null);
+    }
+
+    /// <summary>심사 동안 멈춘 방 음악을 다시 튼다.</summary>
+    public static void ResumeRoomMusic()
+    {
+        if (instance == null || !instance.isJudging)
+            return;
+
+        instance.isJudging = false;
+
+        if (instance.currentRoom != null)
+            instance.music.SetClip(instance.GetRoomMusic(instance.currentRoom));
     }
 
     private void OnEnable()
@@ -78,6 +116,7 @@ public class BackgroundSoundPlayer : MonoBehaviour
         player = null;
         currentRoom = null;
         nextCheckTime = 0f;
+        isJudging = false;
 
         music.SetClip(scene.name == settings.TitleSceneName ? settings.TitleMusic : null);
         ambience.SetClip(null);
@@ -92,7 +131,7 @@ public class BackgroundSoundPlayer : MonoBehaviour
         }
 
         float fadeTime = LoadingScreen.IsLoading ? LoadingFadeTime : settings.CrossfadeTime;
-        music.Update(fadeTime);
+        music.Update(isJudging ? JudgeFadeTime : fadeTime);
         ambience.Update(fadeTime);
     }
 
@@ -123,7 +162,7 @@ public class BackgroundSoundPlayer : MonoBehaviour
         bool crossedGate = !isFirstRoom && currentRoom.IsSafeRoom != room.IsSafeRoom;
         currentRoom = room;
 
-        music.SetClip(room.IsSafeRoom ? settings.HubMusic : settings.DungeonMusic);
+        music.SetClip(GetRoomMusic(room));
         ambience.SetClip(room.IsSafeRoom ? settings.HubAmbience : settings.DungeonAmbience);
 
         if (crossedGate)
@@ -131,6 +170,11 @@ public class BackgroundSoundPlayer : MonoBehaviour
 
         if (isFirstRoom || crossedGate)
             AreaEntered?.Invoke(room.IsSafeRoom);
+    }
+
+    private AudioClip GetRoomMusic(Room room)
+    {
+        return room.IsSafeRoom ? settings.HubMusic : settings.DungeonMusic;
     }
 
     private static Room FindRoom(Vector3 position)
