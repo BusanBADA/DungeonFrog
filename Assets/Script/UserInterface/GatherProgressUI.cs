@@ -3,11 +3,13 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// 씬에 배치된 Canvas의 조준점 주변 원형 채집 게이지.
+/// 조준점 아래에서 왼쪽부터 차오르는 채집 막대 (기획서 2.2의 UI_GATHER_PROGRESS). 재료를 먹을 때도 글자만 바꿔 쓴다.
+/// 모양과 크기는 Assets/Resources/Prefabs/UI/GatherProgressUI 프리팹에서 바꾼다.
 /// </summary>
 public class GatherProgressUI : MonoBehaviour
 {
-    [Header("UI References")]
+    private const string PrefabPath = "Prefabs/UI/GatherProgressUI";
+
     [SerializeField] private GameObject content;
     [Tooltip("왼쪽부터 채워지는 막대")]
     [SerializeField] private Image fill;
@@ -21,50 +23,60 @@ public class GatherProgressUI : MonoBehaviour
 
     private static GatherProgressUI instance;
 
-    private void Awake()
+    private TMP_Text otherLabel;
+
+    /// <summary>progress는 0에서 1까지. label을 넘기면 "채집중..." 그림 대신 그 글자를 보여 준다.</summary>
+    public static void Show(float progress, string label = null)
     {
-        instance = this;
-
-        if (content != null)
-            content.SetActive(false);
-
-        if (fill != null)
-            fill.fillAmount = 0f;
-    }
-
-    private void OnDestroy()
-    {
-        if (instance == this)
-            instance = null;
-    }
-
-    public static void Show(float progress)
-    {
-        if (instance == null)
-        {
-            Debug.LogError("[GatherProgressUI] 씬에서 GatherProgressUI를 찾을 수 없습니다.");
+        if (instance == null && !Create())
             return;
-        }
 
-        if (instance.content == null || instance.fill == null)
-        {
-            Debug.LogError("[GatherProgressUI] Content 또는 Fill이 연결되지 않았습니다.");
-            return;
-        }
-
-        instance.fill.fillAmount = Mathf.Clamp01(progress);
+        instance.fill.fillAmount = Mathf.Lerp(instance.sidePadding, 1f - instance.sidePadding, progress);
+        instance.SetLabel(label);
         instance.content.SetActive(true);
     }
 
     public static void Hide()
     {
-        if (instance == null)
-            return;
-
-        if (instance.content != null)
+        if (instance != null)
             instance.content.SetActive(false);
+    }
 
-        if (instance.fill != null)
-            instance.fill.fillAmount = 0f;
+    private void SetLabel(string label)
+    {
+        bool isGathering = string.IsNullOrEmpty(label);
+        gatherLabel.enabled = isGathering;
+
+        if (otherLabel == null)
+        {
+            if (isGathering)
+                return;
+
+            otherLabel = new GameObject("OtherLabel", typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
+            otherLabel.rectTransform.SetParent(gatherLabel.transform.parent, false);
+            otherLabel.rectTransform.anchoredPosition = gatherLabel.rectTransform.anchoredPosition;
+            otherLabel.rectTransform.sizeDelta = new Vector2(400f, 40f);
+            otherLabel.font = font;
+            otherLabel.fontSize = 30f;
+            otherLabel.alignment = TextAlignmentOptions.Center;
+            otherLabel.raycastTarget = false;
+        }
+
+        otherLabel.enabled = !isGathering;
+        otherLabel.text = label;
+    }
+
+    private static bool Create()
+    {
+        GatherProgressUI prefab = Resources.Load<GatherProgressUI>(PrefabPath);
+
+        if (prefab == null)
+        {
+            Debug.LogError($"[GatherProgressUI] Resources/{PrefabPath} 가 없습니다.");
+            return false;
+        }
+
+        instance = Instantiate(prefab);
+        return true;
     }
 }
