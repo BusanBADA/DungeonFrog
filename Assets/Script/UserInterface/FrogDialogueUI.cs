@@ -1,6 +1,7 @@
 
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 public class FrogDialogueUI : MonoBehaviour
@@ -22,13 +23,13 @@ public class FrogDialogueUI : MonoBehaviour
     private void Awake()
     {
         if (interactionPrompt == null)
-            Debug.LogError("[FrogDialogueUI] InteractionPrompt∞° ∫ÒæÓ ¿÷Ω¿¥œ¥Ÿ.");
+            Debug.LogError("[FrogDialogueUI] InteractionPromptÍ∞Ä ÎπÑÏñ¥ ÏûàÏäµÎãàÎã§.");
 
         if (dialoguePanel == null)
-            Debug.LogError("[FrogDialogueUI] DialoguePanel¿Ã ∫ÒæÓ ¿÷Ω¿¥œ¥Ÿ.");
+            Debug.LogError("[FrogDialogueUI] DialoguePanelÏù¥ ÎπÑÏñ¥ ÏûàÏäµÎãàÎã§.");
 
         if (confirmButton == null)
-            Debug.LogError("[FrogDialogueUI] ConfirmButton¿Ã ∫ÒæÓ ¿÷Ω¿¥œ¥Ÿ.");
+            Debug.LogError("[FrogDialogueUI] ConfirmButtonÏù¥ ÎπÑÏñ¥ ÏûàÏäµÎãàÎã§.");
 
         if (interactionPrompt != null)
             interactionPrompt.SetActive(false);
@@ -38,12 +39,23 @@ public class FrogDialogueUI : MonoBehaviour
 
         if (confirmButton != null)
         {
-            confirmButton.onClick.RemoveListener(Close);
-            confirmButton.onClick.AddListener(Close);
+            confirmButton.onClick.RemoveListener(Confirm);
+            confirmButton.onClick.AddListener(Confirm);
         }
     }
 
-    // ªÛ»£¿€øÎ æ»≥ª «•Ω√
+    private void OnDestroy()
+    {
+        UIFocus.Close(this);
+    }
+
+    private void Update()
+    {
+        if (IsDialogueOpen && UIFocus.IsTop(this) && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+            Close();
+    }
+
+    // ÏÉÅÌò∏ÏûëÏö© ÏïàÎÇ¥ ÌëúÏãú
     public void SetInteractionPrompt(string message)
     {
         if (interactionPrompt == null)
@@ -59,12 +71,6 @@ public class FrogDialogueUI : MonoBehaviour
             interactionPromptText.text = message;
 
         interactionPrompt.SetActive(true);
-    }
-
-    // ±‚¡∏ »£√‚∞˙¿« »£»Øº∫ ¿Ø¡ˆ
-    public void SetInteractionPrompt(bool visible)
-    {
-        SetInteractionPrompt(visible ? "E - ªÛ»£¿€øÎ" : null);
     }
 
     public void Open(Frog frog)
@@ -85,17 +91,20 @@ public class FrogDialogueUI : MonoBehaviour
             frog.GreetingMessage + "\n\n" +
             frog.RequestMessage;
 
-        Cursor.lockState = CursorLockMode.None;
-        Cursor.visible = true;
+        UIFocus.Open(this);
+
+        GameSoundPlayer.PlayAt(GameSound.SageSpeak, frog.transform.position);
+    }
+
+    private void Confirm()
+    {
+        UISoundPlayer.Play(UISoundType.Click);
+        Close();
     }
 
     public void Close()
     {
-        if (currentFrog != null)
-        {
-            currentFrog.EndDialogue();
-            currentFrog = null;
-        }
+        currentFrog = null;
 
         if (dialoguePanel != null)
             dialoguePanel.SetActive(false);
@@ -103,7 +112,6 @@ public class FrogDialogueUI : MonoBehaviour
         if (interactionPrompt != null)
             interactionPrompt.SetActive(false);
 
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
+        UIFocus.Close(this);
     }
 }

@@ -5,7 +5,7 @@ using UnityEngine;
 public abstract class EnemyBase : MonoBehaviour
 {
     [Header("Enemy Stats")]
-    [SerializeField] private float maxHealth = 100f;
+    [SerializeField] private float maxHealth = 50f;
 
     public float CurrentHealth { get; private set; }
 
@@ -14,6 +14,9 @@ public abstract class EnemyBase : MonoBehaviour
     public bool IsDead { get; private set; }
 
     public event Action<EnemyBase> OnDied;
+
+    /// <summary>죽을 때 나는 소리. 몬스터 종류마다 정한다.</summary>
+    protected virtual GameSound DeathSound => GameSound.None;
 
     protected virtual void Awake()
     {
@@ -44,10 +47,11 @@ public abstract class EnemyBase : MonoBehaviour
             return;
 
         IsDead = true;
+        GameSoundPlayer.PlayAt(DeathSound, transform.position);
 
         OnDied?.Invoke(this);
 
-        Debug.Log($"[Enemy] {name} ���");
+        Debug.Log($"[Enemy] {name} 사망");
 
         Destroy(gameObject);
     }

@@ -31,7 +31,7 @@ public class InventoryUI : MonoBehaviour
 
     [Header("World Item")]
     [SerializeField] private WorldItem worldItemPrefab;
-    [SerializeField] private float dropDistance = 1.5f;
+    [SerializeField] private float dropDistance = 0.7f;
     [SerializeField] private float dropHeight = 0.5f;
 
     [Header("Slot UI")]
@@ -53,7 +53,7 @@ public class InventoryUI : MonoBehaviour
             selectedSlotIndex, 0, PlayerInventory.MaxSlots - 1
         );
 
-        // ¸¶¿ì½º ¹öÆ° Å¬¸¯ ±â´É Á¦°Å
+        // ë§ˆìš°ìŠ¤ ë²„íŠ¼ í´ë¦­ ê¸°ëŠ¥ ì œê±°
         foreach (InventorySlotUI slot in slots)
         {
             if (slot != null && slot.button != null)
@@ -78,10 +78,11 @@ public class InventoryUI : MonoBehaviour
         if (inventory == null)
             TryFindInventory();
 
-        if (!inputEnabled)
+        if (UIFocus.BlocksInput)
             return;
 
         HandleKeyboardInput();
+        HandleMouseWheel();
     }
 
     private void OnDisable()
@@ -106,7 +107,7 @@ public class InventoryUI : MonoBehaviour
 
         BindInventory();
 
-        Debug.Log("[InventoryUI] ÇÃ·¹ÀÌ¾î ÀÎº¥Åä¸® ¿¬°á ¿Ï·á");
+        Debug.Log("[InventoryUI] í”Œë ˆì´ì–´ ì¸ë²¤í† ë¦¬ ì—°ê²° ì™„ë£Œ");
     }
 
     private void BindInventory()
@@ -125,7 +126,7 @@ public class InventoryUI : MonoBehaviour
         if (Keyboard.current == null)
             return;
 
-        // ¼ıÀÚÅ° 1~5·Î ½½·Ô ¼±ÅÃ
+        // ìˆ«ìí‚¤ 1~5ë¡œ ìŠ¬ë¡¯ ì„ íƒ
         if (Keyboard.current.digit1Key.wasPressedThisFrame)
             SelectSlot(0);
 
@@ -141,18 +142,34 @@ public class InventoryUI : MonoBehaviour
         else if (Keyboard.current.digit5Key.wasPressedThisFrame)
             SelectSlot(4);
 
-        // QÅ°·Î ¾ÆÀÌÅÛ ¹ö¸®±â
-        if (Keyboard.current.qKey.wasPressedThisFrame)
+        // Gí‚¤ë¡œ ì•„ì´í…œ ë²„ë¦¬ê¸°
+        if (Keyboard.current.gKey.wasPressedThisFrame)
             DropSelectedItem();
+    }
+
+    // íœ ì„ ë‚´ë¦¬ë©´ ë‹¤ìŒ ì¹¸, ì˜¬ë¦¬ë©´ ì´ì „ ì¹¸
+    private void HandleMouseWheel()
+    {
+        if (Mouse.current == null)
+            return;
+
+        float scroll = Mouse.current.scroll.ReadValue().y;
+
+        if (scroll == 0f)
+            return;
+
+        int step = scroll < 0f ? 1 : PlayerInventory.MaxSlots - 1;
+        SelectSlot((selectedSlotIndex + step) % PlayerInventory.MaxSlots);
     }
 
     private void SelectSlot(int index)
     {
+        if (index != selectedSlotIndex)
+            UISoundPlayer.Play(UISoundType.Focus);
+
         selectedSlotIndex = index;
 
         RefreshUI();
-
-        Debug.Log($"[InventoryUI] ½½·Ô {index + 1} ¼±ÅÃ");
     }
 
     private void DropSelectedItem()
@@ -163,46 +180,38 @@ public class InventoryUI : MonoBehaviour
         if (worldItemPrefab == null)
         {
             Debug.LogError(
-                "[InventoryUI] WorldItem PrefabÀÌ ¼³Á¤µÇÁö ¾Ê¾Ò½À´Ï´Ù."
+                "[InventoryUI] WorldItem Prefabì´ ì„¤ì •ë˜ì§€ ì•Šì•˜ìŠµë‹ˆë‹¤."
             );
             return;
         }
 
-        InventoryItem item =
-            inventory.GetItemAt(selectedSlotIndex);
+        ItemType item = inventory.RemoveAt(selectedSlotIndex);
 
-        if (item == null)
-        {
-            Debug.Log("[InventoryUI] ¼±ÅÃÇÑ ½½·ÔÀÌ ºñ¾î ÀÖ½À´Ï´Ù.");
+        if (item == ItemType.None)
             return;
-        }
 
-        // ¿ùµå ¾ÆÀÌÅÛ »ı¼º À§Ä¡
-        Vector3 dropPosition =
-            playerTransform.position +
-            playerTransform.forward * dropDistance +
-            Vector3.up * dropHeight;
+        // ë°œë°‘ì—ì„œ ì‚´ì§ ì•. ë°”ë¡œ ì•ì´ ë²½ì´ë©´ ì œìë¦¬ì— ë–¨êµ°ë‹¤.
+        Vector3 dropPosition = playerTransform.position;
 
-        // ¿ùµå ¾ÆÀÌÅÛ »ı¼º
+        if (!Physics.Raycast(dropPosition, playerTransform.forward, dropDistance + 0.5f,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            dropPosition += playerTransform.forward * dropDistance;
+
+        if (Physics.Raycast(dropPosition, Vector3.down, out RaycastHit floor, 10f,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            dropPosition = floor.point;
+
+        dropPosition += Vector3.up * dropHeight;
+
+        // ì›”ë“œ ì•„ì´í…œ ìƒì„±
         WorldItem worldItem = Instantiate(
             worldItemPrefab,
             dropPosition,
             Quaternion.identity
         );
 
-        worldItem.Initialize(
-            item.itemType,
-            1,
-            0.75f
-        );
-
-        // ÀÎº¥Åä¸®¿¡¼­ 1°³ Á¦°Å
-        inventory.RemoveItem(item.itemType, 1);
-
-        Debug.Log(
-            $"[InventoryUI] ½½·Ô {selectedSlotIndex + 1}¿¡¼­ " +
-            $"{item.itemType} 1°³ ¹ö¸²"
-        );
+        worldItem.Initialize(item, 1);
+        GameSoundPlayer.PlayAt(GameSound.ItemDrop, dropPosition);
     }
 
     public void RefreshUI()
@@ -217,9 +226,9 @@ public class InventoryUI : MonoBehaviour
             if (slot == null)
                 continue;
 
-            InventoryItem item = inventory.GetItemAt(i);
+            ItemType item = inventory.GetItemAt(i);
 
-            if (item == null)
+            if (item == ItemType.None)
                 SetEmptySlot(slot);
             else
                 SetOccupiedSlot(slot, item);
@@ -250,10 +259,10 @@ public class InventoryUI : MonoBehaviour
 
     private void SetOccupiedSlot(
         InventorySlotUI slot,
-        InventoryItem item)
+        ItemType item)
     {
         ItemDisplayData display =
-            GetDisplayData(item.itemType);
+            GetDisplayData(item);
 
         if (slot.iconImage != null)
         {
@@ -270,11 +279,11 @@ public class InventoryUI : MonoBehaviour
                 display != null &&
                 !string.IsNullOrEmpty(display.displayName)
                 ? display.displayName
-                : item.itemType.ToString();
+                : ItemNames.Get(item);
         }
 
         if (slot.amountText != null)
-            slot.amountText.text = $"x{item.amount}";
+            slot.amountText.text = "";
     }
 
     private ItemDisplayData GetDisplayData(ItemType type)
@@ -286,12 +295,5 @@ public class InventoryUI : MonoBehaviour
         }
 
         return null;
-    }
-
-    private bool inputEnabled = true;
-
-    public void SetInputEnabled(bool enabled)
-    {
-        inputEnabled = enabled;
     }
 }

@@ -16,6 +16,7 @@ public class RoomSocket : MonoBehaviour
     public Quaternion Rotation => transform.rotation;
     public Vector3 Forward => transform.forward;
     public Vector3 Up => transform.up;
+    public Room OwnerRoom => ownerRoom;
 
     public void SetOwnerRoom(Room room)
     {
@@ -82,8 +83,8 @@ public class RoomSocket : MonoBehaviour
             return;
         }
 
-        bool shouldOpen =
-            socket.ownerRoom.State != RoomState.InCombat;
+        // 전투 중에도 돌아가는 길은 막지 않는다 (기획서 공통 3.2)
+        bool shouldOpen = true;
 
         Debug.Log(
             $"[RoomSocket] 문 상태 적용 | " +

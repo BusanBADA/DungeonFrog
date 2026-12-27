@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0fd4ca8c57e9216f023a7126b25f8c1d, type: 3}
+  m_Name: GameSoundSettings
+  m_EditorClassIdentifier: Assembly-CSharp::GameSoundSettings
+  footstep: {fileID: 8300000, guid: 930dffc7d2e14a34cad225559f7ee939, type: 3}
+  jump: {fileID: 8300000, guid: ab6be17a5bbf0e64b8cdb59a06cfe792, type: 3}
+  land: {fileID: 8300000, guid: 22bccd948c912504b8cc42a7cbc546f2, type: 3}
+  attack: {fileID: 8300000, guid: b00eb94392e0f68459252370fd3c771c, type: 3}
+  pickup: {fileID: 8300000, guid: 4da8321fac65d8d489da5792a1890ddc, type: 3}
+  itemDrop: {fileID: 8300000, guid: 71e991457a8d915478bd864dd8df21ee, type: 3}
+  hurtScratch: {fileID: 8300000, guid: 233aa9e9a48c65d45b88a8d7dd00d8d7, type: 3}
+  hurtHarpoon: {fileID: 8300000, guid: 3832801a21ff0b74490317c344df9fb0, type: 3}
+  hurtFist: {fileID: 8300000, guid: 75d721d2dc734bb4fa5fe6d6d6b6611c, type: 3}
+  groanA: {fileID: 8300000, guid: 67295f533c83c384482f9e83f54b1d51, type: 3}
+  groanB: {fileID: 8300000, guid: f725c88b25238dc4eb23736005e8b96b, type: 3}
+  groanC: {fileID: 8300000, guid: 7db81187d852763439e957478e08fb32, type: 3}
+  groanD: {fileID: 8300000, guid: 8a9db6a38fd718b45af14f9348bbf7de, type: 3}
+  sageEat: {fileID: 8300000, guid: 77c09fb0361d85e468f5002d68863553, type: 3}
+  failJingle: {fileID: 8300000, guid: 3bccbcb56cd1b994aabc3b20b1dc3c80, type: 3}
+  hit: {fileID: 8300000, guid: e0de0c16ad6a07443820719deb35d652, type: 3}
+  deathWolf: {fileID: 8300000, guid: 8f1b35b50fdd2904fa0f72f8c10b7d0f, type: 3}
+  deathMerman: {fileID: 8300000, guid: 42a5e8551bade50429f5d74e43ad5c79, type: 3}
+  deathTreant: {fileID: 8300000, guid: 4afb11e2277bfa04e95a699a2f84cf71, type: 3}
+  storagePut: {fileID: 8300000, guid: 9f5b49a8ef0a41e469b70bed89f19a86, type: 3}
+  storageTake: {fileID: 8300000, guid: 495633bcbc69b9141934537f8053172b, type: 3}
+  cookAdd: {fileID: 8300000, guid: b515d6f00f7222e46b5ee4f427204d04, type: 3}
+  cook: {fileID: 8300000, guid: 02a074c26f3068142b9f63ebd97a9e8a, type: 3}
+  cookBoil: {fileID: 8300000, guid: 077bc9c9269ae9745bc4cf66927c7e33, type: 3}
+  cookDone: {fileID: 8300000, guid: 711e3c0a349d3784e9b2fc259b832fb5, type: 3}
+  serve: {fileID: 8300000, guid: ae1e7fd0107530d47a272cf2ce4eeff4, type: 3}
+  gate: {fileID: 8300000, guid: cdf614c21dc43f54c8b5c0a3b06d283c, type: 3}
+  sageSpeak: {fileID: 8300000, guid: 05dfcb72c8de0ee4a979daa4ed956724, type: 3}
+  titleSceneName: MainMenu
+  titleMusic: {fileID: 8300000, guid: d4b68e6f255030d42b122d4b6618a85d, type: 3}
+  hubMusic: {fileID: 8300000, guid: 587b56035b48974448f682fe2f325743, type: 3}
+  dungeonMusic: {fileID: 8300000, guid: 2ad7dd4fdf1188d4d9aa8418e00ecde4, type: 3}
+  hubAmbience: {fileID: 8300000, guid: 171c772d53f755e478fb44b63e16b870, type: 3}
+  dungeonAmbience: {fileID: 8300000, guid: dd65967a102258945904b521a71f32c4, type: 3}
+  crossfadeTime: 1
+  objectsOutput: {fileID: -3846727430247046761, guid: 602ffcfbb930b5e4999dec9860f6c0ee, type: 2}
+  voiceOutput: {fileID: 6258652630148755755, guid: 602ffcfbb930b5e4999dec9860f6c0ee, type: 2}
+  musicOutput: {fileID: 578016401192036974, guid: 602ffcfbb930b5e4999dec9860f6c0ee, type: 2}
+  ambienceOutput: {fileID: 1858904866166611155, guid: 602ffcfbb930b5e4999dec9860f6c0ee, type: 2}

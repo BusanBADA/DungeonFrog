@@ -152,6 +152,8 @@ GameObject:
   - component: {fileID: -1403313280940208167}
   - component: {fileID: -3512004285167908709}
   - component: {fileID: 3348746460277075583}
+  - component: {fileID: 6264403253111021924}
+  - component: {fileID: 4471926038157720613}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -213,9 +215,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
   cameraPivot: {fileID: 2133802716405255765}
-  walkSpeed: 5
-  sprintSpeed: 8
-  jumpHeight: 1.5
+  walkSpeed: 4
+  sprintSpeed: 6
+  sprintStaminaPerSecond: 15
+  jumpHeight: 1
   gravity: -20
   mouseSensitivity: 0.1
   minPitch: -85
@@ -233,9 +236,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerCombat
   playerCamera: {fileID: 5032141621964705255}
-  attackDamage: 25
-  attackRange: 100
-  attackCooldown: 0.25
+  weapon: {fileID: 11400000, guid: 714b42071959a834885a59dde294bb01, type: 2}
   showDebugRay: 1
 --- !u!114 &-1403313280940208167
 MonoBehaviour:
@@ -262,7 +263,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9dffc1ada3abb6346a29fd20def7b7a2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerFrogInteractor
-  interactionDistance: 5
+  interactionDistance: 2
 --- !u!114 &3348746460277075583
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -275,6 +276,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1ba60d0a72c572144864482d811fa29e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NewMonoBehaviourScript
+--- !u!114 &6264403253111021924
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8231928864577757394}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aad9732776ff89d47968c9350b303f6f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerStamina
+  max: 100
+  regenPerSecond: 25
+  regenDelay: 1
 --- !u!1 &8675178988936062687
 GameObject:
   m_ObjectHideFlags: 0
@@ -307,3 +323,17 @@ Transform:
   - {fileID: 3552605658518450076}
   m_Father: {fileID: 7561012441927782654}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4471926038157720613
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8231928864577757394}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 253a8da5a12342a08e98faec6b8d8751, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
+  max: 100
+  invincibleTime: 0.5

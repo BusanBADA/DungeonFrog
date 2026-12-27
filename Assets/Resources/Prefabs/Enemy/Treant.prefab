@@ -126,7 +126,7 @@ GameObject:
   - component: {fileID: 1449657478673283264}
   - component: {fileID: 7773911667203316846}
   m_Layer: 0
-  m_Name: Golem
+  m_Name: Treant
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -159,8 +159,8 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0866a4118d5967f4faf45dd44009ad5b, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Golem
-  maxHealth: 100
+  m_EditorClassIdentifier: Assembly-CSharp::Treant
+  maxHealth: 75
 --- !u!114 &7773911667203316846
 MonoBehaviour:
   m_ObjectHideFlags: 0

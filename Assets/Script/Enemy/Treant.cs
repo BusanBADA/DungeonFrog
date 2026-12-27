@@ -1,7 +1,9 @@
 using UnityEngine;
 
-public class Golem : EnemyBase
+public class Treant : EnemyBase
 {
+    protected override GameSound DeathSound => GameSound.DeathTreant;
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {

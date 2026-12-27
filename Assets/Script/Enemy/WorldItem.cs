@@ -1,70 +1,45 @@
-
 using UnityEngine;
 
-public class WorldItem : MonoBehaviour
+/// <summary>ë°”ë‹¥ì— ë–¨ì–´ì§„ ì¬ë£Œ. ì¡°ì¤€í•˜ê³  Eë¥¼ ëˆŒëŸ¬ ì¤ëŠ”ë‹¤.</summary>
+public class WorldItem : MonoBehaviour, IInteractable
 {
     [Header("Item Settings")]
     [SerializeField] private ItemType itemType = ItemType.None;
     [SerializeField, Min(1)] private int amount = 1;
 
-    [Header("Pickup Settings")]
-    [SerializeField] private float defaultPickupDelay = 0.5f;
-
-    private float pickupAvailableTime;
-    private bool isCollected;
-
     public ItemType ItemType => itemType;
     public int Amount => amount;
 
-    public void Initialize(
-        ItemType type,
-        int itemAmount,
-        float pickupDelay = -1f)
+    public void Initialize(ItemType type, int itemAmount)
     {
         itemType = type;
         amount = Mathf.Max(1, itemAmount);
-
-        float delay = pickupDelay >= 0f
-            ? pickupDelay
-            : defaultPickupDelay;
-
-        pickupAvailableTime = Time.time + delay;
     }
 
-    private void OnTriggerEnter(Collider other)
+    public string GetPrompt()
     {
-        TryPickup(other);
+        return itemType == ItemType.None ? null : $"E - {ItemNames.Get(itemType)} ì¤ê¸°";
     }
 
-    private void OnTriggerStay(Collider other)
+    public void Interact(PlayerFrogInteractor player)
     {
-        TryPickup(other);
-    }
+        // í•œ ì¹¸ì— 1ê°œì”© ë‹´ê³ , ë¹ˆ ì¹¸ì´ ì—†ìœ¼ë©´ ë‚˜ë¨¸ì§€ëŠ” ë°”ë‹¥ì— ë‚¨ê¸´ë‹¤.
+        int before = amount;
 
-    private void TryPickup(Collider other)
-    {
-        if (isCollected)
-            return;
+        while (amount > 0 && player.Inventory.AddItem(itemType))
+            amount--;
 
-        if (Time.time < pickupAvailableTime)
-            return;
+        if (amount < before)
+            GameSoundPlayer.Play(GameSound.Pickup);
 
-        PlayerInventory inventory =
-            other.GetComponentInParent<PlayerInventory>();
-
-        if (inventory == null)
-            return;
-
-        // ÀÎº¥Åä¸®¿¡ Ãß°¡ÇÏÁö ¸øÇÏ¸é ¿ùµå ¾ÆÀÌÅÛ À¯Áö
-        if (!inventory.AddItem(itemType, amount))
-            return;
-
-        isCollected = true;
-
-        Debug.Log(
-            $"[WorldItem] {itemType} x {amount} È¹µæ"
-        );
-
-        Destroy(gameObject);
+        if (amount > 0)
+        {
+            GameHUD.ShowMessage("ì¸ë²¤í† ë¦¬ê°€ ê°€ë“ ì°¼ìŠµë‹ˆë‹¤.");
+            UISoundPlayer.Play(UISoundType.Deny);
+        }
+        else
+        {
+            Destroy(gameObject);
+        }
     }
 }

@@ -46,7 +46,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eaafdf73dbb26d447a0c26610a8db84b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Merman
-  maxHealth: 100
+  maxHealth: 25
 --- !u!114 &5080346224231318572
 MonoBehaviour:
   m_ObjectHideFlags: 0

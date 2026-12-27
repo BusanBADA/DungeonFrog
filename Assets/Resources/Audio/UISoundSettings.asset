@@ -14,4 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UISoundSettings
   click: {fileID: 8300000, guid: 01d1e5592da8ea54eb54dc00ab9900b7, type: 3}
   saveSelect: {fileID: 8300000, guid: c8b32242405f1e1d5bf75a928b83fd1c, type: 3}
+  focus: {fileID: 8300000, guid: 9c0cf91467162c244ae71d5deb109f90, type: 3}
+  deny: {fileID: 8300000, guid: 4332d75585fa6fe41b7d2f1fb26d984a, type: 3}
+  albumOpen: {fileID: 8300000, guid: ccd4260aec18c6840a51deaf41e8a33c, type: 3}
+  checklistTick: {fileID: 8300000, guid: 39942aff376607b49afc47b84876a830, type: 3}
+  hover: {fileID: 8300000, guid: 8d641f76c8c8cb9040351039d3ee58c1, type: 3}
   output: {fileID: 7911381822465820980, guid: 602ffcfbb930b5e4999dec9860f6c0ee, type: 2}

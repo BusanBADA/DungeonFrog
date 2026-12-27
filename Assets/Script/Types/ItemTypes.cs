@@ -2,17 +2,17 @@ public enum ItemType
 {
     None,
 
-    // ÁÖÀç·á
+    // ì£¼ì¬ë£Œ
     MainIngredient_A,
     MainIngredient_B,
     MainIngredient_C,
 
-    // ºÎÀç·á
+    // ë¶€ì¬ë£Œ
     SubIngredient_A,
     SubIngredient_B,
     SubIngredient_C,
 
-    // ¿ä¸® °á°ú¹°
+    // ìš”ë¦¬ ê²°ê³¼ë¬¼
     Dish_AA,
     Dish_AB,
     Dish_AC,
@@ -23,5 +23,8 @@ public enum ItemType
 
     Dish_CA,
     Dish_CB,
-    Dish_CC
-}
+    Dish_CC,
+
+    // í•œ ë²”ì£¼ì— ì„œë¡œ ë‹¤ë¥¸ ì¬ë£Œë¥¼ ì„ì€ ìš”ë¦¬
+    Dish_Mixed
+}

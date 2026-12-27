@@ -1,134 +1,55 @@
-
 using System;
-using System.Collections.Generic;
 using UnityEngine;
 
-[Serializable]
-public class InventoryItem
-{
-    public ItemType itemType;
-    public int amount;
-
-    public InventoryItem(ItemType type, int count)
-    {
-        itemType = type;
-        amount = count;
-    }
-}
-
+/// <summary>ì¬ë£Œ 5ì¹¸. í•œ ì¹¸ì— 1ê°œë§Œ ë‹´ìœ¼ë©° ê°™ì€ ì¬ë£Œë„ ê²¹ì¹˜ì§€ ì•ŠëŠ”ë‹¤.</summary>
 public class PlayerInventory : MonoBehaviour
 {
     public const int MaxSlots = 5;
 
-    private readonly List<InventoryItem> items =
-        new List<InventoryItem>();
+    private readonly ItemType[] slots = new ItemType[MaxSlots];
 
     public event Action OnInventoryChanged;
 
-    public IReadOnlyList<InventoryItem> Items => items;
+    public bool IsFull => Array.IndexOf(slots, ItemType.None) < 0;
 
-    public int SlotCount => items.Count;
-
-    // ¾ÆÀÌÅÛ Ãß°¡
-    public bool AddItem(ItemType itemType, int amount = 1)
+    /// <summary>ë¹ˆ ì¹¸ ì¤‘ ê°€ì¥ ì™¼ìª½ì— 1ê°œë¥¼ ë‹´ëŠ”ë‹¤. ë¹ˆ ì¹¸ì´ ì—†ìœ¼ë©´ false.</summary>
+    public bool AddItem(ItemType itemType)
     {
-        if (itemType == ItemType.None || amount <= 0)
+        if (itemType == ItemType.None)
             return false;
 
-        InventoryItem existingItem = items.Find(
-            item => item.itemType == itemType
-        );
+        int index = Array.IndexOf(slots, ItemType.None);
 
-        // ÀÌ¹Ì º¸À¯ÇÑ Á¾·ù¶ó¸é ¼ö·®¸¸ Áõ°¡
-        if (existingItem != null)
-        {
-            existingItem.amount += amount;
-        }
-        else
-        {
-            // »õ·Î¿î Á¾·ù¶ó¸é ºó ½½·Ô È®ÀÎ
-            if (items.Count >= MaxSlots)
-            {
-                Debug.Log("[Inventory] ÀÎº¥Åä¸®°¡ °¡µæ Ã¡½À´Ï´Ù.");
-                return false;
-            }
+        if (index < 0)
+            return false;
 
-            items.Add(new InventoryItem(itemType, amount));
-        }
-
-        Debug.Log(
-            $"[Inventory] {itemType} È¹µæ | " +
-            $"ÇöÀç ¼ö·®: {GetItemCount(itemType)}"
-        );
-
+        slots[index] = itemType;
         OnInventoryChanged?.Invoke();
         return true;
     }
 
-    // ¾ÆÀÌÅÛ Á¦°Å
-    public bool RemoveItem(ItemType itemType, int amount = 1)
+    /// <summary>ì¹¸ì— ìˆëŠ” ì¬ë£Œ. ë¹„ì–´ ìˆìœ¼ë©´ None.</summary>
+    public ItemType GetItemAt(int index)
     {
-        if (itemType == ItemType.None || amount <= 0)
-            return false;
+        return index >= 0 && index < MaxSlots ? slots[index] : ItemType.None;
+    }
 
-        InventoryItem item = items.Find(
-            value => value.itemType == itemType
-        );
+    /// <summary>ì¹¸ì„ ë¹„ìš°ê³  ìˆë˜ ì¬ë£Œë¥¼ ëŒë ¤ì¤€ë‹¤. ë¹„ì–´ ìˆì—ˆìœ¼ë©´ None.</summary>
+    public ItemType RemoveAt(int index)
+    {
+        ItemType item = GetItemAt(index);
 
-        if (item == null || item.amount < amount)
-            return false;
+        if (item == ItemType.None)
+            return ItemType.None;
 
-        item.amount -= amount;
-
-        // ¼ö·®ÀÌ 0ÀÌ¸é ½½·Ô ÀÚÃ¼¸¦ Á¦°Å
-        if (item.amount <= 0)
-            items.Remove(item);
-
+        slots[index] = ItemType.None;
         OnInventoryChanged?.Invoke();
-
-        return true;
-    }
-
-    // ¾ÆÀÌÅÛ ¼ö·® È®ÀÎ
-    public int GetItemCount(ItemType itemType)
-    {
-        InventoryItem item = items.Find(
-            value => value.itemType == itemType
-        );
-
-        return item != null ? item.amount : 0;
-    }
-
-    // ¾ÆÀÌÅÛ º¸À¯ ¿©ºÎ
-    public bool HasItem(ItemType itemType, int amount = 1)
-    {
-        return GetItemCount(itemType) >= amount;
-    }
-
-    // ½½·ÔÀÇ ¾ÆÀÌÅÛ °¡Á®¿À±â
-    public InventoryItem GetItemAt(int index)
-    {
-        if (index < 0 || index >= items.Count)
-            return null;
-
-        return items[index];
+        return item;
     }
 
     public void ClearInventory()
     {
-        items.Clear();
+        Array.Clear(slots, 0, slots.Length);
         OnInventoryChanged?.Invoke();
-    }
-
-    public void PrintInventory()
-    {
-        Debug.Log("[Inventory] ÇöÀç ÀÎº¥Åä¸®");
-
-        foreach (InventoryItem item in items)
-        {
-            Debug.Log(
-                $"{item.itemType} : {item.amount}°³"
-            );
-        }
     }
 }

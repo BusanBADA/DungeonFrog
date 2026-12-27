@@ -16,6 +16,9 @@ public class Room : MonoBehaviour
     [SerializeField, Min(0)] private int minEnemyCount = 2;
     [SerializeField, Min(0)] private int maxEnemyCount = 5;
 
+    [Tooltip("미리 정해 둔 몬스터 생성 위치. 이 중에서 무작위로 고르며, 비어 있으면 방 안의 아무 곳에나 배치")]
+    [SerializeField] private Transform[] enemySpawnPoints;
+
     [Header("Random Spawn Settings")]
     [SerializeField, Min(0f)] private float spawnMargin = 1.5f;
     [SerializeField, Min(0.1f)] private float minEnemySpacing = 2f;
@@ -39,6 +42,11 @@ public class Room : MonoBehaviour
 
     private readonly List<Vector3> usedSpawnPositions =
         new List<Vector3>();
+
+    // 맵 생성기가 정해 준 몬스터 종류와 수. 정해 주지 않은 방은 enemyPrefabs에서 한 종류를 고른다.
+    private bool hasEnemyPlan;
+    private EnemyBase plannedEnemy;
+    private int plannedEnemyCount;
 
     private bool enemiesPrepared;
     private bool enemiesActivated;
@@ -78,6 +86,14 @@ public class Room : MonoBehaviour
     // Enemy Preparation
     // =========================================================
 
+    /// <summary>이 방에 나올 몬스터를 정한다. count가 0이면 몬스터가 없는 일반 방이 된다.</summary>
+    public void SetEnemyPlan(EnemyBase prefab, int count)
+    {
+        hasEnemyPlan = true;
+        plannedEnemy = prefab;
+        plannedEnemyCount = prefab != null ? count : 0;
+    }
+
     private void PrepareEnemies()
     {
         if (enemiesPrepared)
@@ -85,7 +101,10 @@ public class Room : MonoBehaviour
 
         enemiesPrepared = true;
 
-        if (enemyPrefabs == null || enemyPrefabs.Length == 0)
+        if (hasEnemyPlan && plannedEnemyCount == 0)
+            return;
+
+        if (!hasEnemyPlan && (enemyPrefabs == null || enemyPrefabs.Length == 0))
         {
             Debug.LogWarning(
                 $"[Room] {name}: Enemy Prefab이 설정되지 않았습니다."
@@ -106,7 +125,13 @@ public class Room : MonoBehaviour
         int minCount = Mathf.Max(0, minEnemyCount);
         int maxCount = Mathf.Max(minCount, maxEnemyCount);
 
-        int targetCount = Random.Range(minCount, maxCount + 1);
+        int targetCount = hasEnemyPlan
+            ? plannedEnemyCount
+            : Random.Range(minCount, maxCount + 1);
+
+        // 한 방에는 한 종류만 나온다.
+        EnemyBase prefab = hasEnemyPlan ? plannedEnemy : GetRandomEnemyPrefab();
+        List<Transform> freeSpawnPoints = GetSpawnPoints();
 
         Bounds bounds = roomBounds.GetWorldBounds();
 
@@ -118,12 +143,11 @@ public class Room : MonoBehaviour
 
         for (int i = 0; i < targetCount; i++)
         {
-            EnemyBase prefab = GetRandomEnemyPrefab();
-
             if (prefab == null)
-                continue;
+                break;
 
-            if (!TryFindSpawnPosition(bounds, out Vector3 spawnPosition))
+            if (!TryTakeSpawnPoint(freeSpawnPoints, out Vector3 spawnPosition) &&
+                !TryFindSpawnPosition(bounds, out spawnPosition))
             {
                 Debug.LogWarning(
                     $"[Room] {name}: {i + 1}번째 적의 배치 위치를 찾지 못했습니다."
@@ -155,6 +179,35 @@ public class Room : MonoBehaviour
         Debug.Log(
             $"[Room] {name}: 적 {preparedEnemies.Count}마리 배치 완료"
         );
+    }
+
+    private List<Transform> GetSpawnPoints()
+    {
+        List<Transform> points = new List<Transform>();
+
+        if (enemySpawnPoints != null)
+        {
+            foreach (Transform point in enemySpawnPoints)
+            {
+                if (point != null)
+                    points.Add(point);
+            }
+        }
+
+        return points;
+    }
+
+    private static bool TryTakeSpawnPoint(List<Transform> points, out Vector3 position)
+    {
+        position = Vector3.zero;
+
+        if (points.Count == 0)
+            return false;
+
+        int index = Random.Range(0, points.Count);
+        position = points[index].position;
+        points.RemoveAt(index);
+        return true;
     }
 
     private bool TryFindSpawnPosition(

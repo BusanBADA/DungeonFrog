@@ -111,18 +111,23 @@ public class AudioVolumeSettings : ScriptableObject
             return;
         }
 
+        ProfileData player = PlayerProfile.Data;
+
         Apply("MasterVolume", master);
-        Apply("BGMVolume", bgm);
-        Apply("SFXVolume", sfx);
+        Apply("BGMVolume", bgm, player.bgm_volume);
+        Apply("SFXVolume", sfx, player.sfx_volume);
         Apply("SFX_UIVolume", sfxUI);
         Apply("SFX_OBJECTSVolume", sfxObjects);
-        Apply("VOICEVolume", voice);
-        Apply("AMBVolume", amb);
+        Apply("VOICEVolume", voice, player.voice_volume);
+        Apply("AMBVolume", amb, player.amb_volume);
     }
 
-    private void Apply(string parameter, Channel channel)
+    // playerVolume은 플레이어가 설정 화면에서 정한 음량(0~100)이다.
+    private void Apply(string parameter, Channel channel, float playerVolume = 100f)
     {
-        if (!mixer.SetFloat(parameter, channel.Decibels))
+        float decibels = Mathf.Max(MinDecibels, channel.Decibels + new Channel(playerVolume).Decibels);
+
+        if (!mixer.SetFloat(parameter, decibels))
             Debug.LogError($"[AudioVolumeSettings] 믹서에 {parameter} 값이 없습니다.", this);
     }
 

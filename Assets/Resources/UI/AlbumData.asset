@@ -1,0 +1,148 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a5a8eaafa95441341806c512a3c6610f, type: 3}
+  m_Name: AlbumData
+  m_EditorClassIdentifier: Assembly-CSharp::AlbumData
+  ingredients:
+  - key: ALB_ING_MEAT
+    displayName: "\uACE0\uAE30"
+    category: "\uBA54\uC778"
+    taste: "\uACE0\uC18C\uD568"
+    source: "\uB291\uB300"
+    effect: "\uCCB4\uB825 40 \uD68C\uBCF5"
+    unlockedFromStart: 1
+    icon: {fileID: 21300000, guid: b306e4d0b34a2514ab5227f24f35e04e, type: 3}
+  - key: ALB_ING_FISH
+    displayName: "\uC0DD\uC120"
+    category: "\uBA54\uC778"
+    taste: "\uAC10\uCE60\uB9DB"
+    source: "\uC5B4\uC778"
+    effect: "\uCCB4\uB825 40 \uD68C\uBCF5"
+    unlockedFromStart: 1
+    icon: {fileID: 21300000, guid: fe0f4bc2239526f439f7f97caa2dc41e, type: 3}
+  - key: ALB_ING_VEGETABLE
+    displayName: "\uC591\uBC30\uCD94"
+    category: "\uBA54\uC778"
+    taste: "\uC2E0\uC120\uD568"
+    source: "\uAC77\uB294 \uB098\uBB34"
+    effect: "\uCCB4\uB825 40 \uD68C\uBCF5"
+    unlockedFromStart: 1
+    icon: {fileID: 21300000, guid: f60c9008f09333a4cbdb5a330880aeaa, type: 3}
+  - key: ALB_ING_MUSHROOM
+    displayName: "\uBC84\uC12F"
+    category: "\uC11C\uBE0C"
+    taste: "\uB2E8\uB9DB"
+    source: "\uB358\uC804\uC5D0\uC11C \uCC44\uC9D1"
+    effect: "\uCCB4\uB825 20 \uD68C\uBCF5"
+    unlockedFromStart: 1
+    icon: {fileID: 21300000, guid: 2da34dcf1a42f3a47a841e46858728df, type: 3}
+  - key: ALB_ING_SHELLFISH
+    displayName: "\uC870\uAC1C"
+    category: "\uC11C\uBE0C"
+    taste: "\uC9E0\uB9DB"
+    source: "\uB358\uC804\uC5D0\uC11C \uCC44\uC9D1"
+    effect: "\uCCB4\uB825 20 \uD68C\uBCF5"
+    unlockedFromStart: 1
+    icon: {fileID: 21300000, guid: e38b3859381ba394eaa95b5d66c8918d, type: 3}
+  - key: ALB_ING_PEPPER
+    displayName: "\uACE0\uCD94"
+    category: "\uC11C\uBE0C"
+    taste: "\uB9E4\uC6B4\uB9DB"
+    source: "\uB358\uC804\uC5D0\uC11C \uCC44\uC9D1"
+    effect: "\uCCB4\uB825 20 \uD68C\uBCF5"
+    unlockedFromStart: 1
+    icon: {fileID: 21300000, guid: d073efc98bbb8de41af3fd2fdd66dd5d, type: 3}
+  - key: ALB_ING_SPICE_1
+    displayName: "\uD558\uAE09 \uD5A5\uC2E0\uB8CC"
+    category: "\uD5A5\uC2E0\uB8CC (\uB4F1\uAE09 \uD558)"
+    taste: "\uC5C6\uC74C"
+    source: "\uD558\uAE09 \uD5A5\uC2E0\uB8CC \uC0C1\uC790"
+    effect: 
+    unlockedFromStart: 0
+    icon: {fileID: 21300000, guid: c8168f524f9bb6441921c37820b72434, type: 3}
+  - key: ALB_ING_SPICE_2
+    displayName: "\uC911\uAE09 \uD5A5\uC2E0\uB8CC"
+    category: "\uD5A5\uC2E0\uB8CC (\uB4F1\uAE09 \uC911)"
+    taste: "\uC5C6\uC74C"
+    source: "\uC911\uAE09 \uD5A5\uC2E0\uB8CC \uC0C1\uC790"
+    effect: 
+    unlockedFromStart: 0
+    icon: {fileID: 21300000, guid: c8168f524f9bb6441921c37820b72434, type: 3}
+  - key: ALB_ING_SPICE_3
+    displayName: "\uACE0\uAE09 \uD5A5\uC2E0\uB8CC"
+    category: "\uD5A5\uC2E0\uB8CC (\uB4F1\uAE09 \uC0C1)"
+    taste: "\uC5C6\uC74C"
+    source: "\uACE0\uAE09 \uD5A5\uC2E0\uB8CC \uC0C1\uC790"
+    effect: 
+    unlockedFromStart: 0
+    icon: {fileID: 21300000, guid: c8168f524f9bb6441921c37820b72434, type: 3}
+  dishes:
+  - key: ALB_DISH_MEAT_MUSHROOM
+    item: 13
+    main: 3
+    sub: 4
+    icon: {fileID: 21300000, guid: aa6017724c66a8246afb141ee3ca1bd3, type: 3}
+    topping: {fileID: 21300000, guid: 85889b0e8ed90d547bc3cc211e685aa8, type: 3}
+  - key: ALB_DISH_MEAT_SHELLFISH
+    item: 14
+    main: 3
+    sub: 5
+    icon: {fileID: 21300000, guid: f5f4777914cf89e4e9882254ff08c430, type: 3}
+    topping: {fileID: 21300000, guid: 85889b0e8ed90d547bc3cc211e685aa8, type: 3}
+  - key: ALB_DISH_MEAT_PEPPER
+    item: 15
+    main: 3
+    sub: 6
+    icon: {fileID: 21300000, guid: 4f500e58b98c45840b3df4c5e86de2f6, type: 3}
+    topping: {fileID: 21300000, guid: 85889b0e8ed90d547bc3cc211e685aa8, type: 3}
+  - key: ALB_DISH_FISH_MUSHROOM
+    item: 10
+    main: 2
+    sub: 4
+    icon: {fileID: 21300000, guid: aa6017724c66a8246afb141ee3ca1bd3, type: 3}
+    topping: {fileID: 21300000, guid: 97a7151ca843d4f4fb3169c438b8e542, type: 3}
+  - key: ALB_DISH_FISH_SHELLFISH
+    item: 11
+    main: 2
+    sub: 5
+    icon: {fileID: 21300000, guid: f5f4777914cf89e4e9882254ff08c430, type: 3}
+    topping: {fileID: 21300000, guid: 97a7151ca843d4f4fb3169c438b8e542, type: 3}
+  - key: ALB_DISH_FISH_PEPPER
+    item: 12
+    main: 2
+    sub: 6
+    icon: {fileID: 21300000, guid: 4f500e58b98c45840b3df4c5e86de2f6, type: 3}
+    topping: {fileID: 21300000, guid: 97a7151ca843d4f4fb3169c438b8e542, type: 3}
+  - key: ALB_DISH_VEGETABLE_MUSHROOM
+    item: 7
+    main: 1
+    sub: 4
+    icon: {fileID: 21300000, guid: aa6017724c66a8246afb141ee3ca1bd3, type: 3}
+    topping: {fileID: 21300000, guid: c442bdbd02164874f993cb0f5151ec69, type: 3}
+  - key: ALB_DISH_VEGETABLE_SHELLFISH
+    item: 8
+    main: 1
+    sub: 5
+    icon: {fileID: 21300000, guid: f5f4777914cf89e4e9882254ff08c430, type: 3}
+    topping: {fileID: 21300000, guid: c442bdbd02164874f993cb0f5151ec69, type: 3}
+  - key: ALB_DISH_VEGETABLE_PEPPER
+    item: 9
+    main: 1
+    sub: 6
+    icon: {fileID: 21300000, guid: 4f500e58b98c45840b3df4c5e86de2f6, type: 3}
+    topping: {fileID: 21300000, guid: c442bdbd02164874f993cb0f5151ec69, type: 3}
+  - key: ALB_DISH_MIXED
+    item: 16
+    main: 0
+    sub: 0
+    icon: {fileID: 21300000, guid: a50182427ac859349aa32767b52c1393, type: 3}
+    topping: {fileID: 0}

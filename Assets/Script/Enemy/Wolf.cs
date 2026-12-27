@@ -2,6 +2,8 @@ using UnityEngine;
 
 public class Wolf : EnemyBase
 {
+    protected override GameSound DeathSound => GameSound.DeathWolf;
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {

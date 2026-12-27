@@ -34,6 +34,16 @@ public static class SaveSystem
     /// <summary>지금 플레이 중인 파일의 내용. 파일을 고르지 않았으면 null.</summary>
     public static SaveData Current { get; private set; }
 
+    /// <summary>지금 스테이지 번호(1~3). 파일을 고르지 않았으면 1.</summary>
+    public static int CurrentStage
+    {
+        get
+        {
+            string id = Current != null ? Current.stage_id : "";
+            return id.Length > 0 && int.TryParse(id.Substring(id.Length - 1), out int stage) && stage > 0 ? stage : 1;
+        }
+    }
+
     /// <summary>파일을 고른다. 빈 파일이면 새로 만든다. 실패하면 false.</summary>
     public static bool Select(int slot)
     {

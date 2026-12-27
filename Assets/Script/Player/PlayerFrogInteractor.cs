@@ -1,168 +1,123 @@
-
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+/// <summary>í™”ë©´ ê°€ìš´ë°ë¡œ ì¡°ì¤€í•œ ëŒ€ìƒ(ê°œêµ¬ë¦¬, ê°€ë§ˆì†¥, ë³´ê´€ëŒ€, ë–¨ì–´ì§„ ì¬ë£Œ)ì„ ì‚¬ìš©í•œë‹¤.</summary>
 public class PlayerFrogInteractor : MonoBehaviour
 {
     [Header("Interaction")]
-    [SerializeField] private float interactionDistance = 4f;
+    [SerializeField] private float interactionDistance = 2f;
 
+    private static readonly RaycastHit[] hits = new RaycastHit[32];
+
+    private Camera playerCamera;
     private FrogDialogueUI dialogueUI;
-    private CauldronCookingUI cookingUI;
-    private PlayerInventory inventory;
-    private InventoryUI inventoryUI;
+    private IInteractable target;
+    private IInteractable focused;
 
-    private Frog nearbyFrog;
-    private Cauldron nearbyCauldron;
+    public PlayerInventory Inventory { get; private set; }
+    public FrogDialogueUI DialogueUI => dialogueUI;
+    public CauldronCookingUI CookingUI { get; private set; }
+
+    public bool IsAimingStorage => target is StorageSlot slot && slot != null;
 
     private void Start()
     {
+        playerCamera = GetComponentInChildren<Camera>();
+        Inventory = GetComponent<PlayerInventory>();
         dialogueUI = FindFirstObjectByType<FrogDialogueUI>();
-        cookingUI = FindFirstObjectByType<CauldronCookingUI>();
-        inventory = GetComponent<PlayerInventory>();
-        inventoryUI = FindFirstObjectByType<InventoryUI>();
+        CookingUI = FindFirstObjectByType<CauldronCookingUI>();
 
         if (dialogueUI == null)
-            Debug.LogError("[PlayerInteractor] FrogDialogueUI¸¦ Ã£À» ¼ö ¾ø½À´Ï´Ù.");
+            Debug.LogError("[PlayerInteractor] FrogDialogueUIë¥¼ ì°¾ì„ ìˆ˜ ì—†ìŠµë‹ˆë‹¤.");
 
-        if (cookingUI == null)
-            Debug.LogError("[PlayerInteractor] CauldronCookingUI¸¦ Ã£À» ¼ö ¾ø½À´Ï´Ù.");
-
-        if (inventory == null)
-            Debug.LogError("[PlayerInteractor] PlayerInventory¸¦ Ã£À» ¼ö ¾ø½À´Ï´Ù.");
-
-        if (inventoryUI == null)
-            Debug.LogWarning("[PlayerInteractor] InventoryUI¸¦ Ã£À» ¼ö ¾ø½À´Ï´Ù.");
+        if (CookingUI == null)
+            Debug.LogError("[PlayerInteractor] CauldronCookingUIë¥¼ ì°¾ì„ ìˆ˜ ì—†ìŠµë‹ˆë‹¤.");
     }
 
     private void Update()
     {
-        if (dialogueUI == null || cookingUI == null)
+        target = UIFocus.BlocksInput ? null : FindTarget();
+
+        string prompt = target?.GetPrompt();
+
+        if (dialogueUI != null)
+            dialogueUI.SetInteractionPrompt(prompt);
+
+        UpdateFocusSound(string.IsNullOrEmpty(prompt) ? null : target);
+
+        if (target == null || Keyboard.current == null)
             return;
 
-        // ´ëÈ­ ¶Ç´Â ¿ä¸® UI°¡ ¿­·Á ÀÖ´Ù¸é ¿ùµå »óÈ£ÀÛ¿ë Áß´Ü
-
-        if (dialogueUI.IsDialogueOpen || cookingUI.IsOpen)
-        {
-            dialogueUI.SetInteractionPrompt((string)null);
-
-            if (inventoryUI != null)
-                inventoryUI.SetInputEnabled(false);
-
-            return;
-        }
-
-        if (inventoryUI != null)
-            inventoryUI.SetInputEnabled(true);
-
-
-        DetectInteractionTarget();
-
-        UpdateInteractionPrompt();
-
-        HandleInteractionInput();
+        if (Keyboard.current.eKey.wasPressedThisFrame)
+            target.Interact(this);
+        else if (target is StorageSlot slot)
+            HandleStorageInput(slot);
+        else if (target is Cauldron cauldron && cauldron.Storage != null &&
+                 Keyboard.current.fKey.wasPressedThisFrame)
+            cauldron.Storage.MoveSelectedToCauldron();
     }
 
-    private void DetectInteractionTarget()
+    /// <summary>ì“¸ ìˆ˜ ìˆëŠ” ëŒ€ìƒì„ ìƒˆë¡œ ì¡°ì¤€í•˜ë©´ ì†Œë¦¬ë¥¼ ë‚¸ë‹¤. ì°½ì„ ë‹«ê³  ê°™ì€ ëŒ€ìƒì„ ë³¼ ë•ŒëŠ” ë‚´ì§€ ì•ŠëŠ”ë‹¤.</summary>
+    private void UpdateFocusSound(IInteractable usable)
     {
-        nearbyFrog = null;
-        nearbyCauldron = null;
+        if (UIFocus.BlocksInput || usable == focused)
+            return;
 
-        float closestDistance = interactionDistance;
+        focused = usable;
 
-        Vector3 playerPosition = transform.position;
+        if (focused != null)
+            UISoundPlayer.Play(UISoundType.Focus);
+    }
 
-        Frog[] frogs = FindObjectsByType<Frog>(
-            FindObjectsSortMode.None
-        );
+    private void HandleStorageInput(StorageSlot slot)
+    {
+        if (Keyboard.current.fKey.wasPressedThisFrame)
+            slot.Storage.MoveSelectedToCauldron();
+        else if (UIFocus.IsCursorHeld)
+            return; // Altë¡œ êº¼ë‚¸ ì»¤ì„œì˜ í´ë¦­ì€ í™”ë©´ ë²„íŠ¼ì—ë§Œ ì“´ë‹¤.
+        else if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
+            slot.Storage.Withdraw(slot, Inventory);
+        else if (Mouse.current != null && Mouse.current.rightButton.wasPressedThisFrame)
+            slot.Storage.Select(slot);
+    }
 
-        foreach (Frog frog in frogs)
+    /// <summary>í™”ë©´ ê°€ìš´ë°ì—ì„œ ê°€ì¥ ê°€ê¹Œìš´ ëŒ€ìƒ. ë²½ ë“±ì— ê°€ë ¤ì§„ ëŒ€ìƒì€ ê³ ë¥´ì§€ ì•ŠëŠ”ë‹¤.</summary>
+    public IInteractable FindTarget()
+    {
+        Transform eye = playerCamera.transform;
+
+        int count = Physics.RaycastNonAlloc(eye.position, eye.forward, hits, interactionDistance,
+            Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide);
+
+        Array.Sort(hits, 0, count, HitDistanceComparer.Instance);
+
+        for (int i = 0; i < count; i++)
         {
-            if (frog == null || frog.IsTalking)
+            Collider hit = hits[i].collider;
+
+            if (hit.transform.IsChildOf(transform))
                 continue;
 
-            float distance = GetHorizontalDistance(
-                playerPosition,
-                frog.transform.position
-            );
+            IInteractable found = hit.GetComponentInParent<IInteractable>();
 
-            if (distance < closestDistance)
-            {
-                closestDistance = distance;
-                nearbyFrog = frog;
-                nearbyCauldron = null;
-            }
+            if (found != null)
+                return found;
+
+            if (!hit.isTrigger)
+                return null;
         }
 
-        Cauldron[] cauldrons = FindObjectsByType<Cauldron>(
-            FindObjectsSortMode.None
-        );
-
-        foreach (Cauldron cauldron in cauldrons)
-        {
-            if (cauldron == null)
-                continue;
-
-            float distance = GetHorizontalDistance(
-                playerPosition,
-                cauldron.transform.position
-            );
-
-            if (distance < closestDistance)
-            {
-                closestDistance = distance;
-                nearbyCauldron = cauldron;
-                nearbyFrog = null;
-            }
-        }
+        return null;
     }
 
-    private float GetHorizontalDistance(
-        Vector3 a,
-        Vector3 b)
+    private class HitDistanceComparer : System.Collections.Generic.IComparer<RaycastHit>
     {
-        Vector2 aXZ = new Vector2(a.x, a.z);
-        Vector2 bXZ = new Vector2(b.x, b.z);
+        public static readonly HitDistanceComparer Instance = new HitDistanceComparer();
 
-        return Vector2.Distance(aXZ, bXZ);
-    }
-
-    private void UpdateInteractionPrompt()
-    {
-        if (nearbyFrog != null)
+        public int Compare(RaycastHit a, RaycastHit b)
         {
-            dialogueUI.SetInteractionPrompt("E - ´ëÈ­ÇÏ±â");
-        }
-        else if (nearbyCauldron != null)
-        {
-            dialogueUI.SetInteractionPrompt("E - ¿ä¸®ÇÏ±â");
-        }
-        else
-        {
-            dialogueUI.SetInteractionPrompt((string)null);
-        }
-    }
-
-    private void HandleInteractionInput()
-    {
-        if (Keyboard.current == null ||
-            !Keyboard.current.eKey.wasPressedThisFrame)
-            return;
-
-        if (nearbyFrog != null)
-        {
-            nearbyFrog.StartDialogue(dialogueUI);
-
-            Debug.Log("[PlayerInteractor] °³±¸¸®¿Í ´ëÈ­ ½ÃÀÛ");
-        }
-        else if (nearbyCauldron != null)
-        {
-            if (inventory == null)
-                return;
-
-            cookingUI.Open(nearbyCauldron, inventory);
-
-            Debug.Log("[PlayerInteractor] °¡¸¶¼Ü ¿ä¸® UI ¿­±â");
+            return a.distance.CompareTo(b.distance);
         }
     }
 }

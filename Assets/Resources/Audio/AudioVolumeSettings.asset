@@ -35,6 +35,12 @@ MonoBehaviour:
     volume: 100
     mute: 0
   clips:
+  - name: AMB_DUNGEON
+    guid: dd65967a102258945904b521a71f32c4
+    volume: 100
+  - name: AMB_HUB
+    guid: 171c772d53f755e478fb44b63e16b870
+    volume: 100
   - name: BGM_DUNGEON
     guid: 2ad7dd4fdf1188d4d9aa8418e00ecde4
     volume: 100
@@ -193,6 +199,12 @@ MonoBehaviour:
     volume: 100
   - name: SFX_UI_FOCUS
     guid: 9c0cf91467162c244ae71d5deb109f90
+    volume: 100
+  - name: SFX_UI_HOVER
+    guid: 8d641f76c8c8cb9040351039d3ee58c1
+    volume: 100
+  - name: SFX_UI_SAVE_SELECT
+    guid: c8b32242405f1e1d5bf75a928b83fd1c
     volume: 100
   - name: SFX_FROG_ANGRY
     guid: 4c01d75cbdbc81f428c8ed12ccb638b3

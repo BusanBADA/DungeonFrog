@@ -11,6 +11,7 @@ public class MonsterItemDrop : MonoBehaviour
     [SerializeField] private WorldItem worldItemPrefab;
 
     [Header("Spawn Settings")]
+    [Tooltip("ë°”ë‹¥ì—ì„œ ë„ìš°ëŠ” ë†’ì´")]
     [SerializeField] private float spawnHeight = 0.5f;
     [SerializeField] private float randomSpawnRadius = 0.3f;
 
@@ -23,7 +24,7 @@ public class MonsterItemDrop : MonoBehaviour
         if (enemy == null)
         {
             Debug.LogError(
-                $"[{name}] EnemyBase ÄÄÆ÷³ÍÆ®¸¦ Ã£À» ¼ö ¾ø½À´Ï´Ù."
+                $"[{name}] EnemyBase ì»´í¬ë„ŒíŠ¸ë¥¼ ì°¾ì„ ìˆ˜ ì—†ìŠµë‹ˆë‹¤."
             );
         }
     }
@@ -48,7 +49,7 @@ public class MonsterItemDrop : MonoBehaviour
         if (worldItemPrefab == null)
         {
             Debug.LogError(
-                $"[{name}] WorldItem PrefabÀÌ ¼³Á¤µÇÁö ¾Ê¾Ò½À´Ï´Ù."
+                $"[{name}] WorldItem Prefabì´ ì„¤ì •ë˜ì§€ ì•Šì•˜ìŠµë‹ˆë‹¤."
             );
             return;
         }
@@ -56,11 +57,14 @@ public class MonsterItemDrop : MonoBehaviour
         Vector2 randomOffset = Random.insideUnitCircle * randomSpawnRadius;
 
         Vector3 spawnPosition = deadEnemy.transform.position +
-            new Vector3(
-                randomOffset.x,
-                spawnHeight,
-                randomOffset.y
-            );
+            new Vector3(randomOffset.x, 0f, randomOffset.y);
+
+        // ê³µì¤‘ì— ëœ¨ì§€ ì•Šê²Œ ë°”ë¡œ ì•„ë˜ ë°”ë‹¥ì— ë†“ëŠ”ë‹¤.
+        if (Physics.Raycast(spawnPosition, Vector3.down, out RaycastHit floor, 10f,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            spawnPosition = floor.point;
+
+        spawnPosition += Vector3.up * spawnHeight;
 
         WorldItem worldItem = Instantiate(
             worldItemPrefab,
@@ -71,7 +75,7 @@ public class MonsterItemDrop : MonoBehaviour
         worldItem.Initialize(dropItem, dropAmount);
 
         Debug.Log(
-            $"[{name}] ¾ÆÀÌÅÛ µå·Ó: {dropItem} x {dropAmount}"
+            $"[{name}] ì•„ì´í…œ ë“œë¡­: {dropItem} x {dropAmount}"
         );
     }
 }

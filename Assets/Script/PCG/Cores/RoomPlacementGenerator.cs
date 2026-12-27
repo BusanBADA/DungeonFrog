@@ -11,6 +11,18 @@ public class RoomPlacementGenerator : MonoBehaviour
     [Header("Normal Room Prefabs")]
     [SerializeField] private Room[] roomPrefabs;
 
+    [Header("Stage")]
+    [Tooltip("스테이지 1은 고정 맵, 2와 3은 방을 무작위로 이어 붙인 맵")]
+    [SerializeField, Range(1, 3)] private int stageNumber = 1;
+
+    [Tooltip("스테이지 1의 3×3 고정 맵에 쓰는 방. 네 변의 가운데에 소켓이 있는 정사각형이어야 한다.")]
+    [SerializeField] private Room fixedRoomPrefab;
+
+    [Header("Enemies")]
+    [SerializeField] private EnemyBase wolfPrefab;
+    [SerializeField] private EnemyBase mermanPrefab;
+    [SerializeField] private EnemyBase treantPrefab;
+
     [Header("Generation Settings")]
     [SerializeField, Min(1)] private int targetRoomCount = 10;
     [SerializeField, Min(1)] private int maxAttemptsPerSocket = 20;
@@ -29,6 +41,8 @@ public class RoomPlacementGenerator : MonoBehaviour
 
     [Header("Player Spawn")]
     [SerializeField] private GameObject playerPrefab;
+
+    private const int MaxMapAttempts = 20;
 
     private readonly List<Room> spawnedRooms = new List<Room>();
 
@@ -78,6 +92,31 @@ public class RoomPlacementGenerator : MonoBehaviour
             );
         }
 
+        // 방 개수나 몬스터 배치 조건을 못 채운 맵은 버리고 다시 만든다 (기획서 공통 1.7)
+        for (int attempt = 1; !BuildMap(); attempt++)
+        {
+            if (attempt >= MaxMapAttempts)
+            {
+                Debug.LogError("[PCG] 조건을 만족하는 맵을 만들지 못했습니다.");
+                break;
+            }
+
+            seed = random.Next();
+            Clear();
+        }
+
+        // 모든 방의 소켓 소유자 등록이 끝난 후 문 상태 갱신
+        foreach (Room room in spawnedRooms)
+        {
+            if (room != null)
+                room.RefreshAllDoors();
+        }
+
+        SpawnPlayer();
+    }
+
+    private bool BuildMap()
+    {
         random = new System.Random(seed);
 
         // 1. StartRoom 생성
@@ -95,14 +134,14 @@ public class RoomPlacementGenerator : MonoBehaviour
         {
             Debug.LogError("[PCG] StartRoom에 등록된 소켓이 없습니다.");
             DestroyRoom(startRoom.gameObject);
-            return;
+            return false;
         }
 
         if (startRoom.GetComponent<RoomBounds>() == null)
         {
             Debug.LogError("[PCG] StartRoom에 RoomBounds가 없습니다.");
             DestroyRoom(startRoom.gameObject);
-            return;
+            return false;
         }
 
         // StartRoom은 안전 구역으로 설정
@@ -114,6 +153,9 @@ public class RoomPlacementGenerator : MonoBehaviour
             $"[PCG] StartRoom 생성 완료. " +
             $"소켓 수: {startRoom.Sockets.Length}"
         );
+
+        if (stageNumber == 1)
+            return BuildFixedMap(startRoom);
 
         // 2. 일반 방 생성
         int failedAttempts = 0;
@@ -148,14 +190,142 @@ public class RoomPlacementGenerator : MonoBehaviour
             $"Seed: {seed}\n" +
             $"실패 횟수: {failedAttempts}"
         );
-        // 모든 방의 소켓 소유자 등록이 끝난 후 문 상태 갱신
+
+        return spawnedRooms.Count >= targetRoomCount &&
+               AssignEnemies(startRoom);
+    }
+
+    // =========================================================
+    // Enemy Assignment
+    // =========================================================
+
+    // 입구 방을 뺀 방 3개에 늑대, 어인, 걷는 나무를 한 종류씩 나눈다.
+    // 종류마다 스테이지 번호만큼 나와 현자가 무엇을 요구해도 재료가 모자라지 않는다.
+    private bool AssignEnemies(Room startRoom)
+    {
+        List<Room> candidates = new List<Room>();
+
         foreach (Room room in spawnedRooms)
         {
-            if (room != null)
-                room.RefreshAllDoors();
+            if (room == startRoom)
+                continue;
+
+            room.SetEnemyPlan(null, 0);
+
+            if (!IsConnected(room, startRoom))
+                candidates.Add(room);
         }
 
-        SpawnPlayer();
+        EnemyBase[] kinds = { wolfPrefab, mermanPrefab, treantPrefab };
+
+        if (candidates.Count < kinds.Length ||
+            Array.Exists(kinds, kind => kind == null))
+        {
+            Debug.LogError("[PCG] 몬스터를 배치할 방이나 몬스터 Prefab이 모자랍니다.");
+            return false;
+        }
+
+        Shuffle(candidates);
+
+        for (int i = 0; i < kinds.Length; i++)
+            candidates[i].SetEnemyPlan(kinds[i], stageNumber);
+
+        return true;
+    }
+
+    private static bool IsConnected(Room room, Room other)
+    {
+        foreach (RoomSocket socket in room.Sockets)
+        {
+            if (socket != null &&
+                socket.IsConnected &&
+                socket.ConnectedSocket.OwnerRoom == other)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // =========================================================
+    // Stage 1 Fixed Map
+    // =========================================================
+
+    // 안전 구역에서 보았을 때의 배치 (기획서 공통 1.7)
+    //   A1 A2 A3    A2 어인
+    //   B1 B2 B3    B1 늑대, B3 걷는 나무
+    //   C1 C2 C3    C2 입구 방
+    //      HUB
+    private bool BuildFixedMap(Room startRoom)
+    {
+        if (fixedRoomPrefab == null)
+        {
+            Debug.LogError("[PCG] 스테이지 1 고정 맵의 방 Prefab이 없습니다.");
+            return false;
+        }
+
+        RoomSocket hubSocket = startRoom.Sockets[0];
+
+        Room entry = Instantiate(fixedRoomPrefab, generatedRoot);
+        RoomSocket entrySocket = entry.Sockets[0];
+        AlignSockets(entry.transform, entrySocket, hubSocket);
+
+        Vector3 up = hubSocket.Forward;
+        Vector3 right = Vector3.Cross(Vector3.up, up);
+        float roomSize =
+            2f * Vector3.Dot(entry.transform.position - entrySocket.Position, up);
+
+        for (int row = 0; row < 3; row++)
+        {
+            for (int column = 0; column < 3; column++)
+            {
+                bool isEntry = row == 0 && column == 1;
+
+                Room room = isEntry
+                    ? entry
+                    : Instantiate(
+                        fixedRoomPrefab,
+                        entry.transform.position +
+                        (up * row + right * (column - 1)) * roomSize,
+                        entry.transform.rotation,
+                        generatedRoot
+                    );
+
+                room.name = $"{"CBA"[row]}{column + 1}";
+                room.SetEnemyPlan(GetFixedEnemy(room.name), stageNumber);
+                spawnedRooms.Add(room);
+            }
+        }
+
+        ConnectTouchingSockets();
+        return true;
+    }
+
+    private EnemyBase GetFixedEnemy(string roomName)
+    {
+        switch (roomName)
+        {
+            case "A2": return mermanPrefab;
+            case "B1": return wolfPrefab;
+            case "B3": return treantPrefab;
+            default: return null;
+        }
+    }
+
+    // 맞닿은 소켓끼리 연결한다.
+    private void ConnectTouchingSockets()
+    {
+        List<RoomSocket> open = GetAvailableSockets();
+
+        for (int i = 0; i < open.Count; i++)
+        {
+            for (int j = i + 1; j < open.Count; j++)
+            {
+                if (Vector3.Distance(open[i].Position, open[j].Position) < 0.1f)
+                    open[i].ConnectTo(open[j]);
+            }
+        }
     }
 
     // =========================================================

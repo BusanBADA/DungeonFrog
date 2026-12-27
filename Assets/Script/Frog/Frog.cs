@@ -1,36 +1,27 @@
-
 using UnityEngine;
 
-public class Frog : MonoBehaviour
+public class Frog : MonoBehaviour, IInteractable
 {
     [Header("Dialogue")]
     [SerializeField]
     private string greetingMessage =
-        "¾È³ç! ¿À´ÃÀº Æ¯º°ÇÑ ¿ä¸®¸¦ ºÎÅ¹ÇÏ°í ½Í¾î.";
+        "ì•ˆë…•! ì˜¤ëŠ˜ì€ íŠ¹ë³„í•œ ìš”ë¦¬ë¥¼ ë¶€íƒí•˜ê³  ì‹¶ì–´.";
 
     [SerializeField]
     private string requestMessage =
-        "³»°¡ ¿øÇÏ´Â ¿ä¸®¸¦ ¸¸µé¾î ÁÙ ¼ö ÀÖ°Ú´Ï?";
+        "ë‚´ê°€ ì›í•˜ëŠ” ìš”ë¦¬ë¥¼ ë§Œë“¤ì–´ ì¤„ ìˆ˜ ìžˆê² ë‹ˆ?";
 
     public string GreetingMessage => greetingMessage;
     public string RequestMessage => requestMessage;
 
-    private bool isTalking;
-
-    public bool IsTalking => isTalking;
-
-    public void StartDialogue(FrogDialogueUI dialogueUI)
+    public string GetPrompt()
     {
-        if (isTalking || dialogueUI == null)
-            return;
-
-        isTalking = true;
-
-        dialogueUI.Open(this);
+        return "E - ëŒ€í™”í•˜ê¸°";
     }
 
-    public void EndDialogue()
+    public void Interact(PlayerFrogInteractor player)
     {
-        isTalking = false;
+        if (player.DialogueUI != null)
+            player.DialogueUI.Open(this);
     }
 }

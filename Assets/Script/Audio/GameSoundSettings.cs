@@ -1,0 +1,171 @@
+using UnityEngine;
+using UnityEngine.Audio;
+
+/// <summary>게임 안에서 나는 소리. 언제 쓰는지는 공통 기획서 8장을 따른다.</summary>
+public enum GameSound
+{
+    None,
+    Footstep,
+    Jump,
+    Land,
+    Attack,
+    Hit,
+    DeathWolf,
+    DeathMerman,
+    DeathTreant,
+    Pickup,
+    ItemDrop,
+    StoragePut,
+    StorageTake,
+    CookAdd,
+    Cook,
+    CookDone,
+    Serve,
+    Gate,
+    SageSpeak,
+    HurtScratch,
+    HurtHarpoon,
+    HurtFist,
+    GroanA, // GroanA~D는 PlayerHealth가 차례로 세므로 붙어 있어야 한다.
+    GroanB,
+    GroanC,
+    GroanD,
+    SageEat,
+    FailJingle,
+}
+
+/// <summary>
+/// 게임 소리 목록. Assets/Resources/Audio/GameSoundSettings 에서 소리 파일을 바꾸면 게임 전체에 적용된다.
+/// 볼륨은 여기가 아니라 메뉴 Tools > Audio > 볼륨 조절 에서 정한다.
+/// </summary>
+public class GameSoundSettings : ScriptableObject
+{
+    public const string ResourcePath = "Audio/GameSoundSettings";
+
+    [Header("플레이어")]
+    [SerializeField] private AudioClip footstep;
+    [SerializeField] private AudioClip jump;
+    [SerializeField] private AudioClip land;
+    [SerializeField] private AudioClip attack;
+    [SerializeField] private AudioClip pickup;
+    [SerializeField] private AudioClip itemDrop;
+
+    [Header("플레이어 피격")]
+    [Tooltip("늑대")]
+    [SerializeField] private AudioClip hurtScratch;
+    [Tooltip("어인")]
+    [SerializeField] private AudioClip hurtHarpoon;
+    [Tooltip("걷는 나무")]
+    [SerializeField] private AudioClip hurtFist;
+    [SerializeField] private AudioClip groanA;
+    [SerializeField] private AudioClip groanB;
+    [SerializeField] private AudioClip groanC;
+    [SerializeField] private AudioClip groanD;
+
+    [Header("실패")]
+    [SerializeField] private AudioClip sageEat;
+    [SerializeField] private AudioClip failJingle;
+
+    [Header("몬스터")]
+    [SerializeField] private AudioClip hit;
+    [SerializeField] private AudioClip deathWolf;
+    [SerializeField] private AudioClip deathMerman;
+    [SerializeField] private AudioClip deathTreant;
+
+    [Header("보관대, 가마솥")]
+    [SerializeField] private AudioClip storagePut;
+    [SerializeField] private AudioClip storageTake;
+    [SerializeField] private AudioClip cookAdd;
+    [SerializeField] private AudioClip cook;
+    [Tooltip("조리하는 동안 반복")]
+    [SerializeField] private AudioClip cookBoil;
+    [SerializeField] private AudioClip cookDone;
+    [SerializeField] private AudioClip serve;
+
+    [Header("안전 구역과 던전 사이를 드나들 때")]
+    [SerializeField] private AudioClip gate;
+
+    [Header("목소리")]
+    [SerializeField] private AudioClip sageSpeak;
+
+    [Header("배경음악, 환경음")]
+    [SerializeField] private string titleSceneName = "MainMenu";
+    [SerializeField] private AudioClip titleMusic;
+    [SerializeField] private AudioClip hubMusic;
+    [SerializeField] private AudioClip dungeonMusic;
+    [SerializeField] private AudioClip hubAmbience;
+    [SerializeField] private AudioClip dungeonAmbience;
+    [Tooltip("배경음악과 환경음이 바뀔 때 겹치는 시간(초)")]
+    [SerializeField, Min(0f)] private float crossfadeTime = 1f;
+
+    [Header("볼륨 그룹 (GameAudioMixer)")]
+    [SerializeField] private AudioMixerGroup objectsOutput;
+    [SerializeField] private AudioMixerGroup voiceOutput;
+    [SerializeField] private AudioMixerGroup musicOutput;
+    [SerializeField] private AudioMixerGroup ambienceOutput;
+
+    public AudioClip CookBoil => cookBoil;
+
+    public string TitleSceneName => titleSceneName;
+    public AudioClip TitleMusic => titleMusic;
+    public AudioClip HubMusic => hubMusic;
+    public AudioClip DungeonMusic => dungeonMusic;
+    public AudioClip HubAmbience => hubAmbience;
+    public AudioClip DungeonAmbience => dungeonAmbience;
+    public float CrossfadeTime => crossfadeTime;
+
+    public AudioMixerGroup ObjectsOutput => objectsOutput;
+    public AudioMixerGroup MusicOutput => musicOutput;
+    public AudioMixerGroup AmbienceOutput => ambienceOutput;
+
+    public AudioClip GetClip(GameSound sound)
+    {
+        switch (sound)
+        {
+            case GameSound.Footstep: return footstep;
+            case GameSound.Jump: return jump;
+            case GameSound.Land: return land;
+            case GameSound.Attack: return attack;
+            case GameSound.Hit: return hit;
+            case GameSound.DeathWolf: return deathWolf;
+            case GameSound.DeathMerman: return deathMerman;
+            case GameSound.DeathTreant: return deathTreant;
+            case GameSound.Pickup: return pickup;
+            case GameSound.ItemDrop: return itemDrop;
+            case GameSound.StoragePut: return storagePut;
+            case GameSound.StorageTake: return storageTake;
+            case GameSound.CookAdd: return cookAdd;
+            case GameSound.Cook: return cook;
+            case GameSound.CookDone: return cookDone;
+            case GameSound.Serve: return serve;
+            case GameSound.Gate: return gate;
+            case GameSound.SageSpeak: return sageSpeak;
+            case GameSound.HurtScratch: return hurtScratch;
+            case GameSound.HurtHarpoon: return hurtHarpoon;
+            case GameSound.HurtFist: return hurtFist;
+            case GameSound.GroanA: return groanA;
+            case GameSound.GroanB: return groanB;
+            case GameSound.GroanC: return groanC;
+            case GameSound.GroanD: return groanD;
+            case GameSound.SageEat: return sageEat;
+            case GameSound.FailJingle: return failJingle;
+            default: return null;
+        }
+    }
+
+    public AudioMixerGroup GetOutput(GameSound sound)
+    {
+        bool isVoice = sound == GameSound.SageSpeak || sound >= GameSound.GroanA && sound <= GameSound.GroanD;
+        return isVoice ? voiceOutput : objectsOutput;
+    }
+
+    public static GameSoundSettings Load()
+    {
+        GameSoundSettings settings = Resources.Load<GameSoundSettings>(ResourcePath);
+
+        if (settings == null)
+            Debug.LogError($"[GameSoundSettings] Resources/{ResourcePath} 가 없습니다.");
+
+        return settings;
+    }
+}

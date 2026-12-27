@@ -5,6 +5,11 @@ public enum UISoundType
 {
     Click,      // 일반 버튼
     SaveSelect, // 세이브 파일 선택
+    Focus,      // 쓸 수 있는 대상을 조준했을 때, 인벤토리 칸을 바꿀 때
+    Deny,       // 조건이 안 맞거나 가득 찼을 때
+    AlbumOpen,  // 도감 열기
+    ChecklistTick, // 미션 한 줄을 끝냈을 때
+    Hover,      // 누를 수 있는 버튼에 마우스를 올렸을 때
 }
 
 /// <summary>
@@ -20,6 +25,21 @@ public class UISoundSettings : ScriptableObject
     [Header("세이브 파일 선택음")]
     [SerializeField] private AudioClip saveSelect;
 
+    [Header("대상 조준, 인벤토리 칸 선택")]
+    [SerializeField] private AudioClip focus;
+
+    [Header("조건 미충족, 가득 참")]
+    [SerializeField] private AudioClip deny;
+
+    [Header("도감 열기")]
+    [SerializeField] private AudioClip albumOpen;
+
+    [Header("미션 한 줄을 끝냈을 때")]
+    [SerializeField] private AudioClip checklistTick;
+
+    [Header("버튼에 마우스를 올렸을 때")]
+    [SerializeField] private AudioClip hover;
+
     [Header("볼륨 그룹 (GameAudioMixer의 SFX_UI)")]
     [SerializeField] private AudioMixerGroup output;
 
@@ -27,6 +47,15 @@ public class UISoundSettings : ScriptableObject
 
     public AudioClip GetClip(UISoundType type)
     {
-        return type == UISoundType.SaveSelect ? saveSelect : click;
+        switch (type)
+        {
+            case UISoundType.SaveSelect: return saveSelect;
+            case UISoundType.Focus: return focus;
+            case UISoundType.Deny: return deny;
+            case UISoundType.AlbumOpen: return albumOpen;
+            case UISoundType.ChecklistTick: return checklistTick;
+            case UISoundType.Hover: return hover;
+            default: return click;
+        }
     }
 }

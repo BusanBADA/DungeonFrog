@@ -1,183 +1,129 @@
-
-using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
+/// <summary>Í∞ÄÎßàÏÜ• ÌôîÎ©¥: ÏöîÎ¶¨ ÏãúÏûë ÌôïÏù∏, Ï°∞Î¶¨ Ï§ë ÎßâÎåÄ, ÏôÑÏÑ± Ïπ¥ÎìúÏôÄ Î∞îÏπòÍ∏∞ Î≤ÑÌäº.</summary>
 public class CauldronCookingUI : MonoBehaviour
 {
-    [Header("UI")]
-    [SerializeField] private GameObject cookingPanel;
-    [SerializeField] private TMP_Dropdown mainIngredientDropdown;
-    [SerializeField] private TMP_Dropdown subIngredientDropdown;
-    [SerializeField] private Button cookButton;
-    [SerializeField] private Button closeButton;
-    [SerializeField] private TMP_Text statusText;
+    [Header("ÏöîÎ¶¨ ÏãúÏûë ÌôïÏù∏")]
+    [SerializeField] private GameObject confirmPanel;
+    [SerializeField] private Button yesButton;
+    [SerializeField] private Button noButton;
 
-    private Cauldron currentCauldron;
-    private PlayerInventory currentInventory;
+    [Header("Ï°∞Î¶¨ Ï§ë")]
+    [SerializeField] private GameObject progressPanel;
+    [Tooltip("ÏôºÏ™ΩÏùÑ Í∏∞Ï§ÄÏúºÎ°ú Í∞ÄÎ°úÎ°ú ÎäòÏñ¥ÎÇòÎäî ÎßâÎåÄ")]
+    [SerializeField] private RectTransform progressFill;
 
-    private readonly List<ItemType> mainOptions =
-        new List<ItemType>();
+    [Header("ÏöîÎ¶¨ ÏôÑÏÑ±")]
+    [SerializeField] private GameObject dishPanel;
+    [SerializeField] private TMP_Text dishNameText;
+    [SerializeField] private Button serveButton;
+    [SerializeField] private Button laterButton;
 
-    private readonly List<ItemType> subOptions =
-        new List<ItemType>();
+    private Cauldron cauldron;
 
-    public bool IsOpen =>
-        cookingPanel != null && cookingPanel.activeSelf;
+    public bool IsOpen => cauldron != null;
 
     private void Awake()
     {
-        if (cookingPanel != null)
-            cookingPanel.SetActive(false);
+        yesButton.onClick.AddListener(StartCooking);
+        noButton.onClick.AddListener(Close);
+        serveButton.onClick.AddListener(Serve);
+        laterButton.onClick.AddListener(Close);
 
-        if (cookButton != null)
-            cookButton.onClick.AddListener(Cook);
-
-        if (closeButton != null)
-            closeButton.onClick.AddListener(Close);
+        ShowOnly(null);
     }
 
-    public void Open(
-        Cauldron cauldron,
-        PlayerInventory inventory)
+    private void OnDestroy()
     {
-        if (cauldron == null || inventory == null)
+        UIFocus.Close(this);
+    }
+
+    private void Update()
+    {
+        if (!IsOpen)
             return;
 
-        currentCauldron = cauldron;
-        currentInventory = inventory;
+        if (progressPanel.activeSelf)
+        {
+            progressFill.localScale = new Vector3(cauldron.Progress, 1f, 1f);
 
-        RefreshOptions();
+            if (!cauldron.IsCooking)
+                ShowDish();
 
-        cookingPanel.SetActive(true);
+            return;
+        }
 
-        if (statusText != null)
-            statusText.text = "¡÷¿Á∑·øÕ ∫Œ¿Á∑·∏¶ º±≈√«œººø‰.";
+        if (UIFocus.IsTop(this) && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+            Close();
+    }
 
-        Cursor.lockState = CursorLockMode.None;
-        Cursor.visible = true;
+    public void Open(Cauldron target)
+    {
+        if (target.IsCooking)
+            return;
+
+        if (target.Dish == ItemType.None)
+        {
+            string reason = target.GetBlockedReason();
+
+            if (reason != null)
+            {
+                GameHUD.ShowMessage(reason);
+                UISoundPlayer.Play(UISoundType.Deny);
+                return;
+            }
+        }
+
+        cauldron = target;
+        UIFocus.Open(this);
+
+        if (target.Dish != ItemType.None)
+            ShowDish();
+        else
+            ShowOnly(confirmPanel);
     }
 
     public void Close()
     {
-        if (cookingPanel != null)
-            cookingPanel.SetActive(false);
-
-        currentCauldron = null;
-        currentInventory = null;
-
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
+        cauldron = null;
+        ShowOnly(null);
+        UIFocus.Close(this);
     }
 
-    private void RefreshOptions()
+    private void StartCooking()
     {
-        if (currentInventory == null)
+        if (!cauldron.StartCooking())
+        {
+            Close();
             return;
-
-        mainOptions.Clear();
-        subOptions.Clear();
-
-        mainIngredientDropdown.ClearOptions();
-        subIngredientDropdown.ClearOptions();
-
-        List<string> mainLabels = new List<string>();
-        List<string> subLabels = new List<string>();
-
-        foreach (InventoryItem item in currentInventory.Items)
-        {
-            if (CookingRecipeDatabase.IsMainIngredient(item.itemType))
-            {
-                mainOptions.Add(item.itemType);
-
-                mainLabels.Add(
-                    $"{item.itemType} (∫∏¿Ø: {item.amount})"
-                );
-            }
-
-            if (CookingRecipeDatabase.IsSubIngredient(item.itemType))
-            {
-                subOptions.Add(item.itemType);
-
-                subLabels.Add(
-                    $"{item.itemType} (∫∏¿Ø: {item.amount})"
-                );
-            }
         }
 
-        mainIngredientDropdown.AddOptions(mainLabels);
-        subIngredientDropdown.AddOptions(subLabels);
-
-        mainIngredientDropdown.interactable =
-            mainOptions.Count > 0;
-
-        subIngredientDropdown.interactable =
-            subOptions.Count > 0;
-
-        cookButton.interactable =
-            mainOptions.Count > 0 &&
-            subOptions.Count > 0;
-
-        if (mainOptions.Count == 0)
-        {
-            mainIngredientDropdown.captionText.text =
-                "¡÷¿Á∑· æ¯¿Ω";
-        }
-
-        if (subOptions.Count == 0)
-        {
-            subIngredientDropdown.captionText.text =
-                "∫Œ¿Á∑· æ¯¿Ω";
-        }
+        progressFill.localScale = new Vector3(0f, 1f, 1f);
+        ShowOnly(progressPanel);
     }
 
-    private void Cook()
+    private void ShowDish()
     {
-        if (currentCauldron == null ||
-            currentInventory == null)
-            return;
-
-        if (mainOptions.Count == 0 || subOptions.Count == 0)
-        {
-            SetStatus("ø‰∏Æø° « ø‰«— ¿Á∑·∞° æ¯Ω¿¥œ¥Ÿ.");
-            return;
-        }
-
-        int mainIndex = mainIngredientDropdown.value;
-        int subIndex = subIngredientDropdown.value;
-
-        if (mainIndex < 0 || mainIndex >= mainOptions.Count ||
-            subIndex < 0 || subIndex >= subOptions.Count)
-        {
-            SetStatus("¿Á∑·∏¶ º±≈√«ÿ¡÷ººø‰.");
-            return;
-        }
-
-        ItemType mainIngredient = mainOptions[mainIndex];
-        ItemType subIngredient = subOptions[subIndex];
-
-        bool success = currentCauldron.TryCook(
-            currentInventory,
-            mainIngredient,
-            subIngredient
-        );
-
-        if (success)
-        {
-            SetStatus("ø‰∏Æ∞° øœº∫µ«æ˙Ω¿¥œ¥Ÿ!");
-
-            RefreshOptions();
-        }
-        else
-        {
-            SetStatus("ø‰∏Æø° Ω«∆–«ﬂΩ¿¥œ¥Ÿ. ¿Á∑·øÕ º≥¡§¿ª »Æ¿Œ«œººø‰.");
-        }
+        dishNameText.text = ItemNames.Get(cauldron.Dish);
+        ShowOnly(dishPanel);
     }
 
-    private void SetStatus(string message)
+    private void Serve()
     {
-        if (statusText != null)
-            statusText.text = message;
+        cauldron.ServeDish();
+        Close();
+
+        // Ïã¨ÏÇ¨Îäî ÏïÑÏßÅ ÏóÜÏúºÎØÄÎ°ú Î∞õÏïòÎã§Îäî ÎåÄÏÇ¨Îßå Î≥¥Ïó¨Ï§ÄÎã§.
+        GameHUD.ShowMessage("Ïñ¥Îîî ÌïúÎ≤à Î®πÏñ¥Î≥ºÍπå..");
+    }
+
+    private void ShowOnly(GameObject panel)
+    {
+        confirmPanel.SetActive(panel == confirmPanel);
+        progressPanel.SetActive(panel == progressPanel);
+        dishPanel.SetActive(panel == dishPanel);
     }
 }
